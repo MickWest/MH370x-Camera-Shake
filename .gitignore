@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.DS_Store
+# run outputs stay local; the source video in videos/ is part of the repository
+*.mp4
+!videos/drone.mp4
+*.mov
+*.mkv
+out/
+.venv/
+*.csv
+!data/*.csv

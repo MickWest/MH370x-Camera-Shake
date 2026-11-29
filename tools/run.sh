@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Run the steps of README.md and save their output in out/, under the names that tools/compare_expected.py reads.
+#   bash tools/run.sh quick | search-full | search-2026 | search-position | long | all | compare
+# quick: the self-test, the check against After Effects' own values, the measurement, the fit, a small search, a
+#        hold-out search, the planted control and the search of seed 0 (about 2 minutes).
+# long: the three full searches, one after the other (about 1 hour on one core; less with more cores).
+# all: quick, long, then compare. The GitHub workflow runs the same steps.
+set -euo pipefail
+SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
+cd "$(dirname "$SELF")/.."
+mkdir -p out
+export PYTHONDONTWRITEBYTECODE=1
+PY=${PYTHON:-python3}
+
+step() {
+    local name=$1
+    shift
+    echo "== $name: $*"
+    "$@" 2>&1 | tee "out/$name.txt"
+}
+
+case "${1:-}" in
+    quick)
+        step step1_selftest "$PY" tools/ae_wiggle.py --selftest
+        step step1_after_effects "$PY" tools/check_after_effects.py
+        step step2_measure "$PY" tools/measure_shake.py --out out/measured_shake.csv
+        step step3_fit "$PY" tools/fit_wiggle.py --out out/fit.json
+        step step4_search "$PY" tools/search_wiggle.py --out out/search.csv
+        step step4_holdout "$PY" tools/search_wiggle.py --frames 0-119 --out out/search_half.csv
+        step step4_plant "$PY" tools/search_wiggle.py --plant --seeds 1-40 --out out/search_plant.csv
+        step step4_seed0 "$PY" tools/search_wiggle.py --seeds 0-0 --props all --out out/search_seed0.csv
+        ;;
+    search-full)
+        step search-full "$PY" tools/search_wiggle.py --seeds 1-200 --out out/search_full.csv ;;
+    search-2026)
+        step search-2026 "$PY" tools/search_wiggle.py --seeds 1-200 --version 2026 --out out/search_full_2026.csv ;;
+    search-position)
+        step search-position "$PY" tools/search_wiggle.py --props position,anchor --seeds 1-300 --out out/search_position.csv ;;
+    long)
+        for s in search-full search-2026 search-position; do bash "$SELF" "$s"; done ;;
+    all)
+        bash "$SELF" quick
+        bash "$SELF" long
+        bash "$SELF" compare
+        ;;
+    compare)
+        "$PY" tools/compare_expected.py out ;;
+    *)
+        sed -n '2,7p' "$SELF"
+        exit 2
+        ;;
+esac

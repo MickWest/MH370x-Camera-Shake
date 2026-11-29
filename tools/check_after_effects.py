@@ -1,0 +1,184 @@
+"""Compare the rebuilt wiggle() with the values that After Effects itself gives.
+
+aftereffects/wiggle_dump.txt holds After Effects' own values: one line for each tested property, with the value of
+the property at 48 frames (300 for the "rig" comp). The file in this repository was made on 29 November 2026 with
+After Effects 26.5 (2026). To make your own, run aftereffects/dump_wiggle.jsx in After Effects 2025 or 2026
+(File > Scripts > Run Script File); it writes the file again.
+
+This program predicts each line with tools/ae_wiggle.py (version "2026") and prints the largest difference. The
+readings that the dump of 29 November 2026 settled:
+  - the seed is the layer number minus 1 (the top layer of the timeline has seed 0), or the seedRandom() value;
+  - the time is the time of the comp, also for a layer that starts later;
+  - a frame of a 23.976 comp lasts 1 / 23.976 s exactly (After Effects reports the rate as 23.975998);
+  - a 2D layer takes the first two numbers of a property and leaves the third alone;
+  - Opacity is kept inside 0 to 100;
+  - an effect parameter has the number 639 + 128 x (place of the effect, counted from 0) + (place of the parameter,
+    counted from 1);
+  - Anchor Point has no fixed number: its number is a sum over its internal names.
+Where the first reading of a line does not fit, the program tries other property numbers and seeds and prints
+which one fits.
+
+This tests the 2026 noise and the formula of wiggle(), which the 2014 version shares. It cannot test the 2014
+noise: that needs a running After Effects CC 12.2.1.
+
+  python3 tools/check_after_effects.py                        # reads aftereffects/wiggle_dump.txt
+  python3 tools/check_after_effects.py --selftest             # a made dump, to check this program only
+"""
+import os
+import re
+import sys
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common  # noqa: E402
+from ae_wiggle import wiggle  # noqa: E402
+
+TAIL = {"ADBE Position": 3, "ADBE Scale": 4, "ADBE Rotate Z": 5, "ADBE Opacity": 6, "ADBE Rotate X": 10,
+        "ADBE Rotate Y": 11, "ADBE Orientation": 28}
+TOL = 2e-6                                           # the dump has 9 decimals, the amplitude is 1, 30 or 100; a wrong reading is off by about the amplitude
+
+
+def path_hash(names):
+    """The number of a property that has no fixed number: a sum over the letters of its internal names."""
+    h = 1
+    for nm in names:
+        h = (h * 50) & 0xFFFFFFFF
+        b = nm.encode() + b"\0"
+        h = (h + sum(k * b[k + 1] for k in range(len(b) - 1))) & 0xFFFFFFFF
+    return h
+
+
+def parse_expr(e):
+    a = [x.strip() for x in re.search(r"wiggle\(([^)]*)\)", e).group(1).split(",")]
+    d = dict(freq=float(a[0]), amp=float(a[1]), octaves=float(a[2]) if len(a) > 2 else 1.0, mult=float(a[3]) if len(a) > 3 else 0.5,
+             tscale=2.0 if len(a) > 4 else 1.0, seed=None, post=None)
+    m = re.search(r"seedRandom\((\d+)", e)
+    if m:
+        d["seed"] = float(m.group(1))
+    m = re.search(r"posterizeTime\((\d+)", e)
+    if m:
+        d["post"] = float(m.group(1))
+    return d
+
+
+def predict(e, prop, seed, t, ndim):
+    return np.stack([wiggle(t, e["freq"], e["amp"], prop, seed, i, e["octaves"], e["mult"], version="2026") for i in range(ndim)], 1)
+
+
+def check(path, made=False):
+    ok = bad = 0
+    rig = {}
+    for ln in open(path, encoding="utf-8"):
+        if ln.startswith("#") or "\tNOTE" in ln or not ln.strip():
+            if ln.startswith("#"):
+                print(ln.rstrip())
+            continue
+        f = ln.rstrip("\n").split("\t")
+        eng, comp, fps, lidx, lname, start, mpath, ipath, expr, base = f[:10]
+        vals = f[10:]
+        tag = "%s %-12s layer %s %-9s %-34s %s" % (eng, comp.split("_", 1)[1], lidx, lname, mpath.split("/", 1)[-1][-34:], expr)
+        if vals and vals[0].startswith("ERROR"):
+            print("EXPRESSION ERROR  %s | %s" % (tag, vals[0]))
+            bad += 1
+            continue
+        fps, lidx, start = round(float(fps), 3), int(lidx), float(start)     # reported 23.975998 is 23.976: a frame lasts 1 / 23.976 s
+        base = np.array([float(x) for x in base.split(",")])
+        v = np.array([[float(x) for x in s.split(",")] for s in vals]) - base
+        if comp.endswith("_rig"):
+            rig[(eng, lidx, lname, mpath.split("/")[-1], expr)] = v[:, 0].copy()
+        raw = v + base
+        keep = [k for k in range(v.shape[1]) if k < 2 or np.abs(v[:, k]).max() > 0]     # a 2D layer reports a third number that never changes
+        v, raw, base = v[:, keep], raw[:, keep], base[keep]
+        e = parse_expr(expr)
+        t = np.arange(len(v)) / fps
+        if e["post"]:
+            t = np.floor(t * e["post"] + 1e-9) / e["post"]
+        t = t * e["tscale"]
+        names = mpath.split("/")
+        idx = [int(x) for x in ipath.split("/")]
+
+        def miss(P, seed, tt):
+            d = predict(e, P, seed, tt, v.shape[1]) - v
+            if names[-1] == "ADBE Orientation":           # angles: compare modulo a full turn
+                d = (d + 180.0) % 360.0 - 180.0
+            if names[-1] == "ADBE Opacity":               # After Effects keeps opacity inside 0 to 100
+                d = np.clip(predict(e, P, seed, tt, v.shape[1]) + base, 0, 100) - raw
+            return float(np.abs(d).max())
+        if names[-1] in TAIL:
+            props = [("property number %d" % TAIL[names[-1]], TAIL[names[-1]])]
+        elif names[0] == "ADBE Effect Parade":
+            props = [("effect parameter: effect %d (counted from 0), parameter %d" % (idx[1] - 1, q), 0x27F + ((idx[1] - 1) << 7) + q) for q in (idx[2], idx[2] - 1)]
+        else:
+            props = [("sum over the internal names", path_hash(names)), ("property number 2", 2)]
+        times = [("comp time", t), ("layer time", t - start * e["tscale"])]
+        seeds = [("layer number minus 1", lidx - 1)] if e["seed"] is None else [("the seedRandom value", e["seed"]), ("layer number minus 1", lidx - 1)]
+        best = None
+        for pname, P in props:
+            for sname, sd in seeds:
+                for tname, tt in times:
+                    err = miss(P, sd, tt)
+                    if best is None or err < best[0]:
+                        best = (err, "%s, seed = %s" % (pname, sname), tname)
+        if best[0] > TOL:                                # the first readings failed: a short scan of the number and the seed
+            for P in range(0, 41):
+                hit = next((sd for sd in range(-1, 16) if miss(P, sd, t) < TOL), None)
+                if hit is not None:
+                    best = (miss(P, hit, t), "FOUND BY SCAN: property number %d, seed %g" % (P, hit), "comp time")
+                    break
+        good = best[0] <= TOL
+        ok += good
+        bad += not good
+        print("%s  largest difference %.2e (amplitude %g) | %s | %s, %s" % ("MATCH   " if good else "NO MATCH", best[0], e["amp"], tag, best[1], best[2]))
+    print("\n%d lines match, %d do not" % (ok, bad))
+    if rig and os.path.exists(common.MEASURED):
+        m = common.read_measured()
+        print("\nAfter Effects' own values of the rig comp (23.976 frames a second) against the measured shake of the drone video")
+        print("(video frame 0 = comp frame 36). Today's After Effects has the 2026 noise, so the settings of the video must give about")
+        print("-0.56 (wiggle(12) on X Rotation of layer 2, up-down) and +0.67 (wiggle(13) on Y Rotation of layer 3, left-right), and")
+        print("other lines about 0. The 2014 noise, which today's After Effects does not have, gives 0.98 and -0.91 (tools/fit_wiggle.py).")
+        seen = set()
+        for (eng, lidx, lname, tail, expr), v in sorted(rig.items()):
+            if len(v) >= 276:
+                mark = ""
+                if (lidx, tail, expr) == (2, "ADBE Rotate X", "wiggle(12, 1)"):
+                    mark = "   <- the up-down setting of the video"
+                if (lidx, tail, expr) == (3, "ADBE Rotate Y", "wiggle(13, 1)"):
+                    mark = "   <- the left-right setting of the video"
+                seen.add(mark.strip())
+                print("   %s layer %d %-9s %-16s %-14s up-down %+.3f, left-right %+.3f%s" % (
+                    eng, lidx, lname, tail, expr, common.corr(common.flat(m["wing_y"]), v[36:276]), common.corr(common.flat(m["nose_x"]), v[36:276]), mark))
+        if "<- the up-down setting of the video" not in seen:
+            print("   This dump has no line with the up-down setting: the first version of the script put that wiggle on layer 1 (seed 0).")
+            print("   The rebuilt function, which the lines above test, gives -0.558 for it (tools/fit_wiggle.py, section 1, 2026 noise).")
+    if not made:
+        print("\n%s" % ("PASS: the rebuilt wiggle() gives After Effects' own numbers" if bad == 0 and ok else "FAIL or nothing to compare"))
+    return bad == 0 and ok > 0
+
+
+def selftest():
+    import tempfile
+    rows = ["# made dump"]
+    n = np.arange(48)
+    for (lidx, mpath, ipath, expr, P) in [(3, "ADBE Transform Group/ADBE Position", "5/2", "wiggle(12, 100)", 3),
+                                          (5, "ADBE Transform Group/ADBE Position", "5/2", "seedRandom(7, true); wiggle(12, 100, 3, 0.5)", 3),
+                                          (2, "ADBE Effect Parade/ADBE Geometry2/ADBE Geometry2-0002", "4/1/2", "wiggle(5, 100)", 0x27F + 2)]:
+        e = parse_expr(expr)
+        v = predict(e, P, e["seed"] if e["seed"] is not None else lidx - 1, n / 24.0, 2) + np.array([640.0, 360.0])
+        rows.append("\t".join(["ES", "ES_A24", "24.000000", str(lidx), "s", "0.000000", mpath, ipath, expr, "640.000000000,360.000000000"]
+                              + [",".join("%.9f" % x for x in r) for r in v]))
+    p = os.path.join(tempfile.mkdtemp(), "made.txt")
+    open(p, "w").write("\n".join(rows) + "\n")
+    assert check(p, made=True)
+    print("selftest passed (this checks the reader, not After Effects)")
+
+
+if __name__ == "__main__":
+    if "--selftest" in sys.argv:
+        selftest()
+    elif "--help" in sys.argv or "-h" in sys.argv:
+        print(__doc__)
+    else:
+        p = sys.argv[1] if len(sys.argv) > 1 else os.path.join(common.ROOT, "aftereffects", "wiggle_dump.txt")
+        if not os.path.exists(p):
+            sys.exit("no %s: run aftereffects/dump_wiggle.jsx in After Effects first (see --help)" % p)
+        sys.exit(0 if check(p) else 1)

@@ -1,0 +1,89 @@
+# Repeat the analysis on GitHub's machines. Every push runs the quick steps (the self-test, the check against After
+# Effects' own values, the measurement, the fit, a small search, the hold-out, the planted control and seed 0; about
+# 2 minutes). "Run workflow" on the Actions page also runs
+# the three full searches (parallel jobs, about 10 minutes), then compares every output with docs/EXPECTED.md. The
+# table appears on the run's summary page; all outputs are attached to the run as artifacts. A fork can run it too:
+# Actions > verify > Run workflow.
+name: verify
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      long:
+        description: "Also run the full searches (about 10 minutes)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  quick:
+    name: steps 1 to 4 (the rebuilt wiggle, the measurement, the fit, the small searches)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Install Python packages
+        run: python -m pip install -r requirements.txt
+      - name: Steps 1 to 4
+        run: bash tools/run.sh quick
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: quick
+          path: out/
+
+  long:
+    name: "long step: ${{ matrix.step }}"
+    if: github.event_name == 'workflow_dispatch' && inputs.long
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        step: [search-full, search-2026, search-position]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Install Python packages
+        run: python -m pip install -r requirements.txt
+      - name: Run ${{ matrix.step }}
+        run: bash tools/run.sh "${{ matrix.step }}"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ matrix.step }}
+          path: out/
+
+  compare:
+    name: compare with docs/EXPECTED.md
+    needs: [quick, long]
+    if: always() && needs.quick.result != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@v8
+        with:
+          path: out/
+      - name: Compare
+        run: python tools/compare_expected.py out/ | tee -a "$GITHUB_STEP_SUMMARY"

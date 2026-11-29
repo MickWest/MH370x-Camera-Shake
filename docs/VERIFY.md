@@ -1,0 +1,28 @@
+# How to check this independently
+
+The strongest check is one that does not use our tools. The claims, one by one:
+
+| Claim | What it says | A check with our tools | A check without them |
+|---|---|---|---|
+| **S1** The shake | In frames 0-239 of the drone video the edges of the drone's wing and nose move from frame to frame: standard deviation 0.94 px up-down and 0.66 px left-right, and in up-down the odd frames sit 0.58 px lower than the even frames | `python3 tools/measure_shake.py` | Measure the place of the wing edge and of the nose edge in each frame with your own method (an edge fit, a template match, an image registration) |
+| **S2** The algorithm | `wiggle()` works as [`ALGORITHM.md`](ALGORITHM.md) says, and its noise differs between CC 12.2.1 (2014) and the 2025 and 2026 versions | `python3 tools/ae_wiggle.py --selftest`; `python3 tools/check_after_effects.py` (the 2026 version against the values that After Effects 26.5 gave, [`aftereffects/wiggle_dump.txt`](../aftereffects/wiggle_dump.txt)); with After Effects 2025 or 2026 you can make those values again with [`aftereffects/dump_wiggle.jsx`](../aftereffects/dump_wiggle.jsx) | Write the function from [`ALGORITHM.md`](ALGORITHM.md) in your own code and compare the eight values of [`EXPECTED.md`](EXPECTED.md), step 1. Or, where the license and the law where you live allow it, read your own copy of the program at the places that section 5 of [`ALGORITHM.md`](ALGORITHM.md) names |
+| **S3** The fit | With the 2014 noise, `wiggle(12, ...)` on X Rotation with seed 1 and `wiggle(13, ...)` on Y Rotation with seed 2, in a 23.976 fps timeline whose frame 36 is the first frame of the video, fit the measured shake at r 0.99 and 0.94 | `python3 tools/fit_wiggle.py` | Correlate your own measurement of S1 with your own function of S2 |
+| **S4** Nothing else fits | Start frame 36 is first of about 8,000 start frames, in each half of the clip; of 150,000 candidate settings only these two and their relatives stand above 0.50 | `python3 tools/fit_wiggle.py`; `python3 tools/search_wiggle.py --seeds 1-200` | Your own scan of start frames and settings. A candidate that fits as well with other settings would refute this |
+| **S5** The version | The noise of the 2025 and 2026 programs fits at 0.57 and 0.70 only, and makes no odd-even step; the 2014 noise makes the measured one (0.61 against 0.58 px) | `python3 tools/fit_wiggle.py` | The same as S3 with the other gradient table |
+| **S6** The same start as the grain | The start frame of the shake, 36, is the frame offset of the video's grain | compare with the drone search of https://github.com/MickWest/MH370-Noise-Generator | - |
+
+**The best test that we cannot do:** a render from After Effects CC 12.2.1 itself (or another version of 2014)
+with `wiggle(12, a)` on the X Rotation of layer 2 and `wiggle(13, b)` on the Y Rotation of layer 3 (3D layers
+or a camera), in a 23.976 fps composition. Its picture must move as [`data/measured_shake.csv`](../data/measured_shake.csv) does from frame
+36 on. If you have such a version, a table of the two rotation values for frames 36 to 275 is enough.
+[`aftereffects/dump_wiggle.jsx`](../aftereffects/dump_wiggle.jsx) writes such tables in today's versions (its "rig" comp has these two layers); we
+do not know whether it runs in a version of 2014.
+
+## Report form
+
+Please open a "Replication report" issue ([`CONTRIBUTING.md`](../CONTRIBUTING.md)) with:
+
+- which claims (S1-S6) you checked, and whether with our tools, your own code, or both;
+- whether you had read [`EXPECTED.md`](EXPECTED.md) before your run;
+- your system and versions (operating system, processor, Python, NumPy, FFmpeg; After Effects if you used it);
+- your numbers beside ours, and every difference, however small.

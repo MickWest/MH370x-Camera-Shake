@@ -1,0 +1,40 @@
+# Hide comments that link a download when they come from a new account (see CONTRIBUTING.md, "Safety"). The logic is in
+# .github/scripts/hide_download_links.sh. "Run workflow" tests it on a text you give, as a dry run that hides nothing.
+name: hide download links from new accounts
+
+on:
+  issue_comment:
+    types: [created, edited]
+  workflow_dispatch:
+    inputs:
+      text:
+        description: "Test text (a dry run: nothing is hidden)"
+        required: true
+      login:
+        description: "Test account name"
+        required: true
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  check:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+      - name: Check the comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event_name == 'workflow_dispatch' && inputs.text || github.event.comment.body }}
+          LOGIN: ${{ github.event_name == 'workflow_dispatch' && inputs.login || github.event.comment.user.login }}
+          NODE_ID: ${{ github.event.comment.node_id }}
+          ISSUE: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' }}
+        run: bash .github/scripts/hide_download_links.sh

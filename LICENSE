@@ -1,0 +1,42 @@
+The MIT License below covers the code, documents, figures and data made for this repository, with the exceptions listed
+after it. The excepted material is not licensed under the MIT License.
+
+MIT License
+
+Copyright (c) 2026 Mick West
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+EXCEPTIONS (not covered by the MIT License)
+
+1. The video in videos/. It was made and posted on YouTube in 2014 by "RegicideAnon", and the copy here is the file
+   that the Internet Archive's Wayback Machine captured (docs/SOURCES.md). Its copyright belongs to its maker and to
+   the owners of any material in it. It is included, unchanged and for no commercial purpose, as fair use for
+   scholarship, research, criticism and commentary, so that anyone can repeat the analysis on the exact file that it
+   describes. This repository grants no rights in it.
+
+2. Material measured from frames of that video: the table data/measured_shake.csv and the "measured" lines of the
+   figures in docs/figures/. They are included as fair use on the same terms as the video; the rest of each figure
+   is covered by the MIT License.
+
+3. Quotations of other people's words (posts, forum messages, manuals, articles), wherever they appear. They belong
+   to their authors and are quoted for criticism, commentary and research, with sources.
+
+4. Third-party software and names. docs/ALGORITHM.md describes the behavior of a function of a commercial program
+   (the expression function wiggle() of Adobe After Effects), as found by a static reading of the compiled program
+   and by tests against a published video, for research and interoperability. tools/ae_wiggle.py is our own code,
+   written from that description. No code, disassembly or other part of that software is included. docs/SOURCES.md
+   says where an old version of the program can be had for scholarly research; the program itself is not included.
+   Adobe, After Effects, YouTube, MacUpdate and the Wayback Machine are names or trademarks of their owners. This
+   repository is not affiliated with or endorsed by any of them.

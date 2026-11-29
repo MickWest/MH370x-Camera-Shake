@@ -1,0 +1,163 @@
+"""Compare the outputs of a run with docs/EXPECTED.md and print a Markdown table: PASS, FAIL or NOT RUN for each check.
+
+  python3 tools/compare_expected.py out/          # a folder that holds the outputs (searched recursively)
+
+The outputs are the files that tools/run.sh writes (and the GitHub workflow, which calls it). A check passes when
+the ranking is the same (the best candidate, the rank of the start frame) and each value is within a small
+tolerance of our value, because other library versions and other processors can change the last digit. Exit
+status 1 if any check fails; NOT RUN is not a failure.
+"""
+import os
+import re
+import sys
+import csv
+import json
+
+ROWS = []
+
+
+def find(root, name):
+    for d, _, files in os.walk(root):
+        if name in files:
+            return os.path.join(d, name)
+    return None
+
+
+def text(root, name):
+    p = find(root, name)
+    return open(p, encoding="utf-8", errors="replace").read() if p else None
+
+
+def best(root, name, col):
+    """The row with the largest |r| in a search table, and the largest |r| of the rows that are not its relatives."""
+    p = find(root, name)
+    if not p:
+        return None
+    with open(p, newline="") as f:
+        rows = list(csv.DictReader(f))
+    rows.sort(key=lambda r: -abs(float(r[col])))
+    b = rows[0]
+    ratio = float(b["freq"]) / float(b["fps"])
+    rel = lambda r: abs(float(r["freq"]) / float(r["fps"]) - ratio) < 0.003 * ratio and abs(int(r["seed"]) - int(b["seed"])) <= 1
+    others = max(abs(float(r[col])) for r in rows if not rel(r))
+    return b, others
+
+
+def check(name, expected, got, ok):
+    ROWS.append((name, expected, "-" if got is None else got, "NOT RUN" if ok is None else ("PASS" if ok else "FAIL")))
+
+
+def near(v, ref, tol):
+    return abs(v - ref) <= tol
+
+
+def search_check(root, label, table, want_y, want_x, r_y, r_x, others_max):
+    exp = "up-down: %s, r %.3f; left-right: %s, r %.3f; all other candidates at most %.2f" % (want_y[0], r_y, want_x[0], r_x, others_max)
+    by, bx = best(root, table, "r_updown"), best(root, table, "r_leftright")
+    if by is None:
+        return check(label, exp, None, None)
+    key = lambda b, st: (b["property"], int(b["seed"]), float(b["freq"]), float(b["fps"]), int(b["part"]), int(b[st]))
+    gy, gx = key(by[0], "start_updown"), key(bx[0], "start_leftright")
+    got = "up-down: %s seed %d %g Hz %g fps start %d, r %.3f; left-right: %s seed %d %g Hz %g fps start %d, r %.3f; others at most %.2f" % (
+        gy[0], gy[1], gy[2], gy[3], gy[5], abs(float(by[0]["r_updown"])), gx[0], gx[1], gx[2], gx[3], gx[5], abs(float(bx[0]["r_leftright"])), max(by[1], bx[1]))
+    ok = (gy == want_y[1] and gx == want_x[1] and near(abs(float(by[0]["r_updown"])), r_y, 0.01) and near(abs(float(bx[0]["r_leftright"])), r_x, 0.01)
+          and max(by[1], bx[1]) <= others_max)
+    check(label, exp, got, ok)
+
+
+def main():
+    root = sys.argv[1] if len(sys.argv) > 1 else "out"
+
+    t = text(root, "step1_selftest.txt")
+    check("1 the rebuilt wiggle(), self-test", "selftest passed", t and ("selftest passed" if "selftest passed" in t else t.strip().splitlines()[-1]), None if t is None else "selftest passed" in t)
+
+    t = text(root, "step1_after_effects.txt")
+    exp = "78 of 78 lines of After Effects 26.5's own values match, largest difference 5e-10"
+    if t is None:
+        check("1 the rebuilt wiggle() against After Effects itself (2026 noise)", exp, None, None)
+    else:
+        mm = re.search(r"(\d+) lines match, (\d+) do not", t)
+        diffs = [float(x) for x in re.findall(r"^MATCH\s+largest difference ([0-9.e+-]+)", t, re.M)]
+        ok = bool(mm) and int(mm.group(1)) >= 78 and int(mm.group(2)) == 0 and max(diffs) <= 2e-6 and "PASS: the rebuilt wiggle()" in t
+        check("1 the rebuilt wiggle() against After Effects itself (2026 noise)", exp,
+              mm and "%s lines match, %s do not, largest difference %.1e" % (mm.group(1), mm.group(2), max(diffs) if diffs else float("nan")), ok)
+
+    t = text(root, "step2_measure.txt")
+    exp = "up-down SD 0.942 px, odd-even +0.583 px; left-right SD 0.664 px; the same as data/ to 0.02 px"
+    if t is None:
+        check("2 the measured shake", exp, None, None)
+    else:
+        a = re.search(r"up-down \(wing edge\):\s+SD ([0-9.]+) px; odd frames minus even frames ([-+0-9.]+)", t)
+        b = re.search(r"left-right \(nose edge\):\s+SD ([0-9.]+) px", t)
+        ok = bool(a and b) and near(float(a.group(1)), 0.942, 0.01) and near(float(a.group(2)), 0.583, 0.01) and near(float(b.group(1)), 0.664, 0.01) and "measurement PASS" in t
+        check("2 the measured shake", exp, a and b and "up-down SD %s px, odd-even %s px; left-right SD %s px; %s" % (
+            a.group(1), a.group(2), b.group(1), "the same as data/" if "measurement PASS" in t else "DIFFERENT from data/"), ok)
+
+    p = find(root, "fit.json")
+    rows = [("3 fit, 2014 noise (r with both wiggles)", "up-down 0.989, left-right 0.940"),
+            ("3 start frame 36 among all start frames", "rank 1 of 8183 and 1 of 7554; largest other 0.331 and 0.289"),
+            ("3 both halves of the clip", "rank 1 in each half, both directions"),
+            ("3 odd-even step, up-down", "measured +0.58 px, the 2014 wiggles +0.61 px, the 2026 wiggles +0.01 px"),
+            ("3 fit, 2026 noise", "up-down 0.569, left-right 0.702"),
+            ("3 left-right without the bad rows", "0.974 without frames 34-38; 0.973 with the robust measure")]
+    if p is None:
+        for n, e in rows:
+            check(n, e, None, None)
+    else:
+        d = json.load(open(p))
+        u, l, u26, l26 = d["up-down 2014"], d["left-right 2014"], d["up-down 2026"], d["left-right 2026"]
+        check(*rows[0], "up-down %.3f, left-right %.3f" % (u["r_fit"], l["r_fit"]), near(u["r_fit"], 0.989, 0.004) and near(l["r_fit"], 0.940, 0.006))
+        su, sl = d["up-down frames 0-239"], d["left-right frames 0-239"]
+        check(*rows[1], "rank %d of %d and %d of %d; largest other %.3f and %.3f" % (su["rank"], su["starts"], sl["rank"], sl["starts"], su["largest_other"], sl["largest_other"]),
+              su["rank"] == 1 and sl["rank"] == 1 and su["largest_other"] <= 0.36 and sl["largest_other"] <= 0.32)
+        halves = [d["%s frames %s" % (a, h)]["rank"] for a in ("up-down", "left-right") for h in ("0-119", "120-239")]
+        check(*rows[2], "ranks %s" % ", ".join(str(x) for x in halves), halves == [1, 1, 1, 1])
+        check(*rows[3], "measured %+.2f px, the 2014 wiggles %+.2f px, the 2026 wiggles %+.2f px" % (u["odd_even_measured"], u["odd_even_model"], u26["odd_even_model"]),
+              near(u["odd_even_measured"], 0.58, 0.02) and near(u["odd_even_model"], 0.61, 0.02) and abs(u26["odd_even_model"]) <= 0.05)
+        check(*rows[4], "up-down %.3f, left-right %.3f" % (u26["r_fit"], l26["r_fit"]), near(u26["r_fit"], 0.569, 0.01) and near(l26["r_fit"], 0.702, 0.01))
+        check(*rows[5], "%.3f without frames 34-38; %.3f with the robust measure" % (d["left-right without frames 34-38"], d["left-right robust"]),
+              near(d["left-right without frames 34-38"], 0.974, 0.006) and near(d["left-right robust"], 0.973, 0.006))
+
+    xr = ("x-rotation seed 1 12 Hz 23.976 fps start 36", ("x-rotation", 1, 12.0, 23.976, 0, 36))
+    yr = ("y-rotation seed 2 13 Hz 23.976 fps start 36", ("y-rotation", 2, 13.0, 23.976, 0, 36))
+    search_check(root, "4 quick search (7,500 candidates), 2014 noise", "search.csv", xr, yr, 0.976, 0.912, 0.55)
+    search_check(root, "4 hold-out: the search on frames 0-119 only", "search_half.csv", xr, yr, 0.981, 0.846, 0.70)
+    by, bx = best(root, "search_plant.csv", "r_updown"), best(root, "search_plant.csv", "r_leftright")
+    exp = "the planted wiggle (Position, seed 7, 12 Hz, 24 fps, start frame 4153) is the best candidate in both directions"
+    if by is None:
+        check("4 planted control (half of the power unrelated)", exp, None, None)
+    else:
+        key = lambda b, st: (b["property"], int(b["seed"]), float(b["freq"]), float(b["fps"]), int(b[st]))
+        gy, gx = key(by[0], "start_updown"), key(bx[0], "start_leftright")
+        check("4 planted control (half of the power unrelated)", exp, "up-down: %s seed %d %g Hz %g fps start %d; left-right: %s seed %d %g Hz %g fps start %d" % (gy + gx),
+              gy == ("position", 7, 12.0, 24.0, 4153) and gx == ("position", 7, 12.0, 24.0, 4153))
+    by, bx = best(root, "search_seed0.csv", "r_updown"), best(root, "search_seed0.csv", "r_leftright")
+    exp = "seed 0 (the top layer) gives only a relative of the up-down setting, r 0.719 (below 0.976), and at most 0.435 left-right"
+    if by is None:
+        check("4 seed 0, all 8 properties, 2014 noise", exp, None, None)
+    else:
+        gy, gx = abs(float(by[0]["r_updown"])), abs(float(bx[0]["r_leftright"]))
+        check("4 seed 0, all 8 properties, 2014 noise", exp, "largest r %.3f (up-down: %s, %g Hz, start frame %s) and %.3f (left-right)" % (
+            gy, by[0]["property"], float(by[0]["freq"]), by[0]["start_updown"], gx), near(gy, 0.719, 0.02) and gx <= 0.50)
+    search_check(root, "5 full search (150,000 candidates), 2014 noise", "search_full.csv", xr, yr, 0.976, 0.912, 0.55)
+    search_check(root, "5 full search, 2026 noise", "search_full_2026.csv", xr, yr, 0.558, 0.672, 0.55)
+    b = best(root, "search_position.csv", "r_updown")
+    exp = "nothing fits: largest r 0.547 (up-down) and 0.472 (left-right)"
+    if b is None:
+        check("5 Position and Anchor Point, seeds 1-300, 2014 noise", exp, None, None)
+    else:
+        bx = best(root, "search_position.csv", "r_leftright")
+        gy, gx = abs(float(b[0]["r_updown"])), abs(float(bx[0]["r_leftright"]))
+        check("5 Position and Anchor Point, seeds 1-300, 2014 noise", exp, "largest r %.3f (up-down) and %.3f (left-right)" % (gy, gx), gy <= 0.60 and gx <= 0.55)
+
+    print("| Check | Expected | This run | Result |")
+    print("|---|---|---|---|")
+    for r in ROWS:
+        print("| %s | %s | %s | **%s** |" % r)
+    n = {k: sum(1 for r in ROWS if r[3] == k) for k in ("PASS", "FAIL", "NOT RUN")}
+    print("\n%d pass, %d fail, %d not run" % (n["PASS"], n["FAIL"], n["NOT RUN"]))
+    return 1 if n["FAIL"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
