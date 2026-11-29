@@ -29,6 +29,7 @@ case "${1:-}" in
         step step4_holdout "$PY" tools/search_wiggle.py --frames 0-119 --out out/search_half.csv
         step step4_plant "$PY" tools/search_wiggle.py --plant --seeds 1-40 --out out/search_plant.csv
         step step4_seed0 "$PY" tools/search_wiggle.py --seeds 0-0 --props all --out out/search_seed0.csv
+        step step4_other_video_check "$PY" tools/test_other_video.py --drone
         ;;
     search-full)
         step search-full "$PY" tools/search_wiggle.py --seeds 1-200 --out out/search_full.csv ;;

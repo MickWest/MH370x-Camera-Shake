@@ -94,7 +94,15 @@ After Effects' own values of the "rig" comp against the measured shake (frames 3
 version does. All other lines of that comp give between -0.30 and +0.19. That dump has no line with the up-down
 setting; the script now has one.
 
+## The test for other videos, on the drone video
+
+`python3 tools/test_other_video.py --drone` (also in `tools/run.sh quick`): the two wiggles at start frame 36 give
+0.870 (up-down) and 0.752 (left-right) with the general measure (frame-to-frame steps, phase correlation over 90 %
+of the frame), the best of all start frames, and the quick search finds the same two settings. Our results on
+other videos are in `data/other_videos_shake.tsv`; the videos are not in this
+repository, so those rows can be repeated only with copies of the videos from their sources.
+
 ## The comparison
 
-`python3 tools/compare_expected.py out --all` after `bash tools/run.sh all`: 18 pass, 0 fail, 0 not run, exit
-status 0. Without the full searches, 14 pass and 4 not run (exit status 0, and 1 with `--all`).
+`python3 tools/compare_expected.py out --all` after `bash tools/run.sh all`: 19 pass, 0 fail, 0 not run, exit
+status 0. Without the full searches, 15 pass and 4 not run (exit status 0, and 1 with `--all`).

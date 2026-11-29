@@ -166,6 +166,16 @@ def main():
         check("4 planted control (half of the power unrelated)", exp, "up-down: %s seed %d %g Hz %g fps start %d; left-right: %s seed %d %g Hz %g fps start %d" % (gy + gx)
               + "; %d rows (want %d)" % (n, ROWS_WANTED["search_plant.csv"]),
               gy == ("position", 7, 12.0, 24.0, 4153) and gx == ("position", 7, 12.0, 24.0, 4153) and n == ROWS_WANTED["search_plant.csv"])
+    t = text(root, "step4_other_video_check.txt")
+    exp = "the general measure on the drone video: 0.870 and 0.752 at start frame 36, the best of all start frames and of the search"
+    if t is None:
+        check("4 the test for other videos, run on the drone video", exp, None, None)
+    else:
+        mm = re.search(r"best of all starts: ([0-9.]+) / ([0-9.]+) \(at 36: ([0-9.]+) / ([0-9.]+)\) \| quick search, best: ([0-9.]+) / ([0-9.]+)", t)
+        v = [float(g) for g in mm.groups()] if mm else None
+        check("4 the test for other videos, run on the drone video", exp,
+              v and "best of all starts %.3f and %.3f (at 36: %.3f and %.3f); search best %.3f and %.3f" % tuple(v),
+              bool(v) and near(v[2], 0.870, 0.02) and near(v[3], 0.752, 0.02) and v[0] == v[2] and v[1] == v[3] and v[4] == v[2] and v[5] == v[3])
     by, bx = best(root, "search_seed0.csv", "r_updown"), best(root, "search_seed0.csv", "r_leftright")
     exp = "seed 0 (the top layer) gives only a relative of the up-down setting, r 0.719 (below 0.976), and at most 0.435 left-right"
     if by is None:

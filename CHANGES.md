@@ -3,6 +3,15 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-11-29: the same test on other videos, after two public criticisms
+
+Two posts on X asked for the same test on other videos, and one said that the result would be the same on an
+ordinary MQ-9 Reaper video ([`docs/RESPONSES.md`](docs/RESPONSES.md) quotes and links both). Added:
+`tools/test_other_video.py` (the shake test on any video, with a check on the drone video, which is now part of the
+quick steps and of the comparison), and its results on other videos in `data/other_videos_shake.tsv`. No video came
+near the drone video, among them a real MQ-9 turret video. No claim changed. The grain test on other videos, which
+the same posts asked for, is in the grain repository, https://github.com/MickWest/MH370-Noise-Generator.
+
 ## 2026-11-29: after the first publication, an independent audit
 
 Codex (an AI agent) audited the first published revision, `a175630`. Its report and tools are in

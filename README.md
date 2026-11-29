@@ -112,6 +112,12 @@ both wiggles, with the noise table of the 2014 version and with that of the 2026
   strength, is found by a search of the same kind (5,000 Position candidates, which include the planted
   setting) in 9 of 10 random trials. With three times as much unrelated motion as
   wiggle it is found in 2 of 10 (audit; our first text gave one trial and called it the limit of the search).
+- **Other videos.** The same test, with the same settings, on 46 windows of 19 other videos (real hand-held,
+  dashcam and military sensor video, among it a real MQ-9 Reaper video, and six made-up or disputed UFO videos,
+  three of them made with After Effects by their makers' own account): at most 0.28
+  at any start frame, against 0.87 and 0.75 for the drone video with the same measure. In 29 of those windows a
+  power check (the drone's wiggles added to the video) shows that the test would have found them. Anyone can run
+  the test on any video ([`docs/RESPONSES.md`](docs/RESPONSES.md)).
 - **What is left.** Up-down, the two expressions explain 98 % of the variance of the shake, and 0.14 px of 0.94 px
   is left. Left-right 88 % (95 % without the measurement fault), with 0.23 px of 0.66 px left.
 
@@ -195,6 +201,23 @@ timeline that held the wiggles. (After Effects counts the time of a wiggle from 
 for a layer that starts later; that was measured. What a timeline nested in another one does was not tested.)
 
 **Who checked this?** See "Status" below.
+
+## Responses to public criticism
+
+Criticisms posted in public, quoted and linked, with the answer and the work that each one led to:
+[`docs/RESPONSES.md`](docs/RESPONSES.md).
+
+- **"Forcing AI to mimic the wiggle frequency"; "make the same test on a random video"** (pyevwry on X, 29 November
+  2026, https://x.com/pyevwry/status/2127144371040506345). The frequency alone gives no match (the same
+  frequencies with today's noise table: 0.57 and 0.70; at other start frames: 0.33 at most). The same test on other
+  videos: done, with a new tool and a power check; with the drone's settings nothing comes near the drone video.
+- **"Run his repo on just a regular reaper video, it will tell you the same"** (marklarforever on X, 29 November
+  2026, https://x.com/marklarforever/status/2127153916056158631). Done on a real MQ-9 turret video (DOW-UAP-PR051)
+  and five more military airborne sensor videos: chance values only. In 4 of the 6 windows of the Reaper video,
+  the power check shows that the test would have found the drone's wiggles.
+
+The parts of these posts about the grain are answered in the grain repository,
+https://github.com/MickWest/MH370-Noise-Generator/blob/main/docs/RESPONSES.md.
 
 ## Run it on GitHub, with nothing installed
 
@@ -372,6 +395,9 @@ searched for earlier descriptions of the noise table of `wiggle()`.
 | [`tools/make_figures.py`](tools/make_figures.py), [`tools/common.py`](tools/common.py) | The figures; shared helpers |
 | [`.github/workflows/verify.yml`](.github/workflows/verify.yml) | The steps on GitHub's machines |
 | [`audit/`](audit/) | The independent audit of the first published revision: report, tools and results |
+| [`docs/RESPONSES.md`](docs/RESPONSES.md) | Public criticisms, quoted and linked, with the answers and the work they led to |
+| [`tools/test_other_video.py`](tools/test_other_video.py) | The shake test on any other video, with the power check |
+| [`data/other_videos_shake.tsv`](data/other_videos_shake.tsv) | Its results on 46 windows of 19 other videos, with the source and the SHA-256 of each video copy |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/), [`CHANGES.md`](CHANGES.md) | How to challenge, replicate or improve this work; what changed |
 | [`LICENSE`](LICENSE) | MIT, with the exceptions for the video and other third-party material |
 
