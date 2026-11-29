@@ -1,0 +1,41 @@
+{
+  "mac_13.2_legacy": {
+    "tested_sha256": "f34bac58d0ad58a37aed35f8394118aa04e1cb16f171456c147acf6ad96efa0a",
+    "unsigned_mode": true,
+    "random_points": 4096,
+    "case_points": 480,
+    "largest_difference_random": 6.106226635438361e-16,
+    "largest_difference_case": 5.412337245047638e-16,
+    "rms_error_other_mode": 0.7450183420781341,
+    "host_calls": {
+      "preference_result_supplied": 1,
+      "sqrt_calls": 0
+    }
+  },
+  "mac_13.2_default": {
+    "tested_sha256": "f34bac58d0ad58a37aed35f8394118aa04e1cb16f171456c147acf6ad96efa0a",
+    "unsigned_mode": false,
+    "random_points": 4096,
+    "case_points": 480,
+    "largest_difference_random": 5.551115123125783e-16,
+    "largest_difference_case": 3.3306690738754696e-16,
+    "rms_error_other_mode": 0.7450183420781341,
+    "host_calls": {
+      "preference_result_supplied": 1,
+      "sqrt_calls": 0
+    }
+  },
+  "win_12.2.1": {
+    "tested_sha256": "ac77e0ba4f12a0f681d466d17864403b60fe2339e1c3d64b32ecb23dc8ff090b",
+    "unsigned_mode": true,
+    "random_points": 4096,
+    "case_points": 480,
+    "largest_difference_random": 6.106226635438361e-16,
+    "largest_difference_case": 5.412337245047638e-16,
+    "rms_error_other_mode": 0.7450183420781341,
+    "host_calls": {
+      "preference_result_supplied": 0,
+      "sqrt_calls": 4096
+    }
+  }
+}

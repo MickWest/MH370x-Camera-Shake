@@ -22,7 +22,9 @@ The program's noise function takes a point (x, y, z) and returns one number. It 
    the place inside the cell.
 2. Each of the 8 corners of the cell gets a gradient: a fixed direction from a table of 4096 directions. Which one
    is decided by a permutation table `p` of the numbers 0 to 4095: corner (i, j, k) uses gradient number
-   `p[p[p[i] + j] + k]`.
+   `p[p[i] + j] + k` (the tables are repeated, so the sums need no reduction; with them reduced: `(p[(p[i] + j) %
+   4096] + k) % 4096`). This is the form of Perlin's reference code. (The first published text had a third lookup,
+   `p[p[p[i] + j] + k]`, which is wrong; the tool was right. Found by the audit.)
 3. For each corner: the dot product of its gradient with the vector from that corner to the point.
 4. Blend the 8 values with the weights s(t) = 3 t^2 - 2 t^3 along x, then y, then z.
 5. Multiply the result. **The factor is 3.0 in the 2014 version and 2.4 in the 2025 and 2026 versions.**
@@ -87,7 +89,9 @@ property with one number; 0, 1, 2 for the x, y, z parts of a position):
 - **A 2D layer** uses the first two parts of a property only. **Opacity** is kept inside 0 to 100 after the wiggle
   is added.
 - **Octaves:** for each more octave, `amp` is multiplied by `amp_mult`, c is doubled (only c), and the noise is
-  added again.
+  added again. The number of octaves is the smallest whole number not below `octaves`. The program adds nothing
+  for `octaves` of 0 or less and uses at most 10 (read by the audit); the rebuilt function accepts only values
+  above 0 and up to 10. The video uses one octave.
 
 These seven constants and the property numbers are the same in the 2014 and the 2026 version.
 
@@ -145,7 +149,13 @@ both expression engines give the same values.
 - **The 2014 noise table against a running program.** After Effects CC 12.2.1 cannot be run on the computers used
   here. For that version the table (section 3), the factor 3.0 and the seed routine are read from the code only.
   Its test is the video.
-- **When the noise changed.** Only the versions above were read. The change lies between January 2014 and 2025.
-- **Windows.** The 2014 Windows build was not read. The difference comes from the type of a number in the source
-  code, so it is probably the same there.
+- **The 2014 builds in an emulator** (audit): the noise routines of the Mac and the Windows build of CC 12.2.1,
+  run in a CPU emulator on 4,096 random points and on the 480 points of the two shake series, agree with the
+  rebuilt 2014 noise. That tests the tables and the noise; it does not test the step from a property and a time
+  to a noise point.
+- **When the noise changed.** Adobe announced on 1 April 2014 that the next major version fixes "a long-standing
+  bug" in its Perlin noise, and that `wiggle()` renders differently. That version, CC 2014 (13.0), was released on
+  18 June 2014. CC 2014.2 (13.2, December 2014) contains both noises; the old one is chosen by a debug setting,
+  `UseBuggyWiggleMath`, which is off by default (audit). Whether a user could set it in the normal interface was
+  not established.
 - **The other random functions** (`random()`, `gaussRandom()`) are not part of this.

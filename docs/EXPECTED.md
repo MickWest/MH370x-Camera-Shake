@@ -32,7 +32,8 @@ same as [`data/measured_shake.csv`](../data/measured_shake.csv) to 0.02 px (on o
 | 2014 noise: r with both wiggles; share of the variance; rest | 0.989; 98 %; 0.14 px | 0.940; 88 %; 0.23 px |
 | Sizes (px for one unit of its own and of the other wiggle) | +2.41, +0.15 | -1.61, -0.34 |
 | Odd frames minus even frames: measured; the 2014 wiggles | +0.58; +0.61 px | -0.04; -0.10 px |
-| Start frame 36: rank among all start frames; largest of the others | 1 of 8,183; 0.331 | 1 of 7,554; 0.289 |
+| Start frame 36: rank among the start frames of one noise cycle; largest of those more than 2 frames away | 1 of 8,183; 0.331 | 1 of 7,554; 0.289 |
+| A start outside that cycle: frame 98,242 | +0.974 | -0.907 |
 | Frames 0-119 alone: r at start frame 36, rank | +0.981, 1 | -0.845, 1 |
 | Frames 120-239 alone: r at start frame 36, rank | +0.961, 1 | -0.947, 1 |
 | 2026 noise: r with both wiggles; share of the variance | 0.569; 32 % | 0.702; 49 % |
@@ -42,7 +43,15 @@ The sign of r with one wiggle depends on which way the picture moves for a posit
 meaning here. Left-right without frames 34-38: 0.974 (95 % of the variance). Left-right with the robust measure:
 0.973. With the wiggle taken 0.1 frame later the fit is a little better: +0.982 and -0.920.
 
-One setting changed (2014 noise, r with the direction's own wiggle):
+The clock (section 5 of `fit_wiggle.py`; 2014 noise). Sampling time and sizes fitted on the frame steps inside
+frames 0-119; the steps inside frames 120-239 predicted:
+
+| Frame rate | Sampling time | Held-out steps, up-down | Held-out steps, left-right | Fit of frames 0-239 at that time |
+|---|---|---|---|---|
+| 23.976 (24000/1001) | +0.16 frame | 0.218 px | 0.221 px | 0.991 and 0.942 |
+| 24.000 | +0.25 frame | **0.072 px** | **0.106 px** | **0.997 and 0.951** |
+
+One setting changed (2014 noise, r with the direction's own wiggle; bold = the setting that the search found):
 
 | Changed | Up-down (12 Hz, seed 1, property 10) | Left-right (13 Hz, seed 2, property 11) |
 |---|---|---|
@@ -76,9 +85,16 @@ up-down (r 0.50) and is not the best candidate left-right (0.45).
 ## The check against After Effects itself
 
 `python3 tools/check_after_effects.py` on [`aftereffects/wiggle_dump.txt`](../aftereffects/wiggle_dump.txt) (After Effects 26.5x89, 29 November
-2026): `78 lines match, 0 do not`; the largest difference is 5.0e-10, for amplitudes of 1, 30 and 100.
+2026): `78 lines match, 0 do not`; the largest difference is 5.0e-10, for amplitudes of 1, 30 and 100. Each line
+matches at its stated reading; no line needs another one. `--selftest` also shows that a line with a wrong layer
+number and a 3D line with its third number zeroed do not match.
 
 After Effects' own values of the "rig" comp against the measured shake (frames 36 to 275 of the comp):
 `wiggle(13, 1)` on Y Rotation of layer 3, the left-right setting of the video, gives +0.672, as the rebuilt 2026
 version does. All other lines of that comp give between -0.30 and +0.19. That dump has no line with the up-down
 setting; the script now has one.
+
+## The comparison
+
+`python3 tools/compare_expected.py out --all` after `bash tools/run.sh all`: 18 pass, 0 fail, 0 not run, exit
+status 0. Without the full searches, 14 pass and 4 not run (exit status 0, and 1 with `--all`).

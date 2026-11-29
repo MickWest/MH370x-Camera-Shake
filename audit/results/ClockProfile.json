@@ -1,0 +1,562 @@
+[
+  {
+    "nose_column": "nose_x",
+    "frames": [
+      0,
+      239
+    ],
+    "fixed_frequencies_hz": [
+      12,
+      13
+    ],
+    "each_fps_with_phase_fitted": [
+      {
+        "fps": 23.976023976023978,
+        "phase_frames": 0.09086722392223347,
+        "mean_fractional_error": 0.059017594777353966,
+        "rms_px": [
+          0.1047147591633344,
+          0.2146844801716674
+        ]
+      },
+      {
+        "fps": 24.0,
+        "phase_frames": 0.24694424900765893,
+        "mean_fractional_error": 0.051783884818751506,
+        "rms_px": [
+          0.07148095669174793,
+          0.20665270546810335
+        ]
+      }
+    ],
+    "best_common_fps_and_phase": {
+      "fps": 23.999260067241636,
+      "phase_frames": 0.2421960462655149,
+      "mean_fractional_error": 0.05177636197841514,
+      "rms_px": [
+        0.07151993383526112,
+        0.20663002154704344
+      ]
+    }
+  },
+  {
+    "nose_column": "nose_x",
+    "frames": [
+      0,
+      119
+    ],
+    "fixed_frequencies_hz": [
+      12,
+      13
+    ],
+    "each_fps_with_phase_fitted": [
+      {
+        "fps": 23.976023976023978,
+        "phase_frames": 0.15294437543236652,
+        "mean_fractional_error": 0.07924379428098711,
+        "rms_px": [
+          0.06008212122965393,
+          0.26452721100030263
+        ]
+      },
+      {
+        "fps": 24.0,
+        "phase_frames": 0.24507185333086953,
+        "mean_fractional_error": 0.07780932794404019,
+        "rms_px": [
+          0.04781275378310423,
+          0.26327263806562506
+        ]
+      }
+    ],
+    "best_common_fps_and_phase": {
+      "fps": 23.998960465373738,
+      "phase_frames": 0.24113533022820463,
+      "mean_fractional_error": 0.07780637332951515,
+      "rms_px": [
+        0.04786823340765468,
+        0.26326271738525364
+      ]
+    }
+  },
+  {
+    "nose_column": "nose_x",
+    "frames": [
+      120,
+      239
+    ],
+    "fixed_frequencies_hz": [
+      12,
+      13
+    ],
+    "each_fps_with_phase_fitted": [
+      {
+        "fps": 23.976023976023978,
+        "phase_frames": 0.030454421338872172,
+        "mean_fractional_error": 0.01800160551982726,
+        "rms_px": [
+          0.0857955127063548,
+          0.09557308264941632
+        ]
+      },
+      {
+        "fps": 24.0,
+        "phase_frames": 0.24921367956746693,
+        "mean_fractional_error": 0.015408354357291812,
+        "rms_px": [
+          0.07698273554970096,
+          0.08950907229867158
+        ]
+      }
+    ],
+    "best_common_fps_and_phase": {
+      "fps": 24.00104819527334,
+      "phase_frames": 0.2587655340196671,
+      "mean_fractional_error": 0.015403788829353064,
+      "rms_px": [
+        0.07701291198663805,
+        0.08947730724931187
+      ]
+    }
+  },
+  {
+    "nose_column": "nose_x",
+    "frames": [
+      0,
+      59
+    ],
+    "fixed_frequencies_hz": [
+      12,
+      13
+    ],
+    "each_fps_with_phase_fitted": [
+      {
+        "fps": 23.976023976023978,
+        "phase_frames": 0.17938685303069676,
+        "mean_fractional_error": 0.11868306342141097,
+        "rms_px": [
+          0.0515706655669058,
+          0.3458144201582904
+        ]
+      },
+      {
+        "fps": 24.0,
+        "phase_frames": 0.24429407243311899,
+        "mean_fractional_error": 0.11734267566482909,
+        "rms_px": [
+          0.04689030255447509,
+          0.34421050236859535
+        ]
+      }
+    ],
+    "best_common_fps_and_phase": {
+      "fps": 24.023309819256824,
+      "phase_frames": 0.30714533285459394,
+      "mean_fractional_error": 0.11690229159099967,
+      "rms_px": [
+        0.04920933296172048,
+        0.3433735435634537
+      ]
+    }
+  },
+  {
+    "nose_column": "nose_x",
+    "frames": [
+      60,
+      119
+    ],
+    "fixed_frequencies_hz": [
+      12,
+      13
+    ],
+    "each_fps_with_phase_fitted": [
+      {
+        "fps": 23.976023976023978,
+        "phase_frames": 0.12737319645836706,
+        "mean_fractional_error": 0.008968949557062325,
+        "rms_px": [
+          0.05031124357957044,
+          0.07025531098119685
+        ]
+      },
+      {
+        "fps": 24.0,
+        "phase_frames": 0.2494279383311639,
+        "mean_fractional_error": 0.008527717969033989,
+        "rms_px": [
+          0.04813571208575096,
+          0.06872793506515323
+        ]
+      }
+    ],
+    "best_common_fps_and_phase": {
+      "fps": 24.00132685899161,
+      "phase_frames": 0.2561807161223099,
+      "mean_fractional_error": 0.008526526885826571,
+      "rms_px": [
+        0.04815573263318406,
+        0.06871755489333269
+      ]
+    }
+  },
+  {
+    "nose_column": "nose_x",
+    "frames": [
+      120,
+      179
+    ],
+    "fixed_frequencies_hz": [
+      12,
+      13
+    ],
+    "each_fps_with_phase_fitted": [
+      {
+        "fps": 23.976023976023978,
+        "phase_frames": 0.06563501037157758,
+        "mean_fractional_error": 0.012691102234210449,
+        "rms_px": [
+          0.04992846806082542,
+          0.07302891361008744
+        ]
+      },
+      {
+        "fps": 24.0,
+        "phase_frames": 0.24938034233397605,
+        "mean_fractional_error": 0.011337687934279117,
+        "rms_px": [
+          0.048807628332201244,
+          0.06858811962378834
+        ]
+      }
+    ],
+    "best_common_fps_and_phase": {
+      "fps": 24.0126705838707,
+      "phase_frames": 0.3463180833352793,
+      "mean_fractional_error": 0.01115665309251565,
+      "rms_px": [
+        0.050501181471218695,
+        0.06744840613963829
+      ]
+    }
+  },
+  {
+    "nose_column": "nose_x",
+    "frames": [
+      180,
+      239
+    ],
+    "fixed_frequencies_hz": [
+      12,
+      13
+    ],
+    "each_fps_with_phase_fitted": [
+      {
+        "fps": 23.976023976023978,
+        "phase_frames": 0.0013078291355372214,
+        "mean_fractional_error": 0.01624061145585914,
+        "rms_px": [
+          0.09367655280055849,
+          0.09350215931035184
+        ]
+      },
+      {
+        "fps": 24.0,
+        "phase_frames": 0.24980087749599372,
+        "mean_fractional_error": 0.015632637779656018,
+        "rms_px": [
+          0.09114852359018202,
+          0.09218956170693357
+        ]
+      }
+    ],
+    "best_common_fps_and_phase": {
+      "fps": 24.004119087670354,
+      "phase_frames": 0.29248217195742315,
+      "mean_fractional_error": 0.015619283403085167,
+      "rms_px": [
+        0.09100504231387443,
+        0.09221236227768634
+      ]
+    }
+  },
+  {
+    "nose_column": "nose_x_robust",
+    "frames": [
+      0,
+      239
+    ],
+    "fixed_frequencies_hz": [
+      12,
+      13
+    ],
+    "each_fps_with_phase_fitted": [
+      {
+        "fps": 23.976023976023978,
+        "phase_frames": 0.0979247601386392,
+        "mean_fractional_error": 0.025014104478350927,
+        "rms_px": [
+          0.10481361092184775,
+          0.13033397071610867
+        ]
+      },
+      {
+        "fps": 24.0,
+        "phase_frames": 0.2525649494419036,
+        "mean_fractional_error": 0.016926441336074193,
+        "rms_px": [
+          0.07194596384082039,
+          0.1125702911222976
+        ]
+      }
+    ],
+    "best_common_fps_and_phase": {
+      "fps": 24.000182650525815,
+      "phase_frames": 0.2537290735919481,
+      "mean_fractional_error": 0.016925969762298168,
+      "rms_px": [
+        0.07195017765937134,
+        0.11256698434636077
+      ]
+    }
+  },
+  {
+    "nose_column": "nose_x_robust",
+    "frames": [
+      0,
+      119
+    ],
+    "fixed_frequencies_hz": [
+      12,
+      13
+    ],
+    "each_fps_with_phase_fitted": [
+      {
+        "fps": 23.976023976023978,
+        "phase_frames": 0.1649735164714223,
+        "mean_fractional_error": 0.011988120227538514,
+        "rms_px": [
+          0.06121818474312972,
+          0.0898191654834379
+        ]
+      },
+      {
+        "fps": 24.0,
+        "phase_frames": 0.2557363598170237,
+        "mean_fractional_error": 0.011008145287387066,
+        "rms_px": [
+          0.049565849002175665,
+          0.08848551436059506
+        ]
+      }
+    ],
+    "best_common_fps_and_phase": {
+      "fps": 23.994631898689995,
+      "phase_frames": 0.2356587457036835,
+      "mean_fractional_error": 0.0109194216968217,
+      "rms_px": [
+        0.050321292361426476,
+        0.0878964155000846
+      ]
+    }
+  },
+  {
+    "nose_column": "nose_x_robust",
+    "frames": [
+      120,
+      239
+    ],
+    "fixed_frequencies_hz": [
+      12,
+      13
+    ],
+    "each_fps_with_phase_fitted": [
+      {
+        "fps": 23.976023976023978,
+        "phase_frames": 0.02998406476781431,
+        "mean_fractional_error": 0.019335878750844377,
+        "rms_px": [
+          0.08577294362759384,
+          0.10789621290041888
+        ]
+      },
+      {
+        "fps": 24.0,
+        "phase_frames": 0.24846663339347108,
+        "mean_fractional_error": 0.01727589513568249,
+        "rms_px": [
+          0.07693923168830809,
+          0.10388030627308391
+        ]
+      }
+    ],
+    "best_common_fps_and_phase": {
+      "fps": 23.998678191407265,
+      "phase_frames": 0.23643213666822896,
+      "mean_fractional_error": 0.017268857845934633,
+      "rms_px": [
+        0.07695397559718962,
+        0.10384570739150381
+      ]
+    }
+  },
+  {
+    "nose_column": "nose_x_robust",
+    "frames": [
+      0,
+      59
+    ],
+    "fixed_frequencies_hz": [
+      12,
+      13
+    ],
+    "each_fps_with_phase_fitted": [
+      {
+        "fps": 23.976023976023978,
+        "phase_frames": 0.18545287134633592,
+        "mean_fractional_error": 0.007978053473190387,
+        "rms_px": [
+          0.052177994728477166,
+          0.07235280865480734
+        ]
+      },
+      {
+        "fps": 24.0,
+        "phase_frames": 0.249935878173403,
+        "mean_fractional_error": 0.007471485135522064,
+        "rms_px": [
+          0.04745385348312444,
+          0.07096668026527686
+        ]
+      }
+    ],
+    "best_common_fps_and_phase": {
+      "fps": 23.999397060332146,
+      "phase_frames": 0.24831707936224987,
+      "mean_fractional_error": 0.007471142672521156,
+      "rms_px": [
+        0.047487459631686706,
+        0.07095463148646439
+      ]
+    }
+  },
+  {
+    "nose_column": "nose_x_robust",
+    "frames": [
+      60,
+      119
+    ],
+    "fixed_frequencies_hz": [
+      12,
+      13
+    ],
+    "each_fps_with_phase_fitted": [
+      {
+        "fps": 23.976023976023978,
+        "phase_frames": 0.14114618988806116,
+        "mean_fractional_error": 0.01576512474314634,
+        "rms_px": [
+          0.05409083169469939,
+          0.09704121186696721
+        ]
+      },
+      {
+        "fps": 24.0,
+        "phase_frames": 0.26448407613977043,
+        "mean_fractional_error": 0.015594133018819593,
+        "rms_px": [
+          0.05202873380078446,
+          0.09685108594383705
+        ]
+      }
+    ],
+    "best_common_fps_and_phase": {
+      "fps": 23.993457985826257,
+      "phase_frames": 0.23084477951870436,
+      "mean_fractional_error": 0.015566698527805671,
+      "rms_px": [
+        0.05215797453299237,
+        0.09673298932023554
+      ]
+    }
+  },
+  {
+    "nose_column": "nose_x_robust",
+    "frames": [
+      120,
+      179
+    ],
+    "fixed_frequencies_hz": [
+      12,
+      13
+    ],
+    "each_fps_with_phase_fitted": [
+      {
+        "fps": 23.976023976023978,
+        "phase_frames": 0.06409104818014444,
+        "mean_fractional_error": 0.01378545021268315,
+        "rms_px": [
+          0.04985757015408548,
+          0.08669856377813079
+        ]
+      },
+      {
+        "fps": 24.0,
+        "phase_frames": 0.24769626327052466,
+        "mean_fractional_error": 0.013029671193776172,
+        "rms_px": [
+          0.04863426065297332,
+          0.08424202492692057
+        ]
+      }
+    ],
+    "best_common_fps_and_phase": {
+      "fps": 24.004351833290997,
+      "phase_frames": 0.2809756743244763,
+      "mean_fractional_error": 0.013011723576240242,
+      "rms_px": [
+        0.049026453391720105,
+        0.08406158256327426
+      ]
+    }
+  },
+  {
+    "nose_column": "nose_x_robust",
+    "frames": [
+      180,
+      239
+    ],
+    "fixed_frequencies_hz": [
+      12,
+      13
+    ],
+    "each_fps_with_phase_fitted": [
+      {
+        "fps": 23.976023976023978,
+        "phase_frames": 0.00014092284395789316,
+        "mean_fractional_error": 0.016666307806236368,
+        "rms_px": [
+          0.09358206716702429,
+          0.0997585097856497
+        ]
+      },
+      {
+        "fps": 24.0,
+        "phase_frames": 0.2495566594818847,
+        "mean_fractional_error": 0.01653078568179116,
+        "rms_px": [
+          0.09113361267498017,
+          0.10060421190297794
+        ]
+      }
+    ],
+    "best_common_fps_and_phase": {
+      "fps": 23.991641313687587,
+      "phase_frames": 0.16260494067046782,
+      "mean_fractional_error": 0.0164765893288671,
+      "rms_px": [
+        0.09166732418053565,
+        0.10003015125348269
+      ]
+    }
+  }
+]

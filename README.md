@@ -27,20 +27,25 @@ that program. `wiggle()` looks random but is not: its numbers come from a fixed 
 same settings give the same numbers on every computer.
 
 We measured how far the picture moves in each of the first 240 frames, rebuilt `wiggle()` from the program's
-machine code, and searched 150,000 possible settings at every possible start time. Two expressions fit:
+machine code, and searched 150,000 possible settings, each at the start frames of one cycle of the noise. Two
+expressions fit:
 
 | Direction of the shake | Expression | On | Seed | Fit (r) |
 |---|---|---|---|---|
 | Up and down | `wiggle(12, ...)` | X Rotation (a tilt) | 1 | **0.99** |
 | Left and right | `wiggle(13, ...)` | Y Rotation (a pan) | 2 | **0.94** |
 
-in a timeline of 23.976 frames a second, in which the first frame of the video is frame 36 (1.5 seconds after the
-start). The "..." stands for the amplitude, which the video does not give by itself. The seed of a wiggle is the
+in a timeline of 24 frames a second (the rate of the file) in which the first frame of the video is frame 36 (1.5
+seconds after the start), with the wiggle sampled about a quarter of a frame after each frame time. (Our first
+search held the sampling time at the frame time and found 23.976 frames a second. An independent audit showed
+that 24 with the shift predicts later frames three times better; see "Which frame rate?" below.) The "..." stands for the amplitude, which the video does not give by itself. The seed of a wiggle is the
 number of its layer minus 1 (measured in the 2026 program, read in the code of the 2014 program), so seeds 1 and 2
 are the second and the third layer of a timeline, or two expressions that call `seedRandom(1)` and
 `seedRandom(2)`. r is a correlation: 1 means the same shape. 0.99 and 0.94 are the fit with both wiggles together (each measured edge is slanted and
-takes a little of the other direction); each wiggle alone gives 0.98 and 0.91. Every unrelated setting stays
-below 0.50.
+takes a little of the other direction); each wiggle alone gives 0.98 and 0.91. These are the values that the
+tools compute, for 23.976 at the frame time; at 24 frames a second with the quarter-frame shift they are 0.997 and
+0.951. Every unrelated setting stays below 0.50; in randomized copies of the measurement the same search reached
+0.51.
 
 The rebuilt function was then compared with the program: After Effects 2026 itself gives the same numbers as our
 2026 version, in 78 of 78 tested cases. The first comparison matched only 2 of 78; four of our readings of what
@@ -52,14 +57,19 @@ Two more things come with it:
 - **The version of the program shows.** The numbers are those of After Effects CC 12.2.1, built in January 2014.
   The noise table of that version differs from the table of today's After Effects (2025, 2026), which fits the
   same shake at 0.57 and 0.70 only. Even a regular 0.58-pixel step between odd and even frames of the video is
-  made by the 2014 table and not by today's.
+  made by the 2014 table and not by today's. Adobe announced the change in April 2014: the next version fixes "a
+  long-standing bug" in its Perlin noise, so that `wiggle()` renders differently. That version, CC 2014, was
+  released on 18 June 2014, six days after the video was posted.
 - **The same start as the grain.** The other repository on these videos,
   https://github.com/MickWest/MH370-Noise-Generator, found that the video's grain is the output of After Effects'
   Add Grain with its frame counter 36 frames ahead of the video. The shake gives the same 36, by a method that
-  shares nothing with that one. (Whether the grain moves with the shake was not tested here.)
+  shares nothing with that one. The independent audit also measured that the grain it could identify stays
+  nearly fixed on the screen while the scene shakes. That favors grain put on after the shake, or on a layer that
+  does not shake; it does not cover every noise in the picture.
 
-What this means: the published drone video went through After Effects, where a camera shake was added with two
-`wiggle()` expressions and grain was added. This repository does not show who made the video or what the
+What this means: a camera shake was added to the published drone video with two `wiggle()` expressions of After
+Effects' expression engine, with its noise of before CC 2014, and grain was added (the audit's measure favors
+after the shake). This repository does not show who made the video or what the
 picture under the shake was; and it says nothing about what happened to MH370.
 
 ![The measured shake and the two wiggles](docs/figures/wiggle_fit.png)
@@ -72,26 +82,36 @@ measurement.*
 
 ![One start frame fits, and one version](docs/figures/start_frames.png)
 
-*Left and middle: the same comparison at every possible start frame of the timeline, each direction against its
+*Left and middle: the same comparison at each start frame of one cycle of the noise, each direction against its
 own wiggle alone. One of about 8,000 fits; the small panels show the first 80 start frames. Right: the fit with
 both wiggles, with the noise table of the 2014 version and with that of the 2026 version.*
 
 ## How strong is this?
 
-- **Against chance.** With all settings fixed, start frame 36 is the best of 8,183 possible start frames up-down
-  and of 7,554 left-right; the best of the others scores 0.33 and 0.29. It is also the best in each half of the
-  clip taken alone.
+- **Against chance.** With all settings fixed, start frame 36 is the best of the first 8,183 start frames up-down
+  and of the first 7,554 left-right (one cycle of the noise); of the start frames more than 2 frames from 36, the
+  best scores 0.33 and 0.29 (frame 37 scores about 0.41). It is also the best in each half of the clip taken alone.
+  This is not every possible start: at 23.976 frames a second the sampled frames do not repeat exactly after one
+  cycle, and a start 68 minutes later, frame 98,242, fits nearly as well (0.974 and 0.907). At exactly 24 frames a second the two wiggles repeat
+ together after 98,304 frames, so start frame 98,340 gives the same shake as 36. The grain separates them: its counter fits
+  at offset 36 (0.12) and not at those far starts (about 0.02; audit).
 - **Against other settings.** One setting changed at a time: 12.1 Hz for 12.0 Hz drops the fit from 0.98 to 0.36;
-  seed 2 for seed 1 to 0.34; 25 frames a second to 0.02. Two settings are not sharp: 24.000 frames a second gives
-  0.95 (and 0.87 left-right), and the neighbor numbers of the property, 9 and 11, give 0.95 and 0.93. Of 150,000
-  candidates (6 properties, 200 seeds, 25 frequencies, 5 frame rates, each at every start frame; each gives two
-  series, for its x and its y part, so 300,000 series), only these two and their near relatives (the same stretch
-  of the noise seen through a neighbor property, seed or frame rate) stand above 0.50.
+  seed 2 for seed 1 to 0.34; 25 frames a second to 0.02. The neighbor numbers of the property, 9 and 11, give 0.95
+  and 0.93. Seeds and property numbers also have exact mathematical twins (for example seeds larger by 40,960,000
+  give the same numbers), so they describe a stretch of the noise more securely than they name layers. Of 150,000
+  candidates (6 properties, 200 seeds, 25 frequencies, 5 frame rates, each at the start frames of one noise cycle;
+  each gives two series, for its x and its y part, so 300,000 series, of which 100,000 are the unused second part
+  of a one-number property; the audit also searched the third parts and found at most 0.48 and 0.47), only these
+  two and their near relatives
+  (the same stretch of the noise seen through a neighbor property, seed or frame rate) stand above 0.50. The
+  audit ran the same full search on 15 randomized copies of the measurement (the same spectra, scrambled phases):
+  the best reached 0.51, so 0.50 is not a ceiling of chance, and 0.98 and 0.91 stay far above it.
 - **A hold-out.** A search that sees only frames 0-119 finds the same two settings; with them fixed, frames
   120-239 fit at 0.96 and 0.95.
 - **A control that must be found.** A known wiggle of another kind, hidden in unrelated motion of the same
-  strength, is found by the same search. With three times as much unrelated motion as wiggle it is found in one
-  direction and lost in the other; that is the limit of the search.
+  strength, is found by a search of the same kind (5,000 Position candidates, which include the planted
+  setting) in 9 of 10 random trials. With three times as much unrelated motion as
+  wiggle it is found in 2 of 10 (audit; our first text gave one trial and called it the limit of the search).
 - **What is left.** Up-down, the two expressions explain 98 % of the variance of the shake, and 0.14 px of 0.94 px
   is left. Left-right 88 % (95 % without the measurement fault), with 0.23 px of 0.66 px left.
 
@@ -105,11 +125,13 @@ It shows:
 - **The algorithm of `wiggle()`** in After Effects CC 12.2.1 (2014) and in After Effects 2025 and 2026, and the one
   difference between them ([`docs/ALGORITHM.md`](docs/ALGORITHM.md)).
 - **The drone video, frames 0-239:** the drone's wing and nose, the parts of the picture that the tools here
-  measure, move as two `wiggle()` expressions with the settings above. (That the clouds move with them is in the
-  author's notes and is not tested here.) `wiggle()` is part of After Effects' own expression language, so this
-  names the program; we know of no other program with this function and this noise table, and we did not test
-  others. (The grain alone could not name a program: the same grain generator exists in other programs.)
-- **A limit on the version:** the 2014 noise, not today's.
+  measure, move as two `wiggle()` expressions with the settings above. The audit measured the same edges again
+  with its own code, on this file and on a second encode, and found the 12 Hz wiggle in the clouds of frames
+  240-639 too. `wiggle()` is part of After Effects' expression engine, so this names that engine. Other Adobe
+  programs carry the same engine library (Premiere Pro and Media Encoder 2025, checked by the audit) and can render
+  After Effects compositions, so it does not name the program that rendered the file. (The grain alone could not
+  name the engine: the same grain generator exists in other programs.)
+- **A limit on the version:** the noise of After Effects before CC 2014, not today's.
 
 It does not show:
 
@@ -117,13 +139,14 @@ It does not show:
 - **What the picture under the shake was:** a computer-made scene, real footage, or a mix. A wiggle moves whatever
   it is applied to. Other evidence addresses the scene (the stock explosion and the pasted airliner; see the other
   repository and its Timeline).
-- **A date.** The 2014 noise was in the program in January 2014. We do not know in which later version it changed,
-  so this is no proof that the video was made in 2014.
+- **A date.** The old noise was the default until CC 2014 (18 June 2014). After Effects CC 2014.2 (13.2, December
+  2014) still contains it behind a debug setting (`UseBuggyWiggleMath`, off by default; audit). So the noise is
+  consistent with the date of the video and does not prove it.
 - **The rest of the video.** The measurement needs the drone's wing and nose, which leave the picture after about
-  10 seconds. A rougher measure on the clouds follows the 12 Hz wiggle to about frame 640 (27 seconds); it is not
-  part of this repository. Later in the video the shake is not seen.
-- **Other builds of the program.** For 2014, one Mac build (CC 12.2.1) was read, and it was never run. The
-  Windows builds were not read.
+  10 seconds. The audit's measure on the clouds ([`audit/pixels/CloudPhases.py`](audit/pixels/CloudPhases.py)) finds the 12 Hz wiggle in
+  frames 240-639 (start frame 36 first of 8,183; r 0.45 against 0.34 for the next) and not in frames 640-959.
+- **A run of the 2014 program.** No 2014 program was run as an application. The audit ran the noise routines of
+  the Mac and the Windows build of CC 12.2.1 in a CPU emulator; both agree with the rebuilt 2014 noise.
 - **The satellite video.** It was not tested here.
 - **Anything about the fate of MH370.**
 
@@ -134,13 +157,14 @@ It does not show:
 correlation of about 0.3 to 0.5; the shake fits at 0.99 and 0.94.
 
 **Could someone have added the shake to genuine footage?** Yes, as far as this result goes: a wiggle moves any
-picture. What the result shows is that the published video was worked on in After Effects, and that the shake
-of its first 10 seconds was added there and did not come from a camera.
+picture. What the result shows is that the shake of the first 10 seconds of the published video was made by
+After Effects' expression engine and did not come from a camera.
 
 **Why does the version matter?** The first comparison used today's After Effects and fitted at 0.57 and 0.70: the
 right settings, but they explained only a third (up-down) and a half (left-right) of the motion. With the program
 of January 2014 the same settings fit at 0.99 and 0.94. The 2014 program reads one number of its noise table as unsigned where today's reads it as signed
-([`docs/ALGORITHM.md`](docs/ALGORITHM.md), section 3). So the video carries the mark of the older table.
+([`docs/ALGORITHM.md`](docs/ALGORITHM.md), section 3). So the video carries the mark of the older table. Adobe changed it in CC 2014
+(June 2014) and said so in advance.
 
 **Why 12 and 13, and seeds 1 and 2?** The frequencies are what a person typed; we cannot know why. The seed of a
 wiggle is the number of its layer in the timeline minus 1 (the top layer has seed 0). So the two expressions were
@@ -148,19 +172,23 @@ on the second and the third layer (for example a camera and the layer that carri
 they called `seedRandom()` with 1 and 2. The video cannot say which. The rule was measured in the 2026 program;
 for the 2014 program it is read from the code, which has the same routine.
 
-**The file plays at 24 frames a second. Why a timeline of 23.976?** The wiggle fits better for a timeline of
-23.976 frames a second (0.98 against 0.95 up-down, 0.91 against 0.87 left-right), so the pictures were probably
-made at 23.976 and the file plays the same pictures at 24. The two rates differ by a quarter of a frame over 240
-frames, so the frame rate is the least sharp of the settings. The fit cannot tell 23.976 from 24000/1001.
+**Which frame rate?** Our first search found 23.976 frames a second, with the wiggle sampled at each frame time.
+That was a fault of the search: it held the sampling time fixed. The audit let the sampling time be free for each
+rate, fitted it and the sizes on frames 0-119, and predicted the frame steps of frames 120-239 with nothing more
+fitted. 24.000 frames a second (the rate of the file), sampled 0.25 frame late, predicts them three times better:
+0.07 and 0.11 px against 0.22 and 0.22 px. Over 240 frames, 23.976 at the frame time imitates 24 with a shift
+that changes along the clip. So the timeline most likely ran at 24 frames a second. Step 3 prints this test. A
+shift of a quarter frame can come from motion blur over the first half of each frame, or from another timing
+setting; the data do not say which.
 
 **Why is the fit not exactly 1?** The edge positions are read from a compressed video to a few hundredths of a
-pixel; the left-right edge is harder to read and has one fault; and the picture shows the wiggle about a tenth of a
-frame after the frame time (step 3 prints the fit for such shifts), as motion blur or a shutter setting would give.
+pixel; the left-right edge is harder to read and has one fault; and the tools compute the wiggle at 23.976 frames
+a second at the frame time, where 24 with a quarter-frame shift fits better (0.997 and 0.951).
 
 **Couldn't you find a "match" by trying enough settings?** Every wrong setting gets the same 240 frames and the
 same freedom. The right ones are not just the best: they stand at 0.98 and 0.91 where 300,000 other series reach at
-most 0.50, they are found again from half of the frames, and each needs its frequency, its seed and its start
-frame exactly.
+most 0.50 (and the same search on randomized copies of the measurement at most 0.51), they are found again from
+half of the frames, and each needs its frequency, its seed and its start frame exactly.
 
 **Why "36" again?** It is what both searches found. The first frame of the published video is frame 36 of the
 timeline that held the wiggles. (After Effects counts the time of a wiggle from the start of the timeline, also
@@ -201,8 +229,8 @@ the table in [`data/`](data/):
 python3 tools/measure_shake.py
 ```
 
-**Step 3. The fit with fixed settings** (seconds): the 2014 and the 2026 noise, every start frame, each setting
-changed in turn.
+**Step 3. The fit with fixed settings** (seconds): the 2014 and the 2026 noise, the start frames of one noise
+cycle, each setting changed in turn, and the frame-rate test with a free sampling time.
 
 ```bash
 python3 tools/fit_wiggle.py
@@ -212,7 +240,7 @@ python3 tools/fit_wiggle.py
 own table in `out/`:
 
 ```bash
-python3 tools/search_wiggle.py                        # 7,500 candidates, each at every start frame
+python3 tools/search_wiggle.py                        # 7,500 candidates, each at the start frames of one noise cycle
 python3 tools/search_wiggle.py --frames 0-119         # the search with half of the frames
 python3 tools/search_wiggle.py --plant --seeds 1-40   # a known wiggle that the search must find
 python3 tools/search_wiggle.py --seeds 0-0 --props all  # the top layer (seed 0), which the other searches leave out
@@ -261,6 +289,13 @@ Most of the analysis, code, figures and text were produced by AI coding agents, 
   agent's claim, so this is a replication, not a blind test. It did not see the 2014 program.
 - **Claude**, in the role of a reader who had not seen the analysis, reviewed the first figure twice, then ran
   this folder from a clean copy and reviewed its texts. Its points and what changed are in [`CHANGES.md`](CHANGES.md).
+- **Codex** (OpenAI's AI coding agent), as an independent auditor after the first publication: it repeated every
+  step from the published revision, measured the edges again with its own code and on a second encode, ran the
+  2014 Mac and Windows noise routines in a CPU emulator, and tested the claims with new controls. It found errors
+  that are now corrected: the permutation formula in [`docs/ALGORITHM.md`](docs/ALGORITHM.md), the frame rate, the coverage of the
+  start-frame search, the planted control, the date of the noise change, and faults in two checkers
+  ([`CHANGES.md`](CHANGES.md)). Its report and tools are in [`audit/`](audit/); the report describes the first published revision.
+  It had seen the hypothesis and the results, so it is not a blind test.
 - **The author** asked the question (is the camera shake an After Effects effect, and can it be reproduced?),
   found and supplied his After Effects installer of January 2014 when the first fit, made with today's version,
   explained less than half of the shake, ran the script in After Effects 2026 that tests the rebuilt function,
@@ -281,7 +316,9 @@ program. No person has yet repeated the measurements with their own code.
 | When | What |
 |---|---|
 | 28 Jan 2014 | Adobe builds After Effects CC 12.2.1; the installer's entry on MacUpdate is dated 14 February 2014 |
+| 1 Apr 2014 | Adobe announces that the next major version fixes a long-standing bug in its Perlin noise, so that `wiggle()` renders differently (archived 6 April 2014) |
 | 12 Jun 2014 | "RegicideAnon" posts the drone video on YouTube |
+| 18 Jun 2014 | Adobe releases After Effects CC 2014 (13.0), with the new noise |
 | 7 Jan 2019 | The Wayback Machine captures the drone video (YouTube's re-encode of 2016), the copy used here |
 | 28 Nov 2026 | The grain of the video is traced to Add Grain, with a frame offset of 36 (the other repository) |
 | 29 Nov 2026 | The shake is measured; `wiggle()` is read from After Effects 2026 and fits in part; the author's 2014 installer is read and the fit is nearly complete; the rebuilt function is checked against After Effects 26.5; this repository |
@@ -334,6 +371,7 @@ searched for earlier descriptions of the noise table of `wiggle()`.
 | [`tools/run.sh`](tools/run.sh), [`tools/compare_expected.py`](tools/compare_expected.py) | Run the steps into `out/`; compare with [`docs/EXPECTED.md`](docs/EXPECTED.md) |
 | [`tools/make_figures.py`](tools/make_figures.py), [`tools/common.py`](tools/common.py) | The figures; shared helpers |
 | [`.github/workflows/verify.yml`](.github/workflows/verify.yml) | The steps on GitHub's machines |
+| [`audit/`](audit/) | The independent audit of the first published revision: report, tools and results |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/), [`CHANGES.md`](CHANGES.md) | How to challenge, replicate or improve this work; what changed |
 | [`LICENSE`](LICENSE) | MIT, with the exceptions for the video and other third-party material |
 

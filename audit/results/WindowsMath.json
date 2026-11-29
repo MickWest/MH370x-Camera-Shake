@@ -1,0 +1,25 @@
+{
+  "applicative_hash": "ac77e0ba4f12a0f681d466d17864403b60fe2339e1c3d64b32ecb23dc8ff090b",
+  "unsigned_gradient_conversions_all_3": true,
+  "low_bit_masks": true,
+  "component_offset": true,
+  "references_seed": true,
+  "references_component_scale": true,
+  "output_multiplier_loaded": true,
+  "output_multiplier_applied": true,
+  "initialization_call": true,
+  "wiggle_calls_layer_index": true,
+  "wiggle_calls_noise": true,
+  "table_seed": "0x496347cd",
+  "component_scale": 0.000244140625,
+  "output_scale": 3.0,
+  "seven_expression_constants": [
+    0.5123,
+    0.3373,
+    7.3923,
+    2.5271,
+    0.17312,
+    0.47512,
+    0.761234
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "source_sha256": "994fe3efc304511d348f041a97cb8a8c27fadf7a9563887dfb2a73c0ffe768e0",
+  "random_points": 4096,
+  "max_abs_error_2014": 0.0,
+  "rms_error_modern_control": 0.7423770240407969,
+  "max_abs_error_12Hz": 0.0,
+  "max_abs_error_13Hz": 0.0,
+  "wing_y_r": 0.9885587073804837,
+  "nose_x_r": 0.9395154850977184
+}

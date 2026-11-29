@@ -1,0 +1,164 @@
+[
+  {
+    "axis": 0,
+    "nominal": {
+      "prop": 10,
+      "abs_observed_r": 0.9763575087634929,
+      "signed_vs_original": 1.0
+    },
+    "distant_periodic_number": {
+      "prop": 30289,
+      "abs_observed_r": 0.975141913950417,
+      "signed_vs_original": 0.9994086142468455
+    },
+    "within_32_slots_slider_only": [
+      {
+        "prop": 3584,
+        "abs_observed_r": 0.24594154542594238,
+        "signed_vs_original": 0.23907596358620967
+      },
+      {
+        "prop": 640,
+        "abs_observed_r": 0.18184861396681767,
+        "signed_vs_original": 0.1901193691276744
+      },
+      {
+        "prop": 4352,
+        "abs_observed_r": 0.16583018017477674,
+        "signed_vs_original": 0.16296479048476536
+      }
+    ],
+    "all_slots_slider_only": [
+      {
+        "prop": 25344,
+        "abs_observed_r": 0.2882416943685387,
+        "signed_vs_original": 0.274010210395452
+      },
+      {
+        "prop": 31616,
+        "abs_observed_r": 0.264009335695955,
+        "signed_vs_original": 0.27388001908390164
+      },
+      {
+        "prop": 27264,
+        "abs_observed_r": 0.2592257342546601,
+        "signed_vs_original": 0.2708976582865001
+      }
+    ],
+    "within_32_slots_any_of_first_32": [
+      {
+        "prop": 2957,
+        "abs_observed_r": 0.2990199071554341,
+        "signed_vs_original": 0.2951430421621894
+      },
+      {
+        "prop": 2958,
+        "abs_observed_r": 0.29459513278399163,
+        "signed_vs_original": 0.29414888987211296
+      },
+      {
+        "prop": 4618,
+        "abs_observed_r": 0.2933917603821964,
+        "signed_vs_original": 0.30031742032319336
+      }
+    ],
+    "all_slots_any_of_first_32": [
+      {
+        "prop": 21515,
+        "abs_observed_r": 0.308785837985209,
+        "signed_vs_original": 0.294520301491278
+      },
+      {
+        "prop": 12438,
+        "abs_observed_r": 0.30681949933260766,
+        "signed_vs_original": 0.30512084911760307
+      },
+      {
+        "prop": 12439,
+        "abs_observed_r": 0.30678465119204845,
+        "signed_vs_original": 0.30581843791352276
+      }
+    ]
+  },
+  {
+    "axis": 1,
+    "nominal": {
+      "prop": 11,
+      "abs_observed_r": 0.9119233795660964,
+      "signed_vs_original": 0.9999999999999998
+    },
+    "distant_periodic_number": {
+      "prop": 30290,
+      "abs_observed_r": 0.9108621647338248,
+      "signed_vs_original": 0.9993648984690935
+    },
+    "within_32_slots_slider_only": [
+      {
+        "prop": 4608,
+        "abs_observed_r": 0.1584705387550679,
+        "signed_vs_original": 0.18515015765133977
+      },
+      {
+        "prop": 768,
+        "abs_observed_r": 0.15566059343214778,
+        "signed_vs_original": 0.15445755738532044
+      },
+      {
+        "prop": 4352,
+        "abs_observed_r": 0.13445460514917515,
+        "signed_vs_original": 0.0994441660550789
+      }
+    ],
+    "all_slots_slider_only": [
+      {
+        "prop": 14080,
+        "abs_observed_r": 0.23545245297914133,
+        "signed_vs_original": 0.21121902709965687
+      },
+      {
+        "prop": 19072,
+        "abs_observed_r": 0.2188594095189342,
+        "signed_vs_original": 0.25487746804415534
+      },
+      {
+        "prop": 19584,
+        "abs_observed_r": 0.21115518413783255,
+        "signed_vs_original": 0.2245492322516027
+      }
+    ],
+    "within_32_slots_any_of_first_32": [
+      {
+        "prop": 2057,
+        "abs_observed_r": 0.2658642409614234,
+        "signed_vs_original": 0.22101152470057672
+      },
+      {
+        "prop": 2058,
+        "abs_observed_r": 0.2620159268946126,
+        "signed_vs_original": 0.21172642323587884
+      },
+      {
+        "prop": 3358,
+        "abs_observed_r": 0.25263212775665284,
+        "signed_vs_original": 0.22714922421623437
+      }
+    ],
+    "all_slots_any_of_first_32": [
+      {
+        "prop": 13206,
+        "abs_observed_r": 0.2700150317578496,
+        "signed_vs_original": 0.25476594160868815
+      },
+      {
+        "prop": 13205,
+        "abs_observed_r": 0.2682434898746728,
+        "signed_vs_original": 0.2515494066344922
+      },
+      {
+        "prop": 2057,
+        "abs_observed_r": 0.2658642409614234,
+        "signed_vs_original": 0.22101152470057672
+      }
+    ]
+  }
+]

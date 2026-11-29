@@ -2,10 +2,13 @@
 
   python3 tools/compare_expected.py out/          # a folder that holds the outputs (searched recursively)
 
+  python3 tools/compare_expected.py out/ --all    # also fail when a check did not run (after tools/run.sh all)
+
 The outputs are the files that tools/run.sh writes (and the GitHub workflow, which calls it). A check passes when
-the ranking is the same (the best candidate, the rank of the start frame) and each value is within a small
-tolerance of our value, because other library versions and other processors can change the last digit. Exit
-status 1 if any check fails; NOT RUN is not a failure.
+the ranking is the same (the best candidate, the rank of the start frame), each search table has its full number
+of rows, and each value is within a small tolerance of our value, because other library versions and other
+processors can change the last digit. Exit status 1 if any check fails, if no check ran, or (with --all) if any
+check did not run.
 """
 import os
 import re
@@ -28,6 +31,18 @@ def text(root, name):
     return open(p, encoding="utf-8", errors="replace").read() if p else None
 
 
+ROWS_WANTED = {"search.csv": 15000, "search_half.csv": 15000, "search_plant.csv": 10000, "search_seed0.csv": 2000,
+               "search_full.csv": 300000, "search_full_2026.csv": 300000, "search_position.csv": 150000}
+
+
+def table_rows(root, name):
+    p = find(root, name)
+    if not p:
+        return None
+    with open(p, newline="") as f:
+        return sum(1 for _ in f) - 1
+
+
 def best(root, name, col):
     """The row with the largest |r| in a search table, and the largest |r| of the rows that are not its relatives."""
     p = find(root, name)
@@ -39,7 +54,7 @@ def best(root, name, col):
     b = rows[0]
     ratio = float(b["freq"]) / float(b["fps"])
     rel = lambda r: abs(float(r["freq"]) / float(r["fps"]) - ratio) < 0.003 * ratio and abs(int(r["seed"]) - int(b["seed"])) <= 1
-    others = max(abs(float(r[col])) for r in rows if not rel(r))
+    others = max((abs(float(r[col])) for r in rows if not rel(r)), default=0.0)
     return b, others
 
 
@@ -60,13 +75,20 @@ def search_check(root, label, table, want_y, want_x, r_y, r_x, others_max):
     gy, gx = key(by[0], "start_updown"), key(bx[0], "start_leftright")
     got = "up-down: %s seed %d %g Hz %g fps start %d, r %.3f; left-right: %s seed %d %g Hz %g fps start %d, r %.3f; others at most %.2f" % (
         gy[0], gy[1], gy[2], gy[3], gy[5], abs(float(by[0]["r_updown"])), gx[0], gx[1], gx[2], gx[3], gx[5], abs(float(bx[0]["r_leftright"])), max(by[1], bx[1]))
+    n = table_rows(root, table)
+    got += "; %d rows (want %d)" % (n, ROWS_WANTED[table])
     ok = (gy == want_y[1] and gx == want_x[1] and near(abs(float(by[0]["r_updown"])), r_y, 0.01) and near(abs(float(bx[0]["r_leftright"])), r_x, 0.01)
-          and max(by[1], bx[1]) <= others_max)
+          and max(by[1], bx[1]) <= others_max and n == ROWS_WANTED[table])
     check(label, exp, got, ok)
 
 
 def main():
-    root = sys.argv[1] if len(sys.argv) > 1 else "out"
+    args = [x for x in sys.argv[1:] if not x.startswith("--")]
+    strict = "--all" in sys.argv
+    root = args[0] if args else "out"
+    if not os.path.isdir(root):
+        print("no folder %s: run tools/run.sh first" % root)
+        return 1
 
     t = text(root, "step1_selftest.txt")
     check("1 the rebuilt wiggle(), self-test", "selftest passed", t and ("selftest passed" if "selftest passed" in t else t.strip().splitlines()[-1]), None if t is None else "selftest passed" in t)
@@ -95,11 +117,14 @@ def main():
 
     p = find(root, "fit.json")
     rows = [("3 fit, 2014 noise (r with both wiggles)", "up-down 0.989, left-right 0.940"),
-            ("3 start frame 36 among all start frames", "rank 1 of 8183 and 1 of 7554; largest other 0.331 and 0.289"),
+            ("3 start frame 36 among the start frames of one noise cycle", "rank 1 of 8183 and 1 of 7554; largest other 0.331 and 0.289"),
             ("3 both halves of the clip", "rank 1 in each half, both directions"),
             ("3 odd-even step, up-down", "measured +0.58 px, the 2014 wiggles +0.61 px, the 2026 wiggles +0.01 px"),
             ("3 fit, 2026 noise", "up-down 0.569, left-right 0.702"),
-            ("3 left-right without the bad rows", "0.974 without frames 34-38; 0.973 with the robust measure")]
+            ("3 left-right without the bad rows", "0.974 without frames 34-38; 0.973 with the robust measure"),
+            ("3 a start outside the scanned cycle", "start frame 98,242: r 0.974 and 0.907 (nearly as good as 36)"),
+            ("3 the clock: 24 against 23.976, free sampling time, held-out steps",
+             "24.000: +0.25 frame, 0.072 and 0.106 px; 23.976: +0.16 frame, 0.218 and 0.221 px")]
     if p is None:
         for n, e in rows:
             check(n, e, None, None)
@@ -117,11 +142,19 @@ def main():
         check(*rows[4], "up-down %.3f, left-right %.3f" % (u26["r_fit"], l26["r_fit"]), near(u26["r_fit"], 0.569, 0.01) and near(l26["r_fit"], 0.702, 0.01))
         check(*rows[5], "%.3f without frames 34-38; %.3f with the robust measure" % (d["left-right without frames 34-38"], d["left-right robust"]),
               near(d["left-right without frames 34-38"], 0.974, 0.006) and near(d["left-right robust"], 0.973, 0.006))
+        fs = d.get("far start")
+        check(*rows[6], fs and "start frame %d: r %.3f and %.3f" % (fs["start"], abs(fs["r_updown"]), abs(fs["r_leftright"])),
+              None if fs is None else (near(abs(fs["r_updown"]), 0.974, 0.004) and near(abs(fs["r_leftright"]), 0.907, 0.006)))
+        a24, a23 = d.get("clock 24"), d.get("clock 23.976")
+        check(*rows[7], a24 and "24.000: %+.2f frame, %.3f and %.3f px; 23.976: %+.2f frame, %.3f and %.3f px" % (
+            a24["phase"], a24["rms_updown"], a24["rms_leftright"], a23["phase"], a23["rms_updown"], a23["rms_leftright"]),
+              None if a24 is None else (near(a24["phase"], 0.25, 0.02) and near(a24["rms_updown"], 0.072, 0.01) and near(a24["rms_leftright"], 0.106, 0.01)
+                                        and near(a23["rms_updown"], 0.218, 0.01) and near(a23["rms_leftright"], 0.221, 0.01)))
 
     xr = ("x-rotation seed 1 12 Hz 23.976 fps start 36", ("x-rotation", 1, 12.0, 23.976, 0, 36))
     yr = ("y-rotation seed 2 13 Hz 23.976 fps start 36", ("y-rotation", 2, 13.0, 23.976, 0, 36))
-    search_check(root, "4 quick search (7,500 candidates), 2014 noise", "search.csv", xr, yr, 0.976, 0.912, 0.55)
-    search_check(root, "4 hold-out: the search on frames 0-119 only", "search_half.csv", xr, yr, 0.981, 0.846, 0.70)
+    search_check(root, "4 quick search (7,500 candidates), 2014 noise", "search.csv", xr, yr, 0.976, 0.912, 0.48)
+    search_check(root, "4 hold-out: the search on frames 0-119 only", "search_half.csv", xr, yr, 0.981, 0.846, 0.68)
     by, bx = best(root, "search_plant.csv", "r_updown"), best(root, "search_plant.csv", "r_leftright")
     exp = "the planted wiggle (Position, seed 7, 12 Hz, 24 fps, start frame 4153) is the best candidate in both directions"
     if by is None:
@@ -129,8 +162,10 @@ def main():
     else:
         key = lambda b, st: (b["property"], int(b["seed"]), float(b["freq"]), float(b["fps"]), int(b[st]))
         gy, gx = key(by[0], "start_updown"), key(bx[0], "start_leftright")
-        check("4 planted control (half of the power unrelated)", exp, "up-down: %s seed %d %g Hz %g fps start %d; left-right: %s seed %d %g Hz %g fps start %d" % (gy + gx),
-              gy == ("position", 7, 12.0, 24.0, 4153) and gx == ("position", 7, 12.0, 24.0, 4153))
+        n = table_rows(root, "search_plant.csv")
+        check("4 planted control (half of the power unrelated)", exp, "up-down: %s seed %d %g Hz %g fps start %d; left-right: %s seed %d %g Hz %g fps start %d" % (gy + gx)
+              + "; %d rows (want %d)" % (n, ROWS_WANTED["search_plant.csv"]),
+              gy == ("position", 7, 12.0, 24.0, 4153) and gx == ("position", 7, 12.0, 24.0, 4153) and n == ROWS_WANTED["search_plant.csv"])
     by, bx = best(root, "search_seed0.csv", "r_updown"), best(root, "search_seed0.csv", "r_leftright")
     exp = "seed 0 (the top layer) gives only a relative of the up-down setting, r 0.719 (below 0.976), and at most 0.435 left-right"
     if by is None:
@@ -138,9 +173,10 @@ def main():
     else:
         gy, gx = abs(float(by[0]["r_updown"])), abs(float(bx[0]["r_leftright"]))
         check("4 seed 0, all 8 properties, 2014 noise", exp, "largest r %.3f (up-down: %s, %g Hz, start frame %s) and %.3f (left-right)" % (
-            gy, by[0]["property"], float(by[0]["freq"]), by[0]["start_updown"], gx), near(gy, 0.719, 0.02) and gx <= 0.50)
-    search_check(root, "5 full search (150,000 candidates), 2014 noise", "search_full.csv", xr, yr, 0.976, 0.912, 0.55)
-    search_check(root, "5 full search, 2026 noise", "search_full_2026.csv", xr, yr, 0.558, 0.672, 0.55)
+            gy, by[0]["property"], float(by[0]["freq"]), by[0]["start_updown"], gx), near(gy, 0.719, 0.02) and gx <= 0.50
+              and table_rows(root, "search_seed0.csv") == ROWS_WANTED["search_seed0.csv"])
+    search_check(root, "5 full search (150,000 candidates), 2014 noise", "search_full.csv", xr, yr, 0.976, 0.912, 0.51)
+    search_check(root, "5 full search, 2026 noise", "search_full_2026.csv", xr, yr, 0.558, 0.672, 0.51)
     b = best(root, "search_position.csv", "r_updown")
     exp = "nothing fits: largest r 0.547 (up-down) and 0.472 (left-right)"
     if b is None:
@@ -148,7 +184,9 @@ def main():
     else:
         bx = best(root, "search_position.csv", "r_leftright")
         gy, gx = abs(float(b[0]["r_updown"])), abs(float(bx[0]["r_leftright"]))
-        check("5 Position and Anchor Point, seeds 1-300, 2014 noise", exp, "largest r %.3f (up-down) and %.3f (left-right)" % (gy, gx), gy <= 0.60 and gx <= 0.55)
+        n = table_rows(root, "search_position.csv")
+        check("5 Position and Anchor Point, seeds 1-300, 2014 noise", exp, "largest r %.3f (up-down) and %.3f (left-right); %d rows (want %d)" % (
+            gy, gx, n, ROWS_WANTED["search_position.csv"]), gy <= 0.56 and gx <= 0.49 and n == ROWS_WANTED["search_position.csv"])
 
     print("| Check | Expected | This run | Result |")
     print("|---|---|---|---|")
@@ -156,6 +194,12 @@ def main():
         print("| %s | %s | %s | **%s** |" % r)
     n = {k: sum(1 for r in ROWS if r[3] == k) for k in ("PASS", "FAIL", "NOT RUN")}
     print("\n%d pass, %d fail, %d not run" % (n["PASS"], n["FAIL"], n["NOT RUN"]))
+    if n["PASS"] + n["FAIL"] == 0:
+        print("FAIL: no check ran (no outputs in %s)" % root)
+        return 1
+    if strict and n["NOT RUN"]:
+        print("FAIL: --all was given and %d checks did not run" % n["NOT RUN"])
+        return 1
     return 1 if n["FAIL"] else 0
 
 

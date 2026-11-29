@@ -3,6 +3,40 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-11-29: after the first publication, an independent audit
+
+Codex (an AI agent) audited the first published revision, `a175630`. Its report and tools are in
+[`audit/`](audit/). It repeated every step (16 of 16 checks passed) and confirmed the match on the pixels, on a
+second encode and with the 2014 Mac and Windows noise routines run in an emulator. It found these errors; each was
+checked again with the tools of this repository before the text was changed:
+
+- **The permutation formula** in `docs/ALGORITHM.md`, section 1, had a third lookup. Taken literally it matches 0
+  of 78 lines of After Effects' own values. The tool had the right form. Corrected.
+- **The frame rate.** The README said that a timeline of 23.976 fits better than 24. That held only with the
+  sampling time fixed at the frame time. With the sampling time free and a hold-out (fit on frames 0-119, predict
+  frames 120-239), 24 frames a second, 0.25 frame late, predicts three times better. `tools/fit_wiggle.py` has a
+  new section 5 for this test, and the texts now give 24 as the likely rate.
+- **The start-frame search** was described as complete. It covers the first cycle of the noise only; the sampled
+  frames do not repeat after it, and frame 98,242 fits nearly as well (0.974 and 0.907). The grain rejects the far
+  starts. The texts now say so, and "the best of the others" says that it leaves out the neighbors of 36.
+- **The planted control.** One trial was called "the limit of the search". Ten trials give 9 of 10 found at half
+  unrelated power and 2 of 10 at three quarters. Corrected.
+- **Chance level.** On randomized copies of the measurement the full search reached 0.507, so "below 0.50" is the
+  value for this measurement and not a ceiling of chance. Stated.
+- **The date of the noise change.** We wrote that it was unknown. Adobe announced it on 1 April 2014 for CC 2014
+  (18 June 2014); CC 2014.2 still has the old noise behind a debug setting. Stated, with Adobe's notice.
+- **The program.** Premiere Pro and Media Encoder carry the same expression library, so the shake names After
+  Effects' expression engine, not the program that rendered the file. Stated.
+- **The grain** stays fixed on the screen while the scene shakes (measured by the audit). Added.
+- **Octaves.** The rebuilt function computed at least one octave and had no upper limit; the program adds nothing
+  for 0 or less and uses at most 10. The function now refuses values outside 0 to 10.
+- **The checkers.** `tools/compare_expected.py` gave success on an empty folder and on a search table of three
+  rows; it now fails when no check ran, checks the row count of each search table, uses tighter limits, and with
+  `--all` fails on any check that did not run. `tools/check_after_effects.py` let a fallback search for another
+  seed turn a corrupted line into a match, and dropped a zeroed third number of a 3D layer; a line now matches
+  only at its stated reading, and the third number is dropped only for layers that the script makes as 2D. Its
+  self-test now includes both corruptions. The workflow now fails when the comparison fails.
+
 ## 2026-11-29: before the first publication
 
 - **The version of the program.** The first comparison used the noise of After Effects 2026 and found the two

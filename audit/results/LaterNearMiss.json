@@ -1,0 +1,176 @@
+{
+  "later_near_misses": {
+    "updown": {
+      "selected": 2000,
+      "original_max_abs_r": 0.4741,
+      "top": [
+        {
+          "original_r": 0.4712,
+          "score": 0.48024816451610003,
+          "start": 238469,
+          "property": "y-rotation",
+          "part": 0,
+          "frequency": 6.0,
+          "fps": 25.0,
+          "seed": 197
+        },
+        {
+          "original_r": 0.4741,
+          "score": 0.47479015316333945,
+          "start": 53050,
+          "property": "scale",
+          "part": 0,
+          "frequency": 7.5,
+          "fps": 29.97002997002997,
+          "seed": 157
+        },
+        {
+          "original_r": 0.457,
+          "score": 0.474709919499521,
+          "start": 167628,
+          "property": "scale",
+          "part": 0,
+          "frequency": 6.0,
+          "fps": 23.976023976023978,
+          "seed": 157
+        },
+        {
+          "original_r": 0.4714,
+          "score": 0.4732426952549529,
+          "start": 238469,
+          "property": "x-rotation",
+          "part": 0,
+          "frequency": 6.0,
+          "fps": 25.0,
+          "seed": 197
+        },
+        {
+          "original_r": 0.4688,
+          "score": 0.4688140598609976,
+          "start": 69487,
+          "property": "scale",
+          "part": 0,
+          "frequency": 7.5,
+          "fps": 30.0,
+          "seed": 157
+        },
+        {
+          "original_r": -0.4677,
+          "score": -0.4677419538282839,
+          "start": 309581,
+          "property": "y-rotation",
+          "part": 1,
+          "frequency": 15.0,
+          "fps": 30.0,
+          "seed": 190
+        },
+        {
+          "original_r": 0.4605,
+          "score": 0.46615605474023714,
+          "start": 246675,
+          "property": "y-rotation",
+          "part": 0,
+          "frequency": 6.0,
+          "fps": 25.0,
+          "seed": 126
+        },
+        {
+          "original_r": 0.4624,
+          "score": 0.46295310507079457,
+          "start": 183991,
+          "property": "z-rotation",
+          "part": 0,
+          "frequency": 7.5,
+          "fps": 29.97002997002997,
+          "seed": 157
+        }
+      ]
+    },
+    "leftright": {
+      "selected": 2000,
+      "original_max_abs_r": 0.4964,
+      "top": [
+        {
+          "original_r": 0.4892,
+          "score": 0.49864627174634857,
+          "start": 47155,
+          "property": "zoom",
+          "part": 1,
+          "frequency": 7.5,
+          "fps": 29.97002997002997,
+          "seed": 80
+        },
+        {
+          "original_r": 0.485,
+          "score": 0.49863202704207965,
+          "start": 161733,
+          "property": "zoom",
+          "part": 1,
+          "frequency": 6.0,
+          "fps": 23.976023976023978,
+          "seed": 80
+        },
+        {
+          "original_r": 0.4964,
+          "score": 0.49637390120126784,
+          "start": 14439,
+          "property": "zoom",
+          "part": 1,
+          "frequency": 6.0,
+          "fps": 24.0,
+          "seed": 80
+        },
+        {
+          "original_r": 0.4923,
+          "score": 0.4937645203016575,
+          "start": 192747,
+          "property": "y-rotation",
+          "part": 0,
+          "frequency": 7.0,
+          "fps": 30.0,
+          "seed": 63
+        },
+        {
+          "original_r": 0.4904,
+          "score": 0.49270885000147796,
+          "start": 280238,
+          "property": "y-rotation",
+          "part": 0,
+          "frequency": 7.0,
+          "fps": 29.97002997002997,
+          "seed": 63
+        },
+        {
+          "original_r": 0.4883,
+          "score": 0.4883395820410381,
+          "start": 63586,
+          "property": "zoom",
+          "part": 1,
+          "frequency": 7.5,
+          "fps": 30.0,
+          "seed": 80
+        },
+        {
+          "original_r": 0.4837,
+          "score": 0.4841989207188597,
+          "start": 192747,
+          "property": "x-rotation",
+          "part": 0,
+          "frequency": 7.0,
+          "fps": 30.0,
+          "seed": 63
+        },
+        {
+          "original_r": 0.4803,
+          "score": 0.4841552866703805,
+          "start": 280238,
+          "property": "x-rotation",
+          "part": 0,
+          "frequency": 7.0,
+          "fps": 29.97002997002997,
+          "seed": 63
+        }
+      ]
+    }
+  }
+}

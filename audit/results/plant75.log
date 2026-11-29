@@ -1,0 +1,11 @@
+noise seed 0: recovered up/down, left/right [False, True]
+noise seed 1: recovered up/down, left/right [True, True]
+noise seed 2: recovered up/down, left/right [False, False]
+noise seed 3: recovered up/down, left/right [False, True]
+noise seed 4: recovered up/down, left/right [True, True]
+noise seed 5: recovered up/down, left/right [True, False]
+noise seed 6: recovered up/down, left/right [False, False]
+noise seed 7: recovered up/down, left/right [False, True]
+noise seed 8: recovered up/down, left/right [False, False]
+noise seed 9: recovered up/down, left/right [False, True]
+Number recovered in 10 trials: [3, 6] both 2

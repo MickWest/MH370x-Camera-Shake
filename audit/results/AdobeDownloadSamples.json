@@ -1,0 +1,74 @@
+[
+  {
+    "url": "https://download.adobe.com/pub/adobe/aftereffects/mac/12.x/AfterEffects_CC_12_2_1_ftr.dmg",
+    "last_modified": "Wed, 12 Feb 2014 20:23:47 GMT",
+    "remote_bytes": 415375792,
+    "local_bytes": 415375792,
+    "samples": [
+      {
+        "start": 0,
+        "range_header_correct": true,
+        "matching": true,
+        "control_header": "bytes 0-4095/415375792",
+        "sha256": "51787889b9f1ad891a8bb12a7c9d5154de682e9b77a920edcb0e2406e91b6896"
+      },
+      {
+        "start": 153246297,
+        "range_header_correct": true,
+        "matching": true,
+        "control_header": "bytes 153246297-153250392/415375792",
+        "sha256": "e172010546198daef76cfbb81746559010217f4bdcfbb4783fdb6dfde747d23c"
+      },
+      {
+        "start": 300386489,
+        "range_header_correct": true,
+        "matching": true,
+        "control_header": "bytes 300386489-300390584/415375792",
+        "sha256": "707f7300501856c89832b8b08384716b2d9aa6977cba79188207bba298d43f88"
+      },
+      {
+        "start": 415371696,
+        "range_header_correct": true,
+        "matching": true,
+        "control_header": "bytes 415371696-415375791/415375792",
+        "sha256": "c78d6bdc75a13a3cab605b9f65ed11b06d82ee9591f5957f997919db914631e0"
+      }
+    ]
+  },
+  {
+    "url": "https://download.adobe.com/pub/adobe/aftereffects/mac/13.x/AfterEffects_CC_13_2_ftr.dmg",
+    "last_modified": "Mon, 15 Dec 2014 20:23:38 GMT",
+    "remote_bytes": 528691637,
+    "local_bytes": 528691637,
+    "samples": [
+      {
+        "start": 0,
+        "range_header_correct": true,
+        "matching": true,
+        "control_header": "bytes 0-4095/528691637",
+        "sha256": "7cab22b9fa76c59f9a26dbb84bf666b8807f460b1a82890db027e378f2cfa19a"
+      },
+      {
+        "start": 423139298,
+        "range_header_correct": true,
+        "matching": true,
+        "control_header": "bytes 423139298-423143393/528691637",
+        "sha256": "3fbab47fa0de3c8d11796c8c532ca61799a9551df44ed7f63ad968a758f1cd39"
+      },
+      {
+        "start": 514967123,
+        "range_header_correct": true,
+        "matching": true,
+        "control_header": "bytes 514967123-514971218/528691637",
+        "sha256": "110d776dc2499da539d5e544c7f96a3a9339846808e93a8b258435fb76050d8d"
+      },
+      {
+        "start": 528687541,
+        "range_header_correct": true,
+        "matching": true,
+        "control_header": "bytes 528687541-528691636/528691637",
+        "sha256": "af61cca83d76889fd99ed9e875a68778e4f5e148720d89cbee2fe84e07fa23d0"
+      }
+    ]
+  }
+]

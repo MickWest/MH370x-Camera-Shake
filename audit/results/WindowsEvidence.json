@@ -1,0 +1,13 @@
+{
+  "source_url": "https://download.adobe.com/pub/adobe/aftereffects/win/12.x/AfterEffects_CC_12_2_1_ftr.zip",
+  "package_bytes": 305865066,
+  "outer_payload_bytes_transferred": 45088768,
+  "install_row": [
+    "[ARK_ASSETS1]\\1085",
+    "[INSTALLDIR]\\Adobe After Effects CC\\Support Files\\BEE.dll"
+  ],
+  "inner_crc32": "0x7f67ed10",
+  "bee_bytes": 9173928,
+  "bee_sha256": "ac77e0ba4f12a0f681d466d17864403b60fe2339e1c3d64b32ecb23dc8ff090b",
+  "file_signature": "MZ"
+}

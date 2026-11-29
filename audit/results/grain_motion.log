@@ -1,0 +1,4 @@
+quadrant 0, 232/232 valid; median NCC true/wrong 0.317/0.040; grain SD x/y 0.366/0.414 luma px; own-axis gain x/y -0.019/-0.032; gain added by scene-shift injection 1.023/0.990
+quadrant 1, 232/232 valid; median NCC true/wrong 0.268/0.037; grain SD x/y 0.430/0.515 luma px; own-axis gain x/y -0.014/-0.033; gain added by scene-shift injection 1.029/0.995
+quadrant 2, 230/232 valid; median NCC true/wrong 0.175/0.036; grain SD x/y 0.972/1.201 luma px; own-axis gain x/y 0.034/-0.025; gain added by scene-shift injection 1.021/0.994
+quadrant 3, 232/232 valid; median NCC true/wrong 0.160/0.037; grain SD x/y 0.918/1.127 luma px; own-axis gain x/y -0.012/-0.053; gain added by scene-shift injection 1.017/0.996

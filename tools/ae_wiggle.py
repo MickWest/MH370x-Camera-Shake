@@ -98,6 +98,9 @@ def wiggle(t, freq, amp=1.0, prop=10, seed=1, dim=0, octaves=1.0, amp_mult=0.5, 
     a = np.full(t.shape, prop / 7.3923 + 0.17312)
     b = np.full(t.shape, dim / 2.5271 + seed * 0.3373 + 0.47512)
     c = freq * (t + 0.761234) + seed * 0.5123
+    if not 0 < octaves <= 10:
+        raise ValueError("octaves must be above 0 and at most 10: the program adds nothing for 0 or less and uses at "
+                         "most 10 (read by the audit, audit/Audit.md), and this function was not checked there")
     out = np.zeros(t.shape)
     k = 1
     while True:

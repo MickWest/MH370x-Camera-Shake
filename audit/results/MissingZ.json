@@ -1,0 +1,99 @@
+{
+  "third_components": {
+    "max_wiggle_error": 1.9668926209970294e-11,
+    "by_property": {
+      "scale": {
+        "settings": 25125,
+        "best_signed_r_wing_nose": [
+          [
+            0.4804314900272381,
+            {
+              "seed": 164,
+              "fps": "24000/1001",
+              "frequency": 12,
+              "start": 2037
+            }
+          ],
+          [
+            0.46778310225822073,
+            {
+              "seed": 30,
+              "fps": "30",
+              "frequency": 3,
+              "start": 23909
+            }
+          ]
+        ]
+      },
+      "orientation": {
+        "settings": 25125,
+        "best_signed_r_wing_nose": [
+          [
+            -0.4271263194858603,
+            {
+              "seed": 164,
+              "fps": "30",
+              "frequency": 15,
+              "start": 1570
+            }
+          ],
+          [
+            -0.4700751278560328,
+            {
+              "seed": 9,
+              "fps": "30000/1001",
+              "frequency": 3,
+              "start": 1511
+            }
+          ]
+        ]
+      },
+      "position": {
+        "settings": 37625,
+        "best_signed_r_wing_nose": [
+          [
+            0.4726738111089512,
+            {
+              "seed": 226,
+              "fps": "25",
+              "frequency": 12.5,
+              "start": 1877
+            }
+          ],
+          [
+            0.45856043343770836,
+            {
+              "seed": 30,
+              "fps": "25",
+              "frequency": 2.5,
+              "start": 23913
+            }
+          ]
+        ]
+      },
+      "anchor": {
+        "settings": 37625,
+        "best_signed_r_wing_nose": [
+          [
+            0.4656840142611463,
+            {
+              "seed": 226,
+              "fps": "25",
+              "frequency": 12.5,
+              "start": 1877
+            }
+          ],
+          [
+            0.46245904410589617,
+            {
+              "seed": 174,
+              "fps": "25",
+              "frequency": 2,
+              "start": 16520
+            }
+          ]
+        ]
+      }
+    }
+  }
+}

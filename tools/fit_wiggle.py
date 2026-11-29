@@ -7,8 +7,10 @@ Fitted here, for each direction: two sizes (how many pixels the picture moves fo
 slow drift (a parabola) that is taken out of the measured series.
 
 It prints: (1) the fit with the noise of After Effects CC 12.2.1 (2014) and with the noise of After Effects 2026;
-(2) the place of start frame 36 among all possible start frames; (3) what a change of one setting does;
-(4) the left-right fit with a measure that ignores a few bad rows. It ends with PASS or FAIL.
+(2) the place of start frame 36 among the start frames of one cycle of the noise; (3) what a change of one setting does;
+(4) the left-right fit with a measure that ignores a few bad rows; (5) the clock: 23.976 against 24.000 frames a
+second, each with a free sampling time, fitted on frames 0-119 and tested on frames 120-239. It ends with PASS or
+FAIL.
 
   python3 tools/fit_wiggle.py                     # uses data/measured_shake.csv, writes out/fit.json
   python3 tools/fit_wiggle.py --measured out/measured_shake.csv
@@ -75,7 +77,7 @@ def main():
                 NAMES[axis], r_own, r_fit, 100 * (1 - rest.var() / meas.var()), s_own, s_oth, rest.std()))
             print("      %-23s odd frames minus even frames: measured %+.2f px, the wiggles %+.2f px" % ("", odd_even(meas), odd_even(model)))
 
-    print("\n2. Start frame 36 among all start frames (2014 noise). The wiggle repeats after 4096 units, so one period holds every start.")
+    print("\n2. Start frame 36 among the start frames of one cycle of the noise (2014 noise; the noise repeats after 4096 units).")
     for axis in ("up-down", "left-right"):
         s = common.SETTINGS[axis]
         period = int(np.floor(B * common.FPS / s["freq"]))
@@ -88,10 +90,17 @@ def main():
             far = np.abs(r[np.abs(np.arange(period) - common.START) > 2])
             key = "%s %s" % (axis, lab)
             res[key] = dict(r=float(r[common.START]), rank=rank, starts=period, largest_other=float(far.max()))
-            print("   %-10s %-15s r %+.3f at start frame 36: rank %d of %d. Frames 35 and 37: %+.2f, %+.2f. Largest of all others: %.3f" % (
+            print("   %-10s %-15s r %+.3f at start frame 36: rank %d of %d. Frames 35 and 37: %+.2f, %+.2f. Largest of those more than 2 frames away: %.3f" % (
                 axis, lab, r[common.START], rank, period, r[common.START - 1], r[common.START + 1], far.max()))
 
-    print("\n3. One setting changed (2014 noise; r of frames 0-239 with the direction's own wiggle; * = the setting that fits)")
+    far = 98242
+    res["far start"] = dict(start=far, r_updown=common.corr(common.flat(raw["up-down"]), series("up-down", "2014", start=far)),
+                            r_leftright=common.corr(common.flat(raw["left-right"]), series("left-right", "2014", start=far)))
+    print("   This is not every possible start: at 23.976 the sampled frames do not repeat exactly after one cycle of the noise.")
+    print("   Start frame %d (68 minutes later) gives r %+.3f and %+.3f. The grain of the video rejects it (audit/Audit.md)." % (
+        far, res["far start"]["r_updown"], res["far start"]["r_leftright"]))
+
+    print("\n3. One setting changed (2014 noise; r of frames 0-239 with the direction's own wiggle; * = the setting that the search found)")
     for axis in ("up-down", "left-right"):
         s = common.SETTINGS[axis]
         mm = common.flat(raw[axis])
@@ -122,11 +131,42 @@ def main():
     print("   without frames 34-38 (the edge finder is off by 7 px in a few rows of frames 36 and 37): r %.3f" % r_clean)
     print("   with the robust measure (the median over the rows of each row's own shift):              r %.3f" % r_robust)
 
+    print("\n5. The clock (2014 noise): each frame rate with a free sampling time (a part of a frame). The sampling time")
+    print("   and the sizes are fitted on the frame steps inside frames 0-119; the steps inside frames 120-239 are then")
+    print("   predicted with nothing more fitted. Lower is better. (A test of the independent audit, audit/Audit.md.)")
+    D = np.diff
+    for key, lab, fps in (("23.976", "23.976 (24000/1001)", common.FPS), ("24", "24.000", 24.0)):
+        best = None
+        for ph in np.round(np.arange(-0.5, 0.5001, 0.01), 2):
+            ys = {ax: series(ax, "2014", fps=fps, start=common.START + ph) for ax in raw}
+            train, test = 0.0, {}
+            for axis, other in (("up-down", "left-right"), ("left-right", "up-down")):
+                A = np.stack([D(ys[axis]), D(ys[other]), np.ones(239)], 1)
+                y = D(raw[axis])
+                co = np.linalg.lstsq(A[:119], y[:119], rcond=None)[0]
+                train += float(np.mean((A[:119] @ co - y[:119]) ** 2))
+                test[axis] = float(np.sqrt(np.mean((A[120:] @ co - y[120:]) ** 2)))
+            if best is None or train < best[0]:
+                best = (train, float(ph), test)
+        rr = []
+        for axis, other in (("up-down", "left-right"), ("left-right", "up-down")):
+            meas, model, _, _ = fit(raw[axis], series(axis, "2014", fps=fps, start=common.START + best[1]),
+                                    series(other, "2014", fps=fps, start=common.START + best[1]))
+            rr.append(common.corr(meas, model))
+        res["clock %s" % key] = dict(phase=best[1], rms_updown=best[2]["up-down"], rms_leftright=best[2]["left-right"],
+                                     r_fit_updown=rr[0], r_fit_leftright=rr[1])
+        print("   %-20s sampling time %+.2f frame; held-out steps: up-down %.3f px, left-right %.3f px | fit of frames 0-239 at that time: r %.3f and %.3f" % (
+            lab, best[1], best[2]["up-down"], best[2]["left-right"], rr[0], rr[1]))
+    c23, c24 = res["clock 23.976"], res["clock 24"]
+    print("   So the timeline most likely ran at 24 frames a second (the rate of the file), sampled about a quarter of a frame late.")
+
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     json.dump(res, open(a.out, "w"), indent=1)
     ok = (res["up-down 2014"]["r_fit"] >= 0.97 and res["left-right 2014"]["r_fit"] >= 0.92 and res["up-down frames 0-239"]["rank"] == 1
-          and res["left-right frames 0-239"]["rank"] == 1 and abs(res["up-down 2026"]["r_fit"]) <= 0.75 and abs(res["left-right 2026"]["r_fit"]) <= 0.80)
-    print("\n%s: the 2014 wiggles fit (r %.2f and %.2f), start frame 36 is first of %d and of %d, and the 2026 noise fits less (r %.2f and %.2f)" % (
+          and res["left-right frames 0-239"]["rank"] == 1 and abs(res["up-down 2026"]["r_fit"]) <= 0.75 and abs(res["left-right 2026"]["r_fit"]) <= 0.80
+          and c24["rms_updown"] < c23["rms_updown"] and c24["rms_leftright"] < c23["rms_leftright"])
+    print("\n%s: the 2014 wiggles fit (r %.2f and %.2f), start frame 36 is first of the first %d and %d, the 2026 noise fits less (r %.2f and %.2f),"
+          " and 24 frames a second predicts held-out steps better than 23.976" % (
         "PASS" if ok else "FAIL", res["up-down 2014"]["r_fit"], res["left-right 2014"]["r_fit"], res["up-down frames 0-239"]["starts"],
         res["left-right frames 0-239"]["starts"], res["up-down 2026"]["r_fit"], res["left-right 2026"]["r_fit"]))
     return 0 if ok else 1

@@ -1,0 +1,146 @@
+{
+  "Drone_slope": {
+    "train": {
+      "constrained_gain": -0.05709100833721606,
+      "unit_gains_free": [
+        -0.06665220735629063,
+        0.06941741884158584
+      ],
+      "gain_used": -0.05709100833721606,
+      "diagnostic_focal_length_px": 1722.2082375130324,
+      "centered_yaw_pitch_r": 0.3962191068986332,
+      "centered_yaw_pitch_r2": 0.15697112263971869,
+      "free_r": 0.4844742791961497,
+      "free_r2": 0.23469134726948337,
+      "rms_wobble_px": 0.03169961657380298,
+      "residual_rms_px": 0.07344205229310512,
+      "observed_rms_px": 0.07998776809237698,
+      "samples": 106
+    },
+    "test": {
+      "constrained_gain": -0.08443898051589546,
+      "unit_gains_free": [
+        -0.08168749119257171,
+        0.12417722208774674
+      ],
+      "gain_used": -0.05709100833721606,
+      "diagnostic_focal_length_px": 1416.1133871194274,
+      "centered_yaw_pitch_r": 0.4477586481313582,
+      "centered_yaw_pitch_r2": 0.17749583993122242,
+      "free_r": 0.48790899719266967,
+      "free_r2": 0.2075993902459614,
+      "rms_wobble_px": 0.0309114247373719,
+      "residual_rms_px": 0.09288187482982399,
+      "observed_rms_px": 0.10241461140751199,
+      "samples": 106
+    }
+  },
+  "Drone_groups": {
+    "train": {
+      "constrained_gain": -0.07234092055681723,
+      "unit_gains_free": [
+        -0.07472101788473012,
+        0.09138107290470289
+      ],
+      "gain_used": -0.07234092055681723,
+      "diagnostic_focal_length_px": 1529.9509353642648,
+      "centered_yaw_pitch_r": 0.39272380914002847,
+      "centered_yaw_pitch_r2": 0.154229642844251,
+      "free_r": 0.459639773086892,
+      "free_r2": 0.21126453124139322,
+      "rms_wobble_px": 0.0401670860444794,
+      "residual_rms_px": 0.09405353795880597,
+      "observed_rms_px": 0.10227015329311535,
+      "samples": 106
+    },
+    "test": {
+      "constrained_gain": -0.06951599165649068,
+      "unit_gains_free": [
+        -0.04161074327185151,
+        0.10527454464833261
+      ],
+      "gain_used": -0.07234092055681723,
+      "diagnostic_focal_length_px": 1560.7277696660854,
+      "centered_yaw_pitch_r": 0.3477976093198181,
+      "centered_yaw_pitch_r2": 0.11703418434803492,
+      "free_r": 0.34287580145362084,
+      "free_r2": 0.11351369920996612,
+      "rms_wobble_px": 0.039168355689499425,
+      "residual_rms_px": 0.10222359936286975,
+      "observed_rms_px": 0.10878755689890356,
+      "samples": 106
+    }
+  },
+  "Vimeo_slope": {
+    "train": {
+      "constrained_gain": -0.08886029345950398,
+      "unit_gains_free": [
+        -0.059160552630273186,
+        0.12494436798960608
+      ],
+      "gain_used": -0.08886029345950398,
+      "diagnostic_focal_length_px": 1380.4339999365498,
+      "centered_yaw_pitch_r": 0.490727177492054,
+      "centered_yaw_pitch_r2": 0.24073884792771594,
+      "free_r": 0.5183245430335693,
+      "free_r2": 0.2686601205744831,
+      "rms_wobble_px": 0.04966108059431069,
+      "residual_rms_px": 0.08824170832445952,
+      "observed_rms_px": 0.10126941879658741,
+      "samples": 74
+    },
+    "test": {
+      "constrained_gain": -0.09432122594848621,
+      "unit_gains_free": [
+        -0.09860787924335958,
+        0.13783659985752397
+      ],
+      "gain_used": -0.08886029345950398,
+      "diagnostic_focal_length_px": 1339.8765937168732,
+      "centered_yaw_pitch_r": 0.4505724948038536,
+      "centered_yaw_pitch_r2": 0.2004447290897896,
+      "free_r": 0.5011783376274281,
+      "free_r2": 0.24238439770179676,
+      "rms_wobble_px": 0.048112624972217834,
+      "residual_rms_px": 0.1016405511280091,
+      "observed_rms_px": 0.11366919018579133,
+      "samples": 106
+    }
+  },
+  "Vimeo_groups": {
+    "train": {
+      "constrained_gain": -0.09878370353102876,
+      "unit_gains_free": [
+        -0.029681035721794577,
+        0.1505600816608616
+      ],
+      "gain_used": -0.09878370353102876,
+      "diagnostic_focal_length_px": 1309.2629154074948,
+      "centered_yaw_pitch_r": 0.4612585691637154,
+      "centered_yaw_pitch_r2": 0.21275610340987194,
+      "free_r": 0.4630159356051836,
+      "free_r2": 0.2143693535097284,
+      "rms_wobble_px": 0.055206946448973566,
+      "residual_rms_px": 0.10617824412357221,
+      "observed_rms_px": 0.11966878674020281,
+      "samples": 74
+    },
+    "test": {
+      "constrained_gain": -0.08971696065048852,
+      "unit_gains_free": [
+        -0.06108342441294338,
+        0.13499070234363067
+      ],
+      "gain_used": -0.09878370353102876,
+      "diagnostic_focal_length_px": 1373.8276178697251,
+      "centered_yaw_pitch_r": 0.3789661473363534,
+      "centered_yaw_pitch_r2": 0.1400828300906427,
+      "free_r": 0.38680049644407616,
+      "free_r2": 0.14692982930523768,
+      "rms_wobble_px": 0.05348556814659958,
+      "residual_rms_px": 0.11929051221384848,
+      "observed_rms_px": 0.12864046258049555,
+      "samples": 106
+    }
+  }
+}

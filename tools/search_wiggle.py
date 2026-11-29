@@ -1,9 +1,11 @@
-"""Search for a wiggle() in the measured shake: every candidate setting, at every possible start frame.
+"""Search for a wiggle() in the measured shake: every candidate setting, at the start frames of one cycle of the noise.
 
 A candidate is a property (a number that says what the expression is on), a seed (the layer number minus 1), a
 frequency and a frame rate. For each candidate the wiggle is computed for one whole period of the noise (it repeats after 4096
 units, that is 4096 x frame rate / frequency frames), and the measured series of 240 frames is laid on every start
-frame of it. So no start time is left out. Each measured direction is scored against the x part and the y part of
+frame of it. That is not every start time: at a frame rate where 4096 x frame rate / frequency is not a whole
+number, the sampled frames do not repeat exactly after one cycle, and later starts can fit nearly as well
+(audit/Audit.md). Each measured direction is scored against the x part and the y part of
 the candidate (correlation r; 1 = the same shape).
 
   python3 tools/search_wiggle.py                       # quick: seeds 1-10, 7,500 candidates (about 1 minute)

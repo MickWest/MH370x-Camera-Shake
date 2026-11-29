@@ -1,0 +1,188 @@
+{
+  "installers": [
+    {
+      "dmg": "AfterEffects_CC_12_2_1_ftr.dmg",
+      "dmg_bytes": 415375792,
+      "dmg_sha256": "76c48c74860f853c3400c272f7beb7187ed6b6e92d53ea5ee45cb670d6b69ef9",
+      "zip_member": "AfterEffects_CC_12_2_1_ftr/payloads/AdobeAfterEffects12AllTrial-290114014417/AdobeAfterEffects12AllTrial-290114014417.zip",
+      "bee_member": "Assets1/universal/Professional/Adobe After Effects CC.app/Contents/Frameworks/BEE.dylib",
+      "bee_member_local_timestamp": [
+        2014,
+        1,
+        29,
+        1,
+        48,
+        30
+      ],
+      "bee_bytes": 7978448,
+      "bee_sha256": "994fe3efc304511d348f041a97cb8a8c27fadf7a9563887dfb2a73c0ffe768e0",
+      "plist_version": "12.2",
+      "noise_symbol_address": "cf0b0",
+      "gradient_float_conversions": {
+        "zero_extended": [
+          "cf123",
+          "cf161",
+          "cf178"
+        ],
+        "signed_32bit": []
+      },
+      "wiggle_calls_noise_at": [
+        "ebf86"
+      ],
+      "math_switch_at": [],
+      "debug_db_read_at": [],
+      "seven_expression_constants": [
+        0.5123,
+        0.3373,
+        7.3923,
+        2.5271,
+        0.17312,
+        0.47512,
+        0.761234
+      ],
+      "table_seed": "0x496347cd",
+      "multiplier": 3.0,
+      "octave_cap_constant_at_0x36d4e8": 10.0,
+      "zero_guard_constant_at_0x36d558": 0.0
+    },
+    {
+      "dmg": "AfterEffects_CC_13_2_ftr.dmg",
+      "dmg_bytes": 528691637,
+      "dmg_sha256": "c4b9f82f1a4b5b52ac41108620ede1636c3d5a17fd05e77d5736541258536dc7",
+      "zip_member": "AfterEffects_CC_13_2_ftr/payloads/AdobeAfterEffects13AllTrial-051214042724/AdobeAfterEffects13AllTrial-051214042724.zip",
+      "bee_member": "Assets1/universal/Professional/Adobe After Effects CC 2014.app/Contents/Frameworks/BEE.dylib",
+      "bee_member_local_timestamp": [
+        2014,
+        12,
+        5,
+        1,
+        28,
+        42
+      ],
+      "bee_bytes": 8144000,
+      "bee_sha256": "f34bac58d0ad58a37aed35f8394118aa04e1cb16f171456c147acf6ad96efa0a",
+      "plist_version": "13.2",
+      "noise_symbol_address": "cfef0",
+      "gradient_float_conversions": {
+        "zero_extended": [
+          "cffc0",
+          "cfff3",
+          "d0020"
+        ],
+        "signed_32bit": [
+          "d0030",
+          "d0062",
+          "d008e"
+        ]
+      },
+      "wiggle_calls_noise_at": [
+        "ea27e"
+      ],
+      "math_switch_at": [
+        "cff21"
+      ],
+      "debug_db_read_at": [
+        "cff15"
+      ],
+      "seven_expression_constants": [
+        0.5123,
+        0.3373,
+        7.3923,
+        2.5271,
+        0.17312,
+        0.47512,
+        0.761234
+      ],
+      "table_seed": "0x496347cd",
+      "default_multiplier": 2.4,
+      "other_multiplier_initializer": 3.0,
+      "debug_value_label": "UseBuggyWiggleMath"
+    }
+  ],
+  "installed": {
+    "Adobe After Effects 2025": {
+      "bee_sha256": "92e77ab5a1409a9c2247bcc19b3900c608749f1487a3441d0a6e99d065e5b49c",
+      "arm64_text_sha256": "2a78acb3f9059b3953231a994c2d75dcd39701eaa5d9ba36b275f97792696a7a",
+      "arm64_text_length": 13860016,
+      "noise3_address": "0x84b1c",
+      "noise_instructions": 132,
+      "gradient_signed_conversions": [
+        "ae714",
+        "ae784",
+        "ae7c8"
+      ],
+      "gradient_unsigned_conversions": [],
+      "named_switch_in_dylib": false
+    },
+    "Adobe After Effects 2026": {
+      "bee_sha256": "8c9cdd16b98e4626bbd61b4f0fca825277a7733b9cc9f732f0fe00c32e1cf9a1",
+      "arm64_text_sha256": "75998f6cffe915e93f8fcbec71abfeb8540b74625f6511969e256a20ae9b4b5d",
+      "arm64_text_length": 9064952,
+      "noise3_address": "0x79aac",
+      "noise_instructions": 128,
+      "gradient_signed_conversions": [
+        "a3400",
+        "a346c",
+        "a34a8"
+      ],
+      "gradient_unsigned_conversions": [],
+      "named_switch_in_dylib": false
+    },
+    "Adobe Media Encoder 2025": {
+      "bee_sha256": "6c253e220ddfe921ab884a5feea36183c4117515f3aa5711e20eaca2e42ffbf7",
+      "arm64_text_sha256": "2a78acb3f9059b3953231a994c2d75dcd39701eaa5d9ba36b275f97792696a7a",
+      "arm64_text_length": 13860016,
+      "noise3_address": "0x84b1c",
+      "noise_instructions": 132,
+      "gradient_signed_conversions": [
+        "ae714",
+        "ae784",
+        "ae7c8"
+      ],
+      "gradient_unsigned_conversions": [],
+      "named_switch_in_dylib": false
+    },
+    "Adobe Media Encoder 2026": {
+      "bee_sha256": "79e7014f96e1ad6225ebfe66cd4fd744f05c01ab5b29e0aee6c1402efa26de6d",
+      "arm64_text_sha256": "941cb7f3c39d12a8c5619a62018594d3045ad46286a3e5840a2423765795da5a",
+      "arm64_text_length": 9064948,
+      "noise3_address": "0x79aac",
+      "noise_instructions": 128,
+      "gradient_signed_conversions": [
+        "a3400",
+        "a346c",
+        "a34a8"
+      ],
+      "gradient_unsigned_conversions": [],
+      "named_switch_in_dylib": false
+    },
+    "Adobe Premiere Pro 2024": {
+      "bee_sha256": "0e0b5bcb813bc66148718acb727fb3e80fe5ee182a345d1907e5eef0af2da0aa",
+      "arm64_text_sha256": "b60d82a10e4d95a7f6052ac812f697355531b759c8202d24cbb86121f69f0d4b",
+      "arm64_text_length": 13351192,
+      "noise3_address": "0x74564",
+      "noise_instructions": 132,
+      "gradient_signed_conversions": [
+        "9ca8c",
+        "9cafc",
+        "9cb40"
+      ],
+      "gradient_unsigned_conversions": [],
+      "named_switch_in_dylib": false
+    },
+    "Adobe Premiere Pro 2025": {
+      "bee_sha256": "f00c26193d009e242da24c50a433541fc9dc774683f0f6266570590d60a6b1aa",
+      "arm64_text_sha256": "2a78acb3f9059b3953231a994c2d75dcd39701eaa5d9ba36b275f97792696a7a",
+      "arm64_text_length": 13860016,
+      "noise3_address": "0x84b1c",
+      "noise_instructions": 132,
+      "gradient_signed_conversions": [
+        "ae714",
+        "ae784",
+        "ae7c8"
+      ],
+      "gradient_unsigned_conversions": [],
+      "named_switch_in_dylib": false
+    }
+  }
+}

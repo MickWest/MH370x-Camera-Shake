@@ -86,4 +86,9 @@ jobs:
         with:
           path: out/
       - name: Compare
-        run: python tools/compare_expected.py out/ | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+        run: |
+          set -o pipefail
+          ALL=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.long }}" = "true" ]; then ALL="--all"; fi
+          python tools/compare_expected.py out/ $ALL | tee -a "$GITHUB_STEP_SUMMARY"

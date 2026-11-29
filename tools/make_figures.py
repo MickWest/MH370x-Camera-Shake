@@ -63,9 +63,9 @@ def figure_fit(plt, m, path):
     fig.text(0.01, 0.008,
              "Red: computed from the code of After Effects CC 12.2.1 (January 2014). Upper panel: wiggle(12, ...) on X Rotation (tilts the view up and down), seed 1.\n"
              "Lower panel: wiggle(13, ...) on Y Rotation (turns it left and right), seed 2. A seed is the layer number minus 1 (so layers 2 and 3), or a seedRandom() value.\n"
-             "Timeline of 23.976 frames a second; the video starts 36 frames (1.5 s) after the start of the timeline.\n"
-             "Search: 150,000 candidates (6 properties x 200 seeds x 25 frequencies x 5 frame rates), each at every start frame.\n"
-             "Chance level: the best of about 8,000 start frames that are more than 2 frames from frame 36 gives r = 0.33.  r = correlation (1 = the same shape).\n"
+             "Timeline: 23.976 frames a second, as the search found it (24 sampled 0.25 frame late fits better: r 0.997 and 0.951); video frame 0 = timeline frame 36.\n"
+             "Search: 150,000 candidates (6 properties x 200 seeds x 25 frequencies x 5 frame rates), each at the start frames of one noise cycle.\n"
+             "Best other start: of about 8,000 start frames more than 2 frames from frame 36, the best gives r = 0.33.  r = correlation (1 = the same shape).\n"
              "Fitted to the measurement: two sizes for each red line. Upper: %.2f px of the 12 Hz wiggle and %.2f px of the 13 Hz one. Lower: %.2f px of the 13 Hz wiggle\n"
              "and %.2f px of the 12 Hz one. Removed from the measurement first: a slow drift (a parabola for each panel)."
              % (sizes["up-down"] + sizes["left-right"]), fontsize=12.5, color="#333333", va="bottom", linespacing=1.4)
@@ -120,8 +120,8 @@ def figure_starts(plt, m, path):
     b.text(0.80, -0.30, "noise of 2026", ha="center", va="top", fontsize=13, color=INK, transform=b.transAxes)
     b.set_ylim(0, 1.05)
     b.set_title("The same settings,\ntwo versions of the program", loc="left", fontsize=15, color=INK)
-    fig.suptitle("Only one start frame fits, and the 2014 version of the noise fits far better than the 2026 version", x=0.01, y=0.97, ha="left", fontsize=18, color=INK)
-    fig.text(0.01, 0.01, "Left and middle: the measured shake of frames 0-239 laid on every start frame of one whole period of the wiggle (2014 noise; the wiggle repeats after that).\n"
+    fig.suptitle("In one cycle of the noise only start frame 36 fits, and the 2014 noise fits far better than the 2026 noise", x=0.01, y=0.97, ha="left", fontsize=18, color=INK)
+    fig.text(0.01, 0.01, "Left and middle: the measured shake of frames 0-239 at each start frame of one noise cycle (2014 noise; the sampled frames do not repeat exactly after it).\n"
                          "Each direction is compared with its own wiggle alone there (0.98 and 0.91 at start frame 36). Start frames 35 and 37 are neighbors of 36 and score 0.3 to 0.4.\n"
                          "Right: r of the fit with both wiggles together (0.99 and 0.94), for the noise table of each of the two versions that were read. r = correlation (1 = the same shape).",
              fontsize=12.5, color="#333333", va="bottom", linespacing=1.4)

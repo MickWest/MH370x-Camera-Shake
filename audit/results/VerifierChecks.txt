@@ -1,0 +1,7 @@
+Empty results: 0 0 pass, 0 fail, 16 not run
+Three candidate rows with an unrelated |r| of .545: 0 1 pass, 0 fail, 15 not run
+Changed one declared layer index from 1 to 17 in a disposable dump
+Altered dump returned 0
+MATCH     largest difference 4.75e-10 (amplitude 100) | ES A24          layer 17 s_f12     ADBE Position                      wiggle(12, 100) | FOUND BY SCAN: property number 3, seed 0, comp time
+78 lines match, 0 do not
+Frozen 3D Z observations: 96 public checker exit 0 strict checker good rows 76 of 78

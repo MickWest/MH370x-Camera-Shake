@@ -46,8 +46,22 @@ installer that holds the whole application. It can be read without installing or
 7-Zip opens the disk image, and the application's files are in the archive
 `payloads/AdobeAfterEffects12AllTrial-290114014417/AdobeAfterEffects12AllTrial-290114014417.zip` inside it.
 
-The same page lists version 13.2 (19 December 2014). It was not read. It could show whether the noise had
-changed by the end of 2014.
+The same page lists version 13.2 (19 December 2014). The audit read it: it has both noises (ALGORITHM.md,
+section 7). Adobe's own server also holds both installers (the links are in [`audit/Audit.md`](../audit/Audit.md)).
+
+**Adobe's notice of the change:** "what's new and changed in the next major update to After Effects CC, coming
+soon", Adobe's After Effects blog, 1 April 2014, as the Wayback Machine captured it on 6 April 2014:
+https://web.archive.org/web/20140406110749/http://blogs.adobe.com/aftereffects/2014/04/new-changed-after-effects-cc-2014.html.
+It says that the implementation of the Perlin noise "has had a long-standing bug", that it "has been fixed", and
+that "the wiggle expression method ... will render differently in this version". We read the capture on 29
+November 2026.
+
+## The independent audit
+
+[`audit/`](../audit/): the report of an independent audit by Codex (an AI agent) of the first published revision
+(`a175630`), with its tools and results. It names the other files it used: a second encode of the video from the
+case collection (not in this repository) and the program libraries of After Effects CC 12.2.1 and 13.2 (Mac) and
+12.2.1 (Windows), which its emulator tests read from the reader's own copy.
 
 ## Other sources
 

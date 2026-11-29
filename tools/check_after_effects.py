@@ -15,8 +15,10 @@ readings that the dump of 29 November 2026 settled:
   - an effect parameter has the number 639 + 128 x (place of the effect, counted from 0) + (place of the parameter,
     counted from 1);
   - Anchor Point has no fixed number: its number is a sum over its internal names.
-Where the first reading of a line does not fit, the program tries other property numbers and seeds and prints
-which one fits.
+A line matches only at these readings. Where a line does not fit, the program also tries other readings (layer
+time, other property numbers and seeds) and prints which one fits, as a diagnostic: such a line still counts as
+NO MATCH. A 2D layer's third number is left out only for the layers that dump_wiggle.jsx makes as 2D layers; the
+layers in THREE_D always keep it.
 
 This tests the 2026 noise and the formula of wiggle(), which the 2014 version shares. It cannot test the 2014
 noise: that needs a running After Effects CC 12.2.1.
@@ -35,6 +37,8 @@ from ae_wiggle import wiggle  # noqa: E402
 
 TAIL = {"ADBE Position": 3, "ADBE Scale": 4, "ADBE Rotate Z": 5, "ADBE Opacity": 6, "ADBE Rotate X": 10,
         "ADBE Rotate Y": 11, "ADBE Orientation": 28}
+THREE_D = {"s_3d", "cam", "rig_top", "rig_tilt", "rig_pan", "rig_cam"}      # the 3D layers of dump_wiggle.jsx
+LAST = (0, 0)                                        # (lines that match, lines that do not) of the last check
 TOL = 2e-6                                           # the dump has 9 decimals, the amplitude is 1, 30 or 100; a wrong reading is off by about the amplitude
 
 
@@ -87,7 +91,7 @@ def check(path, made=False):
         if comp.endswith("_rig"):
             rig[(eng, lidx, lname, mpath.split("/")[-1], expr)] = v[:, 0].copy()
         raw = v + base
-        keep = [k for k in range(v.shape[1]) if k < 2 or np.abs(v[:, k]).max() > 0]     # a 2D layer reports a third number that never changes
+        keep = [k for k in range(v.shape[1]) if k < 2 or lname in THREE_D or np.abs(v[:, k]).max() > 0]   # a 2D layer reports a third number that never changes
         v, raw, base = v[:, keep], raw[:, keep], base[keep]
         e = parse_expr(expr)
         t = np.arange(len(v)) / fps
@@ -105,30 +109,31 @@ def check(path, made=False):
                 d = np.clip(predict(e, P, seed, tt, v.shape[1]) + base, 0, 100) - raw
             return float(np.abs(d).max())
         if names[-1] in TAIL:
-            props = [("property number %d" % TAIL[names[-1]], TAIL[names[-1]])]
+            pname, P = "property number %d" % TAIL[names[-1]], TAIL[names[-1]]
         elif names[0] == "ADBE Effect Parade":
-            props = [("effect parameter: effect %d (counted from 0), parameter %d" % (idx[1] - 1, q), 0x27F + ((idx[1] - 1) << 7) + q) for q in (idx[2], idx[2] - 1)]
+            pname, P = "effect parameter: effect %d (counted from 0), parameter %d" % (idx[1] - 1, idx[2]), 0x27F + ((idx[1] - 1) << 7) + idx[2]
         else:
-            props = [("sum over the internal names", path_hash(names)), ("property number 2", 2)]
-        times = [("comp time", t), ("layer time", t - start * e["tscale"])]
-        seeds = [("layer number minus 1", lidx - 1)] if e["seed"] is None else [("the seedRandom value", e["seed"]), ("layer number minus 1", lidx - 1)]
-        best = None
-        for pname, P in props:
-            for sname, sd in seeds:
-                for tname, tt in times:
-                    err = miss(P, sd, tt)
-                    if best is None or err < best[0]:
-                        best = (err, "%s, seed = %s" % (pname, sname), tname)
-        if best[0] > TOL:                                # the first readings failed: a short scan of the number and the seed
-            for P in range(0, 41):
-                hit = next((sd for sd in range(-1, 16) if miss(P, sd, t) < TOL), None)
-                if hit is not None:
-                    best = (miss(P, hit, t), "FOUND BY SCAN: property number %d, seed %g" % (P, hit), "comp time")
-                    break
-        good = best[0] <= TOL
+            pname, P = "sum over the internal names", path_hash(names)
+        sname, sd = ("the seedRandom value", e["seed"]) if e["seed"] is not None else ("layer number minus 1", lidx - 1)
+        err = miss(P, sd, t)
+        best = (err, "%s, seed = %s" % (pname, sname), "comp time")
+        good = err <= TOL
+        if not good:                                     # a diagnostic only: which other reading would fit
+            note = "no other reading fits either"
+            if miss(P, sd, t - start * e["tscale"]) <= TOL:
+                note = "it would fit with layer time"
+            else:
+                for P2 in range(0, 41):
+                    hit = next((s2 for s2 in range(-1, 20) if miss(P2, s2, t) <= TOL), None)
+                    if hit is not None:
+                        note = "it would fit with property number %d and seed %g" % (P2, hit)
+                        break
+            best = (err, best[1] + " (diagnostic: %s)" % note, best[2])
         ok += good
         bad += not good
         print("%s  largest difference %.2e (amplitude %g) | %s | %s, %s" % ("MATCH   " if good else "NO MATCH", best[0], e["amp"], tag, best[1], best[2]))
+    global LAST
+    LAST = (ok, bad)
     print("\n%d lines match, %d do not" % (ok, bad))
     if rig and os.path.exists(common.MEASURED):
         m = common.read_measured()
@@ -157,19 +162,35 @@ def check(path, made=False):
 
 def selftest():
     import tempfile
-    rows = ["# made dump"]
     n = np.arange(48)
-    for (lidx, mpath, ipath, expr, P) in [(3, "ADBE Transform Group/ADBE Position", "5/2", "wiggle(12, 100)", 3),
-                                          (5, "ADBE Transform Group/ADBE Position", "5/2", "seedRandom(7, true); wiggle(12, 100, 3, 0.5)", 3),
-                                          (2, "ADBE Effect Parade/ADBE Geometry2/ADBE Geometry2-0002", "4/1/2", "wiggle(5, 100)", 0x27F + 2)]:
+    cases = [(3, "s", "ADBE Transform Group/ADBE Position", "5/2", "wiggle(12, 100)", 3, 2),
+             (5, "s", "ADBE Transform Group/ADBE Position", "5/2", "seedRandom(7, true); wiggle(12, 100, 3, 0.5)", 3, 2),
+             (2, "s", "ADBE Effect Parade/ADBE Geometry2/ADBE Geometry2-0002", "4/1/2", "wiggle(5, 100)", 0x27F + 2, 2),
+             (4, "s_3d", "ADBE Transform Group/ADBE Position", "5/2", "wiggle(12, 100)", 3, 3)]
+
+    def write(lines):
+        p = os.path.join(tempfile.mkdtemp(), "made.txt")
+        open(p, "w").write("# made dump\n" + "\n".join(lines) + "\n")
+        return p
+
+    def line(lidx, lname, mpath, ipath, expr, v):
+        base = ",".join("%.9f" % x for x in [640.0, 360.0, 0.0][:v.shape[1]])
+        return "\t".join(["ES", "ES_A24", "24.000000", str(lidx), lname, "0.000000", mpath, ipath, expr, base]
+                         + [",".join("%.9f" % x for x in r) for r in v])
+    good, bad = [], []
+    for (lidx, lname, mpath, ipath, expr, P, nd) in cases:
         e = parse_expr(expr)
-        v = predict(e, P, e["seed"] if e["seed"] is not None else lidx - 1, n / 24.0, 2) + np.array([640.0, 360.0])
-        rows.append("\t".join(["ES", "ES_A24", "24.000000", str(lidx), "s", "0.000000", mpath, ipath, expr, "640.000000000,360.000000000"]
-                              + [",".join("%.9f" % x for x in r) for r in v]))
-    p = os.path.join(tempfile.mkdtemp(), "made.txt")
-    open(p, "w").write("\n".join(rows) + "\n")
-    assert check(p, made=True)
-    print("selftest passed (this checks the reader, not After Effects)")
+        v = predict(e, P, e["seed"] if e["seed"] is not None else lidx - 1, n / 24.0, nd) + np.array([640.0, 360.0, 0.0][:nd])
+        good.append(line(lidx, lname, mpath, ipath, expr, v))
+        if lname == "s" and e["seed"] is None and P == 3:
+            bad.append(line(17, lname, mpath, ipath, expr, v))           # a wrong layer number must not match
+        if nd == 3:
+            w = v.copy()
+            w[:, 2] = 0.0                                                # a 3D layer whose third number was zeroed must not match
+            bad.append(line(lidx, lname, mpath, ipath, expr, w))
+    assert check(write(good), made=True) and LAST == (len(good), 0), LAST
+    assert not check(write(bad), made=True) and LAST == (0, len(bad)), LAST
+    print("selftest passed: %d made lines match, %d corrupted lines do not (this checks the reader, not After Effects)" % (len(good), len(bad)))
 
 
 if __name__ == "__main__":
