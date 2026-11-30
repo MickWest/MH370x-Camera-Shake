@@ -76,25 +76,31 @@ def outliers(steps, k=6.0):
     return np.abs(steps - med) > k * max(mad, 0.05)
 
 
-def rank_of_36(steps, axis, w0, fps, phase):
-    """|r| of the measured steps with the wiggle's steps at every start frame of one noise cycle: r at 36, rank, best
-    other. The outlier steps are left out, in the same way for every start frame."""
-    s = common.SETTINGS[axis]
-    period = int(round(B * fps / s["freq"]))
-    n = len(steps)
-    t = (np.arange(period + n + 1) + w0 + phase) / fps
-    long = np.diff(wiggle(t, s["freq"], 1.0, s["prop"], s["seed"], 0, version="2014"))
-    keep = ~outliers(steps)
+def slide_kept(long, steps, limit=6.0):
+    """r of the measured steps with every window of `long` (steps of a wiggle), with the outlier steps left out in the
+    same way for every window (limit = infinity keeps every step). Returns r, with its sign, and the number left out."""
+    keep = ~outliers(steps, limit)
     w = keep.astype(float)
     nk = w.sum()
     mm = np.where(keep, (steps - steps[keep].mean()) / max(steps[keep].std(), 1e-9), 0.0)
     mean = np.correlate(long, w, "valid") / nk
     sd = np.sqrt(np.maximum(np.correlate(long * long, w, "valid") / nk - mean * mean, 1e-12))
-    r = np.abs(np.correlate(long, mm, "valid") / nk / sd)[:period]
+    return np.correlate(long, mm, "valid") / nk / sd, int(len(steps) - nk)
+
+
+def rank_of_36(steps, axis, w0, fps, phase, limit=6.0):
+    """|r| of the measured steps with the wiggle's steps at every start frame of one noise cycle: r at 36, rank, best
+    other. The outlier steps are left out, in the same way for every start frame."""
+    s = common.SETTINGS[axis]
+    period = int(round(B * fps / s["freq"]))
+    t = (np.arange(period + len(steps) + 1) + w0 + phase) / fps
+    long = np.diff(wiggle(t, s["freq"], 1.0, s["prop"], s["seed"], 0, version="2014"))
+    r, nout = slide_kept(long, steps, limit)
+    r = np.abs(r)[:period]
     k = common.START
     rank = int((r > r[k]).sum()) + 1
     other = float(np.max(np.delete(r, range(k - 2, k + 3))))
-    return float(r[k]), rank, other, period, int(n - nk)
+    return float(r[k]), rank, other, period, nout
 
 
 def main():

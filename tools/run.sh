@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Run the steps of README.md and save their output in out/, under the names that tools/compare_expected.py reads.
-#   bash tools/run.sh quick | search-full | search-2026 | search-position | long | all | compare
+#   bash tools/run.sh quick | search-full | search-2026 | search-position | long | all | compare | challenge
 # quick: the self-test, the check against After Effects' own values, the check of Adobe's notice, the measurement, the
 #        fit, the whole clip, the count of information, a small search, a hold-out search, the planted control, the search of seed 0 and the test
 #        for other videos on the drone video (about 2 minutes).
 # long: the three full searches, one after the other (about 1 hour on one core; less with more cores).
 # all: quick, long, then compare. The GitHub workflow runs the same steps.
+# challenge: the tests of docs/RESPONSES.md, entry 3, that need only this repository (seconds). Not part of "all" or of
+#        the comparison; our numbers for them are in docs/EXPECTED.md.
 set -euo pipefail
 SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 cd "$(dirname "$SELF")/.."
@@ -50,8 +52,13 @@ case "${1:-}" in
         ;;
     compare)
         "$PY" tools/compare_expected.py out ;;
+    challenge)
+        step challenge_vibration "$PY" tools/challenge_tests.py vibration
+        step challenge_oddeven "$PY" tools/challenge_tests.py oddeven
+        step challenge_window "$PY" tools/challenge_tests.py window
+        ;;
     *)
-        sed -n '2,7p' "$SELF"
+        sed -n '2,9p' "$SELF"
         exit 2
         ;;
 esac

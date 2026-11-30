@@ -345,6 +345,18 @@ Criticisms posted in public, quoted and linked, with the answer and the work tha
   2026, https://x.com/marklarforever/status/2127153916056158631). Done on a real MQ-9 turret video (DOW-UAP-PR051)
   and five more military airborne sensor videos: chance values only. In 4 of the 6 windows of the Reaper video,
   the power check shows that the test would have found the drone's wiggles.
+- **"Method Detects Periodic Motion, Not Synthetic Origin"** (WSAdvisor_ on X, 30 November 2026,
+  https://x.com/WSAdvisor_/status/2127372016584114270). The post ran our search on a clip of an airliner and got 0.82
+  and 0.80. We do not dispute the number: measured in our way the clip gives 0.90 and 0.87, which is what chance gives
+  to a search of this size on a slow pan. The post led to three corrections of our texts, and to one thing that we had
+  not said: with the whole-frame measure on positions, the same search gives 0.88 and 0.87 on the drone video too, so
+  the best r of such a search cannot tell the videos apart. A high r alone is not the evidence. The settings that the
+  search finds on frames 0-119 of the clip keep nothing on its second half (-0.21 and -0.13). The drone's two
+  settings, found in the same way with the whole-frame measure, give +0.98 and +0.93 on frames 120-239, at the first of
+  about 8,000 start frames. Vibrations that we made at 12 and 13 Hz give at most 0.41 against the two fixed settings, at no
+  particular start frame. In the post's own segment of the drone video (seconds 44 to 54), the two fixed settings
+  rank first of about 8,000 start frames, with the clock of 24 frames a second that was fixed on the first 10
+  seconds. A new tool repeats each test ([`tools/challenge_tests.py`](tools/challenge_tests.py)).
 
 The parts of these posts about the grain are answered in the grain repository,
 https://github.com/MickWest/MH370-Noise-Generator/blob/main/docs/RESPONSES.md.
@@ -556,6 +568,7 @@ searched for earlier descriptions of the noise table of `wiggle()`.
 | [`audit/`](audit/) | The second AI audit (Codex) of the first published revision: report, tools and results |
 | [`docs/RESPONSES.md`](docs/RESPONSES.md) | Public criticisms, quoted and linked, with the answers and the work they led to |
 | [`tools/test_other_video.py`](tools/test_other_video.py) | The shake test on any other video, with the power check |
+| [`tools/challenge_tests.py`](tools/challenge_tests.py) | The tests of entry 3 of [`docs/RESPONSES.md`](docs/RESPONSES.md): made vibrations, a hold-out on any video, a motion run backward, the fixed settings in any segment of the drone video |
 | [`data/other_videos_shake.tsv`](data/other_videos_shake.tsv) | Its results on 46 windows of 19 other videos, with the source and the SHA-256 of each video copy |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/), [`CHANGES.md`](CHANGES.md) | How to challenge, replicate or improve this work; what changed |
 | [`LICENSE`](LICENSE) | MIT, with the exceptions for the video and other third-party material |

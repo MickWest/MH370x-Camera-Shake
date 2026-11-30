@@ -35,7 +35,9 @@ What the numbers mean: on the drone video the fixed settings give 0.93 and 0.83 
 36, the best of all start frames (the edge measure of tools/measure_shake.py gives 0.98 and 0.93 on steps, and 0.98
 and 0.91 on positions). On a video whose shake did not come from
 these two wiggles, the best of all start frames is a chance value. A video whose shake was made by another
-wiggle() can give a high value in the search; that would be a finding about that video, not a fault of the test.
+wiggle() can give a high value in the search. So can a slow motion, by chance: a slow motion has few independent
+samples (docs/RESPONSES.md, entry 3). So a high value of the search is not a finding by itself. The test of a
+setting that a search finds is the hold-out of tools/challenge_tests.py.
 
 Needs FFmpeg and OpenCV (opencv-python-headless in requirements.txt), and about 2 minutes for each window.
 """

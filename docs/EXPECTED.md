@@ -152,6 +152,124 @@ of the frame), the best of all start frames, and the quick search finds the same
 other videos are in `data/other_videos_shake.tsv`; the videos are not in this
 repository, so those rows can be repeated only with copies of the videos from their sources.
 
+## The tests of the challenge of 30 November 2026
+
+[`tools/challenge_tests.py`](../tools/challenge_tests.py), for entry 3 of [`RESPONSES.md`](RESPONSES.md). Our runs
+of 30 November 2026 (Python 3.11, NumPy 2.4, OpenCV 5.1.0, FFmpeg 7, macOS arm64). They are not part of
+`tools/run.sh all` or of the comparison below. Values are up-down / left-right. For a video, px are px of the 640-px
+frame of the whole-frame measure; for the measured shake (`oddeven`), px of the 1280-px video.
+
+`vibration` (also in `bash tools/run.sh challenge`; ends with PASS). The two fixed settings at every start frame of
+one noise cycle; for the made vibrations, the median of 20 draws and, in brackets, the largest:
+
+| Motion | Best r, 2014 table | Lead over the next start frame | Best r, 2026 table |
+|---|---|---|---|
+| The drone's measured shake | 0.976 / 0.912, at start frame 36 | 0.645 / 0.623 | 0.558 / 0.672, at start frame 36 (the next: 0.329 / 0.265) |
+| A pure tone at 12 and 13 Hz | 0.37 / 0.29 (0.40 / 0.32) | 0.004 / 0.005 (0.011 / 0.019) | 0.09 / 0.11 (0.13 / 0.15) |
+| An engine with a wandering frequency and harmonics | 0.25 / 0.24 (0.37 / 0.32) | 0.003 / 0.007 (0.015 / 0.020) | 0.12 / 0.17 (0.18 / 0.19) |
+| An engine line at 6 and 6.5 Hz | 0.35 / 0.33 (0.41 / 0.37) | 0.005 / 0.007 (0.018 / 0.031) | 0.18 / 0.20 (0.27 / 0.23) |
+| A mount resonance at 12 and 13 Hz | 0.17 / 0.19 (0.21 / 0.23) | 0.004 / 0.010 (0.018 / 0.030) | 0.15 / 0.17 (0.19 / 0.20) |
+
+The best start frame is within 2 frames of 36 in 1 draw (the pure tone, up-down) of the 160 series.
+
+`vibration --search` and `vibration --holdout`, on the first draw of each kind. The hold-out: the best setting of
+frames 0-119 (frame steps), then the same setting and sign on the 120 later frame steps, and the rank of its start
+frame there:
+
+| Motion | Full search on positions: best r, at | Hold-out, frames 0-119 | Later frame steps | Rank of the start frame; best other start frame |
+|---|---|---|---|---|
+| A pure tone | 0.553 at 12 Hz / 0.480 at 13 Hz | 0.783 (12.5 Hz at 25 fps) / 0.702 (13 Hz) | +0.509 / +0.438 | 3,954 of 8,192; +0.78 / 415 of 7,554; +0.72 |
+| An engine | 0.505 at 12 Hz / 0.478 at 22 Hz | 0.774 (12.5 Hz at 25 fps) / 0.713 (13 Hz) | +0.395 / +0.283 | 3,586 of 8,192; +0.65 / 1,848 of 7,561; +0.69 |
+| An engine line | 0.600 at 12 Hz / 0.500 at 13 Hz | 0.767 (12 Hz) / 0.710 (11 Hz at 24 fps) | +0.445 / +0.342 | 1,276 of 8,183; +0.78 / 1,285 of 8,936; +0.68 |
+| A mount resonance | 0.390 at 18 Hz / 0.428 at 24 Hz | 0.665 (25 Hz at 24 fps) / 0.640 (24 Hz at 24 fps) | -0.015 / +0.075 | 2,153 of 3,932; +0.39 / 1,197 of 4,096; +0.47 |
+
+`oddeven` (also in `bash tools/run.sh challenge`; ends with PASS). Odd against even frames: 0.58 px up-down, 0.04 px
+left-right. A steady tone of the setting's own frequency holds 10 % (12 Hz, up-down) and 4 % (13 Hz, left-right) of
+the power of the measured shake. r at start frame 36 and the best other start frame; start frame 36 ranks first in
+every row:
+
+| | Up-down, positions | Up-down, frame steps | Left-right, positions | Left-right, frame steps |
+|---|---|---|---|---|
+| As measured | 0.976; 0.331 | 0.982; 0.499 | 0.912; 0.289 | 0.925; 0.348 |
+| Alternation taken out | 0.921; 0.300 | 0.800; 0.266 | 0.912; 0.289 | 0.926; 0.347 |
+| A tone of 12 Hz (up-down) or 13 Hz (left-right) taken out | 0.920; 0.300 | 0.797; 0.274 | 0.882; 0.290 | 0.830; 0.234 |
+
+The wiggle itself, over one cycle of the noise: a tone of its own frequency holds 5.3 % (12 Hz) and 5.1 % (13 Hz) of
+its power with the 2014 table, and 0.0 % with the 2026 table.
+
+`window` (also in `bash tools/run.sh challenge`): drone frames 1056-1295. Frame-step SD 13.53 / 26.82 px. The rule
+of `tools/whole_clip.py` leaves out three left-right steps: frames 1093 to 1094 (+270 px), 1190 to 1191 (+239 px)
+and 1196 to 1197 (+70 px); without them the left-right SD is 12.47 px. In the frame steps, 11 % / 26 % of the power
+is below 3 Hz; the strongest line above 3 Hz is at 12.0 Hz (59 times the median) / 10.9 Hz (5 times).
+
+| Clock | Up-down: r at 36; rank; best other | Left-right: r at 36; rank; best other; steps left out |
+|---|---|---|
+| 24 frames a second, 0.25 frame late | 0.719; 1 of 8,192; 0.447 | 0.623; 1 of 7,562; 0.274; 3 |
+| The same, every step kept | 0.719; 1; 0.447 | 0.312; 1; 0.215; 0 |
+| 23.976 at the frame time | 0.247; 2,447 of 8,184; 0.417 | 0.160; 465 of 7,554; 0.267; 3 |
+| The same, every step kept | 0.247; 2,447; 0.417 | 0.226; 6; 0.258; 0 |
+| 23.976, one frame earlier (start frame 35) | 0.708; 1; 0.417 | 0.616; 1; 0.267; 3 |
+| The same, every step kept | 0.708; 1; 0.417 | 0.332; 1; 0.258; 0 |
+
+Other sampling times at 24 frames a second (r at start frame 36 / its rank): up-down, -0.5 frame: 0.08 / 7,998;
+-0.25: 0.37 / 1; 0: 0.65 / 1; +0.25: 0.72 / 1; +0.5: 0.66 / 1; +0.75: 0.32 / 3. Left-right: 0.04 / 5,237; 0.33 / 1;
+0.53 / 1; 0.62 / 1; 0.53 / 1; 0.26 / 5.
+
+The part of the frame steps that follows the wiggle: 23.65 / 17.67 px for one unit of the wiggle, SD 9.73 / 7.76
+px, and the rest of the steps SD 9.40 / 9.76 px. In frames 0-239: 0.89 / 0.63 px for one unit, SD 0.40 / 0.27 px,
+the rest 0.18 / 0.19 px. The ratio of the sizes is 26.5 / 27.9.
+
+`window --start 0` (frames 0-239, the same test): 0.915; 1 of 8,192; 0.477 up-down and 0.823; 1 of 7,562; 0.347
+left-right. In the frame steps, 19 % / 27 % of the power is below 3 Hz; the strongest line above 3 Hz is at 12.0 Hz
+(59 times the median) / 11.0 Hz (14 times).
+
+`window --search` (the full search on the frame steps of frames 1056-1295, every step kept): up-down, X Rotation,
+seed 1, 12 Hz, 23.976 fps, start frame 1,091, r 0.709 (the result's own setting); the best with another frequency
+for each frame 0.422. Left-right: Orientation, seed 50, 17 Hz, 24 fps, r 0.350.
+
+`window --setting`, the two settings of the post's report for this segment, each at every start frame of its cycle
+(the result's settings are at start frame 1,092 there):
+
+| Setting | Up-down steps: best start frame, r; the next | Left-right steps: best start frame, r; the next | Beside the result's wiggle at 1,092 |
+|---|---|---|---|
+| `zoom,2,13,24` (the post's left-right setting) | 6,239, 0.257; 0.244 | **1,092**, 0.507; 0.269 (every step kept: 1,092, 0.295; 0.222) | up-down 0.00, left-right 0.82 |
+| `scale,6,12,23.976` (the post's up-down setting) | 4,939, 0.433; 0.423 | 7,477, 0.219; 0.218 | up-down 0.25, left-right 0.10 |
+
+`holdout` (the search on frames 0-119; then the same setting and sign on the later frames, the rank of its start
+frame there, and the best other start frame):
+
+| Run | Frames 0-119 | Later frames | Rank; best other |
+|---|---|---|---|
+| `holdout --drone` (frame steps) | X Rotation, seed 1, 12 Hz, 23.976 fps, start frame 36 (+0.943) / Y Rotation, seed 2, 13 Hz, 23.976 fps, start frame 36 (-0.804) | +0.983 / +0.934 | 1 of 8,183; +0.54 / 1 of 7,554; +0.44 |
+| `holdout --drone --positions` | X Rotation, seed 199, 2 Hz, 30 fps, start frame 10,006 (-0.958) / the same at 29.97 fps, start frame 9,994 (-0.951) | +0.066 / +0.418 | 18,376 of 61,440; +0.41 / 1,145 of 61,378; +0.64 |
+| `holdout VIDEO` (the post's clip, frame steps) | Z Rotation, seed 35, 2 Hz, 29.97 fps, start frame 30,523 (+0.811) / Y Rotation, seed 166, 2 Hz, 30 fps, start frame 21,771 (-0.859) | -0.210 / -0.134 | 55,514 of 61,378; +0.52 / 46,487 of 61,440; +0.64 |
+| `holdout VIDEO --positions` | Scale, seed 138, 2 Hz, 29.97 fps, start frame 60,945 (+0.957) / Orientation, seed 165, 2 Hz, 30 fps, start frame 4,177 (-0.935) | -0.123 / -0.108 | 39,699 of 61,378; +0.93 / 39,845 of 61,440; +0.88 |
+
+The post's clip is the largest video that X serves for the post (1280 x 2712, 239 frames that decode, SHA-256
+`38841776e94b61d54ffbeac5c44fe5dd0e185f3a8cee0dafe78b5ce8b41809d2`; not in this repository). The picture moves over
+146.0 px up-down and 280.1 px left-right; frame-step SD 1.07 / 2.24 px; 80 % / 90 % of the power of the frame steps
+is below 3 Hz, and the strongest line above 3 Hz is at 4.7 Hz (6 times the median) in both directions.
+
+`reversed` (the full search on whole-frame positions; the count of independent samples changes by about 1 with the
+random draw, and the predicted r by 0.01):
+
+| Run | As filmed | Run backward | Chance at 2 Hz |
+|---|---|---|---|
+| `reversed VIDEO` (the post's clip) | X Rotation, seed 41, 2 Hz, 29.97 fps, start frame 27,592 (0.896) / Zoom, seed 134, 2 Hz, 30 fps, start frame 12,840 (0.870) | Y Rotation, seed 40, 2 Hz, 30 fps (0.880) / X Rotation, seed 50, 2 Hz, 25 fps (0.853) | 21.8 / 26.3 independent samples; 653,452,800 series tried in each direction; predicted best r 0.919 / 0.887 |
+| `reversed --drone` (frames 0-239; the picture moves over 31.0 / 31.2 px) | X Rotation, seed 194, 2 Hz, 30 fps (0.876) / Y Rotation, seed 77, 2 Hz, 29.97 fps (0.868): not the result's settings | 0.879 / 0.879, at 2 Hz | 23.8 / 22.1 independent samples; predicted best r 0.905 / 0.917 |
+
+`fixed` (the drone's two settings on frame steps, at every start frame):
+
+| Run | Best start frame, r; the next | At start frame 36 |
+|---|---|---|
+| `fixed --drone`, as filmed | 36, 0.931; 0.485 / 36, 0.829; 0.351 (the same as `tools/test_other_video.py --drone`) | the same |
+| `fixed VIDEO` (the post's clip), as filmed | 489, 0.144; 0.131 / 6,649, 0.124; 0.122 | 0.049 / 0.005 |
+| `fixed VIDEO`, the power check (the drone's two wiggles added) | 36, 0.533; 0.291 / 36, 0.230; 0.152 | found, but below the strict rule of 0.8 |
+
+`tools/test_other_video.py` stops on this clip, because it needs exactly 240 frames and the clip has 239 that decode;
+`fixed` runs the same test on 200 to 240 frames. The power check of `fixed --drone` has no meaning: the drone video
+holds the wiggles already.
+
 ## The comparison
 
 `python3 tools/compare_expected.py out --all` after `bash tools/run.sh all`: 21 pass, 0 fail, 0 not run, exit

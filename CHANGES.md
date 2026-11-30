@@ -3,12 +3,70 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-11-30: the full answer to the challenge on X, with a tool that repeats its tests
+
+- **Why.** The entry below lists the three corrections that the post of WSAdvisor_ led to
+  (https://x.com/WSAdvisor_/status/2127372016584114270). It did not answer the post's claims one by one, and the
+  tests behind our answer were not in this repository.
+- **Added: [`docs/RESPONSES.md`](docs/RESPONSES.md), entry 3.** It gives the post in full and answers its claims.
+  The high r on a clip of an airliner: we do not dispute the number; measured in our way the clip gives 0.90 and
+  0.87, which is what chance gives to a search of this size on a slow pan. The low r on seconds 44 to 54 of the drone video: a
+  search finds little there, as the post says; the two fixed settings rank first there of about 8,000 start frames,
+  with the clock of 24 frames a second that was fixed on the first 10 seconds. "Method Detects Periodic Motion":
+  part of it is right (the first seconds have a rhythm, and a search answers to a rhythm); the test with fixed settings asks
+  for one sequence, and vibrations that we made at 12 and 13 Hz reach 0.41 at most against the two settings, with no
+  start frame first. Cherry-picked segments: every window is reported. The entry also lists what the post got
+  right, and names a test that could show us wrong.
+- **Corrected: the entry below** said that the post "quoted two sentences of the README". The post quotes neither and
+  does not name the README; it cites `docs/METHOD.md`. The entry below now says so.
+- **New, and stated in the entry: a search on whole-frame positions has no power.** With the whole-frame measure of
+  `tools/test_other_video.py` on positions, the full search gives 0.88 and 0.87 on drone frames 0-239, at 2 Hz:
+  chance settings, not the result's (the post's clip: 0.90 and 0.87). The hold-out on those positions fails for the
+  drone video too (0.96 and 0.95 on frames 0-119, then +0.07 and +0.42). The scene drifts slowly, and a slow motion
+  has few independent samples. The result came from the edges of the wing and the nose. With the whole-frame measure
+  it holds on frame steps: the search of frames 0-119 finds the two settings at start frame 36, and on the later
+  frames they give +0.98 and +0.93, at the first of all start frames. The clip's best settings give -0.21 and -0.13
+  there. The count of information is not touched: it was made on the edge measure.
+- **Changed: the docstring of [`tools/test_other_video.py`](tools/test_other_video.py).** It said that a high value of
+  the search on another video "would be a finding about that video". A slow motion gives a high value by chance, so
+  the docstring now says that a high value is not a finding by itself and names the hold-out.
+- **Added: [`tools/challenge_tests.py`](tools/challenge_tests.py),** with six commands: made vibrations against the
+  fixed settings (with a full search and a hold-out on them), the shake with its frame-to-frame alternation taken
+  out, the fixed settings in any 240 frames of the drone video (with other clocks, with every step kept, the size
+  of the shake, and any one setting at every start frame), the fixed settings and the power check on a video of 200
+  to 240 frames, a hold-out on any video (search frames 0-119, then the later frames, with the sign kept and the rank
+  of the start frame), and the full search on a video's motion as filmed and run backward. `bash tools/run.sh
+  challenge` runs the three that need no other video. Our numbers are in [`docs/EXPECTED.md`](docs/EXPECTED.md).
+  These tests are not part of `bash tools/run.sh all` or of the comparison that GitHub runs.
+- **Changed: [`tools/whole_clip.py`](tools/whole_clip.py).** The sliding correlation that leaves out large steps is
+  now a function of its own (`slide_kept`), and `rank_of_36` takes the limit of that rule as an argument, so that
+  the new tool can use both. The results of `tools/whole_clip.py` do not change (its table is the same file, byte
+  for byte).
+- **Reviews before publication (AI reviewers, not people), in two rounds.** A fact and code check, AgentAshton (an
+  AI critic that argues from the public positions of a prominent advocate of the videos; not the person) and a
+  reader new to the case; then a second verifier and a second new reader on the rewritten text. Their points that
+  changed the entry: the post is quoted in full (a cut had removed two of its claims); "the number is right" became
+  "we do not dispute the number", because we tested our series of the clip and not the post's; the first rank in
+  the post's segment names its clock; the hold-out keeps the sign and gives the rank of the start frame, and it ran
+  on the made vibrations (a steady rhythm keeps up to +0.51 on the second half, with a start frame that is not
+  first); the size of the shake in the post's segment (20 to 28 times that of frames 0-239) is stated; a wrong
+  half-sentence about frame rates is gone; a sentence that the entry's own table contradicted ("a vibration cannot
+  depend on the version") is gone; the 13 Hz part of the left-right shake was taken out as a test (start frame 36
+  stays first); the word "proven" in the author's own post on X has an answer; the summary is in plain words and
+  says no more than the body; and the limit of 0.8 in "A test that could show us wrong" is marked as our choice,
+  made after the runs.
+- **Not in this repository.** The post's clip belongs to its maker. Anyone can get it from the post and run the
+  tests on it; the entry gives the SHA-256 of the copy that we used.
+
 ## 2026-11-30, evening: three corrections after a challenge on X
 
 - **Why.** A post on X (WSAdvisor_, 30 November 2026: https://x.com/WSAdvisor_/status/2127372016584114270) ran our
   search on a video of a slow pan of an aircraft and found 0.82 and 0.80, both at 2 Hz. It quoted two sentences of
   the README as rules for any video: "The chance level of this comparison is a correlation of about 0.3 to 0.5", and
-  that a search "does not find 0.99". Both sentences were about this shake and our searches, but they did not say
+  that a search "does not find 0.99". (**Corrected later on 30 November 2026:** the post did not quote these
+  sentences and does not name the README. It says "you claim authentic gets r < 0.50" and gives `docs/METHOD.md` as
+  its source. We found the two README sentences when we looked for what could be read in that way; see the entry
+  above.) Both sentences were about this shake and our searches, but they did not say
   so, and a slow shake can reach a high correlation by chance. Our check of the post (by AI agents) then found a
   third fault, in the count of information. A fresh AI reviewer read the corrections before publication, and its
   points are in them. Thanks to the poster.

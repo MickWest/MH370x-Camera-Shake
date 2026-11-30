@@ -187,3 +187,311 @@ What guards the results now:
 What does not guard them yet: no person has repeated the work with their own code, and the 2014 application was not
 run. A test that hallucinated a match would also find it in the Reaper video. It does not, although the power check
 shows that it finds the drone's wiggles there when they are added.
+
+## 3. "Method Detects Periodic Motion, Not Synthetic Origin"
+
+The post in full, as received:
+
+```text
+Testing Wiggle Method (Mick's Code): 
+Does High r Prove Synthetic or Just Periodic Motion?
+Observation: Method Detects Periodic Motion, Not Synthetic Origin
+
+@MickWest 
+Using your exact ae_wiggle.py code with NO modifications:
+-----------------------------------
+TEST 1 - AUTHENTIC PLANE FOOTAGE:
+Result: Real Video PASSES Wiggle Test
+https://www.youtube.com/shorts/qRNtVPSJlTs
+Video: Authentic plane
+Result: r = 0.82 (up-down) and r = 0.80 (left-right)
+------------------------------------
+TEST DRONE - YOUR OWN VIDEO, DIFFERENT SEGMENT:
+Result: Your code shows Drone video is unrelated to AE, r<.50. Ref: Camera Shake test/docs/METHOD.md
+Video: 44-54s 
+Result: r = 0.43 (up-down) and r = 0.44 (left-right)
+-------------------------------------
+COMPARISON:
+Failure case - Your Wiggle is not a scientific proof 
+• Your segment - (0-8s): r = 0.98, 0.91 --> you claim this proves synthetic
+• Same Drone video, different segment ( 44-54s): r = 0.43, 0.44--> Not Synthetic based on your "Methods.md" r value. 
+• Authentic video: r = 0.82, 0.80 --> you claim authentic gets r < 0.50. 
+----------------------------------------
+
+Additional findings: 
+- Your method appear to detects PERIODIC CAMERA MOTION, not synthetic origin. Drone first few seconds show periodic motion. 
+
+- Cherry-picking segments yields high r or low r. The test is NOT proof of synthetic or real.
+
+- Your claim that authentic footage gets r < 0.50 is false. I achieved r=0.82 on authentic plane footage using your exact code.
+```
+
+WSAdvisor_ on X, 30 November 2026: https://x.com/WSAdvisor_/status/2127372016584114270. The post answers the
+author's request on X of 29 November to test this result ("Now do this one"). It has three pictures of a report and
+the 8-second clip of its test 1. The report shows what "exact code" means: our `wiggle()` code and our search,
+unchanged, and a measure of the motion that the poster made (a "custom optical flow"), because, in the report's
+words, our "edge detection only works on specific drone videos". That is so, and it is a fair way to test another
+video.
+
+AI agents, directed by the author, ran the tests of this entry and wrote it. AI reviewers read it. No person has yet
+repeated the measurements ("Limits", below).
+
+**In short.**
+
+- The poster did what the author asked. We do not dispute the numbers, and we thank the poster for the test.
+- The post is right on its main point: a high r from our search does not show, by itself, that a shake was made in
+  After Effects. Two sentences of our README said otherwise. They are corrected, with one count that we found wrong
+  while we checked ([`../CHANGES.md`](../CHANGES.md)).
+- On the post's clip, our search fits the slow pan of the camera, at the slowest rhythm that it tries (2 Hz).
+  Measured in the same whole-picture way, the drone video gets the same value from the same search (0.88 and 0.87,
+  against 0.90 and 0.87 for the clip). So that number cannot tell the two videos apart.
+- A different test does: find the settings on the first half of a segment, then see if they predict the second half.
+  The drone's settings do (+0.98 and +0.93). The clip's keep nothing (-0.21 and -0.13). Vibrations that we made at
+  12 and 13 Hz do not (+0.51 at most).
+- In the segment that the post tested (seconds 44 to 54), a search finds little, as the post says. The two settings
+  of the first 10 seconds, with nothing fitted, fit that segment better than each of about 8,000 other alignments
+  (one cycle of the wiggle's noise). That rests on choices that (b) lists. Over the rest of the video the same test
+  finds the wiggles in about half of the windows.
+- Our claim: the shake of the first 10 seconds of the drone video follows After Effects' `wiggle()`, and the same
+  two wiggles are found in some later parts. That does not say what the picture under the shake was. The author's
+  post on X said "proven"; this repository is a draft that no person outside the work has checked.
+
+**Words used here.**
+
+- **r**: a correlation. 1 means the same shape, 0 means no relation, and a minus sign means the opposite shape.
+- **`wiggle()`**: the function of After Effects that makes a value wander at random. Its numbers come from a fixed
+  table inside the program, the **noise table**. Adobe changed the table in June 2014: the **2014 table** and the
+  **2026 table** (today's).
+- **The result** of this repository: in frames 0-239 of the 2014 "drone" video, the picture shakes as `wiggle(12,
+  ...)` on X Rotation with seed 1 (up-down) and `wiggle(13, ...)` on Y Rotation with seed 2 (left-right). These are
+  **the two settings**. Frames 0-239 are the first 10 seconds of the video; the post calls them "0-8s", because its
+  report counts 240 frames at 30 frames a second.
+- **Start frame**: a place in the wiggle's noise, not a frame of the video; an alignment of the wiggle with the
+  video. One cycle of the noise has about 8,000 start frames at 12 and 13 Hz, and up to about 61,400 at 2 Hz. The
+  result is at start frame 36.
+- **Full search**: try 150,000 settings, each at every start frame, and keep the best r. **Test with fixed
+  settings**: try no other setting, and ask where start frame 36 ranks among all start frames.
+- **Positions** and **frame steps**: where the picture is in each frame, and how far it moved since the frame
+  before.
+- **Edge measure**: the motion of the drone's own wing and nose, which only the drone video has
+  ([`METHOD.md`](METHOD.md), section 1). **Whole-frame measure**: the motion of the whole picture, for any video
+  ([`tools/test_other_video.py`](../tools/test_other_video.py)). Its px are px of a frame 640 px wide.
+- **Hold-out**: find the settings on frames 0-119, then test them, with their sign, on the second half (frames
+  120-239).
+- **Clock**: the frame rate of the After Effects timeline, and the moment in each frame at which the wiggle is read.
+
+Values are up-down / left-right. "Not run" means that the test was not run.
+
+| Test | The drone video, frames 0-239 | The post's clip | Vibrations that we made at 12 and 13 Hz |
+|---|---|---|---|
+| The full search on positions, whole-frame measure: its best r. (This cannot tell the videos apart.) | 0.88 / 0.87, at 2 Hz (not the result's settings) | 0.90 / 0.87, at 2 Hz | 0.39 to 0.60 (4 kinds, one draw each) |
+| The hold-out on frame steps, whole-frame measure: the best setting of frames 0-119, with its sign, on the second half. (This can.) | **+0.98 / +0.93**; its start frame ranks 1st / 1st of about 8,000 | **-0.21 / -0.13**; its start frame ranks 55,514th / 46,487th of about 61,400 | -0.01 to +0.51 (4 kinds, one draw each); its start frame ranks 415th to 3,954th |
+| The drone's two settings at every start frame | best at start frame 36 in both directions: 0.98 / 0.91 on the edges (positions), and 0.93 / 0.83 with the whole-frame measure (frame steps). The next best start frame, not counting the four beside 36: 0.33 / 0.29, and 0.48 / 0.35 | best at start frames 489 and 6,649, at 0.14 / 0.12 (frame steps). A weak control: see (a) | best 0.17 to 0.37 (median of 20 draws of made positions), 0.41 at most; no start frame leads |
+| The same two settings with the 2026 table | on the edges, still best at start frame 36, at 0.56 / 0.67 | not run | 0.09 to 0.20 (median), 0.27 at most |
+
+**What the post got right, and what we found wrong in our own work when we checked it.**
+
+- **A high r from a search is not evidence by itself.** The post cites [`METHOD.md`](METHOD.md), which calls 0.47
+  and 0.50 "the chance level" of the search that found the result. Our README said the same more broadly: "The
+  chance level of this comparison is a correlation of about 0.3 to 0.5", and that a search "does not find 0.99". The
+  post showed the first sentence wrong as a statement about any video, and the second was too general. Both were
+  true only of the drone's shake and our searches. Both are corrected.
+- **One of our counts was too high.** While we checked the post, we found that our count of how far the match is
+  above chance was too high, up-down by a factor of two. It is corrected ([`INFORMATION.md`](INFORMATION.md);
+  [`../CHANGES.md`](../CHANGES.md)).
+- **A search on whole-frame positions has no power.** This is new in this entry, and we found it when we gave the
+  drone video the post's test: the full search gives 0.88 and 0.87 on the drone video too, and misses the wiggle
+  that is there ((a) below). The count above is not touched by this; it was made on the edge measure.
+- **The first seconds of the drone video do have a rhythm.** The post says "Drone first few seconds show periodic
+  motion". That is so: the frame steps have a strong line at 12 Hz up-down, half the frame rate, and a weaker one
+  left-right at 13 Hz ((c) below).
+- **Our edge measure works on this video only.** The post's report says so. No other video can have the test of the
+  README's headline.
+
+**The post's claims, and our answers.** (a) "Real Video PASSES Wiggle Test": an authentic clip gets 0.82 and 0.80.
+(b) "Your code shows Drone video is unrelated to AE, r<.50": seconds 44 to 54 get 0.43 and 0.44. (c) "Method Detects
+Periodic Motion, Not Synthetic Origin." (d) "Cherry-picking segments yields high r or low r", and the test is "not a
+scientific proof".
+
+**(a) "Real Video PASSES Wiggle Test".** We do not dispute the number. By the tests below, the value that we get on
+this clip is a chance value, and the drone video gets the same kind of value from the same search. We expect the
+same of the post's value; we could not test the post's own series.
+
+We could not reproduce the post's number exactly. The report names its measure, but gives neither its code nor its
+series. Our whole-frame measure of the same clip gives a higher value from the same search: 0.90 and 0.87. The two
+agree in one thing: the post's two best settings are at 2.0 Hz, the slowest frequency of the search, and so are
+ours. The sizes differ. The report gives the shake of the clip as an SD of 0.114 and 0.650 px. In our measure the
+picture moves over 146 and 280 px in the 8 seconds, with frame steps of 1.1 and 2.2 px (SD). We do not know which
+quantity the report's SD is.
+
+The report describes the shake of the clip as "Periodic (propeller-induced vibration)". In the copy that X serves we
+see this: an airliner in flight above water and boathouses, and a camera that is not on the aircraft and follows it.
+In our measure, 80 % and 90 % of the energy of the frame steps is below 3 Hz. That is a slow pan. A fast vibration
+does not give a best fit at 2 Hz; the high r of the clip comes from the pan.
+
+- **Why a search reaches 0.9 on a slow motion.** A high correlation is easy to reach by chance when a series has few
+  values that can change on their own. Against wiggles of 2 Hz, the 239 frames of the clip hold only about 22 and 26
+  independent samples. At 2 Hz the search tries hundreds of millions of series in each direction and keeps the best.
+  For that many tries and that few samples, the rule of [`INFORMATION.md`](INFORMATION.md) predicts a best r of 0.92
+  and 0.89. The search found 0.90 and 0.87. The same search on the same motion run backward gives 0.88 and 0.85; a
+  wiggle run backward is not a sequence of the noise table, so that is a chance value.
+- **The drone video gets the same from this search.** The whole picture of the drone video also drifts slowly (31 px
+  in 10 seconds), and that drift is much larger than the shake. A full search on those positions fits the drift, not
+  the shake: 0.88 and 0.87 at 2 Hz as filmed, 0.88 and 0.88 backward. The hold-out on those positions fails for the
+  drone video too: the search of frames 0-119 finds one 2 Hz setting at 0.96 and 0.95, and on the second half it
+  gives +0.07 and +0.42. The search that found the result measured the shake on the edges of the drone's own wing
+  and nose, which do not drift with the scene. There the same search leaves the unrelated settings at about 0.5.
+- **Frame steps take the drift out, and then the two videos differ.** With the same whole-frame measure, on the
+  frame steps of frames 0-119, the search finds the result's two settings in the drone video, at start frame 36
+  (0.94 and 0.80), and two settings at 2 Hz in the clip (0.81 and 0.86). The r of that first half does not separate
+  the videos. The second half does. The drone's settings give +0.98 and +0.93 there, and their start frame is the
+  best of all start frames (the best other: +0.54 and +0.44). The clip's settings keep nothing: -0.21 and -0.13, and
+  their start frame ranks 55,514th and 46,487th of about 61,400, which is inside chance.
+  [`tools/test_other_video.py`](../tools/test_other_video.py) has used frame steps since 29 November for this
+  reason; we chose them for the hold-out after we saw that positions fail.
+- **One timeline.** Two `wiggle()` expressions in one After Effects timeline share its frame rate and its start. In
+  the post's report, the clip's up-down setting is at 30 frames a second and its left-right setting at 25. The
+  drone's two settings were searched apart, and both came out at the same start frame, 36.
+- **The drone's two settings on the clip.** They fit the clip at no start frame (0.14 and 0.12 at best). The clip is
+  a weak control for this test: when the drone's two wiggles are added to the clip at the size of the drone's shake,
+  the test finds them at start frame 36, but only at 0.53 and 0.23, because the clip's own frame steps are large. By
+  the strict rule of entry 1 (0.8 or more), the test could not have seen the wiggles in this clip.
+
+**(b) "Your code shows Drone video is unrelated to AE, r<.50."** A full search finds little in this segment, as the
+post says. By the chance level that [`METHOD.md`](METHOD.md) gives for the search that found the result (0.47 and
+0.50), a best value of 0.43 and 0.44 reads as "nothing found". That is a fair reading of our text. Until 30 November
+our README also limited the result to the first 10 seconds and said that the wiggle was not found in frames 640-959;
+we changed that about two hours before the post (commit `15b6e98`). What our texts did not say clearly is that the
+test of the later frames is another test, and that test finds both wiggles in this segment.
+
+One thing in the post's own report points the same way: in this segment its search chose 12.0 Hz up-down and 13.0 Hz
+left-right, of 25 frequencies. Those are the two frequencies of the result.
+
+The test of the later frames is the two settings, continued to those frames with nothing fitted, against every start
+frame ([`tools/whole_clip.py`](../tools/whole_clip.py); [`METHOD.md`](METHOD.md), section 4). In the post's segment,
+frames 1056-1295, start frame 36 ranks first of about 8,000 in both directions: r 0.72 and 0.62, where the best
+other start frame gives 0.45 and 0.27. By chance, a first rank has a probability of 1 in about 8,000 in each
+direction. The conditions, and what does not hold:
+
+- **The clock.** The rank holds with a clock of 24 frames a second, with the wiggle read 0.25 frame late. That clock
+  comes from frames 0-239 only ([`METHOD.md`](METHOD.md), section 4, "The clock"). The search that found the result
+  held the reading time at the frame time, with 23.976 frames a second, and did not try 24 with a shift. Over the
+  first 240 frames the two clocks differ by a quarter of a frame at most, and their fits differ little (0.99 and
+  0.94 against 0.997 and 0.951). In this segment they are about one frame apart (0.84 to 1.08). With the clock of
+  the search, the two wiggles are at start frame 35 in this segment (0.71 and 0.62, both first), and start frame 36
+  ranks 2,447th and 465th. At 24 frames a second, any reading time from 0.25 frame early to 0.5 frame late gives a
+  first rank.
+- **Left-right rests on a rule.** Three steps of 270, 239 and 70 px in one frame are left out by the rule of
+  `tools/whole_clip.py` (more than 6 robust SDs from the median). We made that rule about half an hour before the
+  post (commit `ca44e4f`), after a run failed on a window that overlaps this segment. With every step kept, r is
+  0.31, and start frame 36 is still first (the best other: 0.22).
+- **A full search of our own finds one of the two.** On the frame steps of this segment, our full search finds the
+  result's up-down setting as its best (0.71; the best setting of another rhythm: 0.42). Left-right it does not find
+  the setting (best 0.35, another setting). So left-right we agree with the post: a search finds nothing there, and
+  only the test with the fixed setting does. We do not know why the post's search gives 0.43 up-down where ours
+  gives 0.71. The report gives the shake of this segment as an SD of 0.389 and 0.448 px, where the frame steps of
+  our measure have an SD of 14 and 12 px (left-right without the three large steps); the two measures differ.
+- **The post's left-right setting is a similar setting to the result's.** The report gives it as Zoom, seed 2, 13
+  Hz, 24 frames a second; the result's is Y Rotation, seed 2, 13 Hz. On our frame steps the post's setting fits
+  best, of 7,561 start frames, at start frame 1,092, which is 1056 + 36 (0.51; the best other 0.27). The post gives
+  no start frame, so we cannot say that its search was at that place. Its up-down setting (Scale, seed 6, 12 Hz) is
+  not a similar setting; on our frame steps it gives 0.43, as in the post.
+- **The shake is 20 to 28 times larger here, and we do not know why.** For one unit of the wiggle, the picture moves
+  23.7 and 17.7 px in this segment, against 0.89 and 0.63 px in frames 0-239 with the same whole-frame measure: 26.5
+  and 27.9 times. Against the edge measure of frames 0-239, which reads that shake larger (2.41 and 1.61 px of the
+  1280-px video for one unit), it is about 20 and 22 times. The part of the frame steps that does not follow the
+  wiggle is as large as the part that does (9.4 and 9.8 px against 9.7 and 7.8 px). We did not test whether that
+  rest is real motion or error of the measure, or what the larger size means ([`METHOD.md`](METHOD.md), section 5,
+  names the test).
+
+**(c) "Method Detects Periodic Motion, Not Synthetic Origin."** Part of this is right. The first seconds have a
+rhythm, and on a made rhythm a full search often picks a wiggle of the same frequency. It gets no high r from it.
+The test with fixed settings does not answer to a rhythm: it asks for one sequence of numbers.
+
+- **What a full search does with a rhythm.** On the vibrations that we made, the full search returns a wiggle of the
+  vibration's own frequency in 5 of 8 cases, at 0.48 to 0.60 (the other three: 0.39 to 0.48). That is near the level
+  of unrelated settings on the drone's shake (about 0.5).
+- **`wiggle(12, ...)` is not a 12 Hz tone.** The 12 is the speed at which the function moves through its table of
+  random directions: 12 cells a second ([`ALGORITHM.md`](ALGORITHM.md), section 4). Its output is noise. A match
+  means that the picture follows the numbers of that table, frame by frame, from one place in it.
+- **The same rhythm with another sequence does not fit.** The second AI audit ran the full search on 15 copies of
+  the measured shake with the same spectrum, rhythm included, and scrambled phases. The best reached 0.51
+  ([`METHOD.md`](METHOD.md), section 2). This control has no choice of ours in it.
+- **The same frequency at another place in the table does not fit.** Every other start frame of the same setting has
+  the same frequency and the same spectrum; only the numbers differ. Start frame 36 gives 0.98 and 0.91. Of the
+  other start frames of one cycle of the noise (8,178 and 7,549), none gives more than 0.33 and 0.29. (The four
+  beside 36 are left out of that count; they reach 0.41.)
+- **The two tables.** With today's table the same two settings are still best at start frame 36, at 0.56 and 0.67
+  (the next best: 0.33 and 0.27; each wiggle alone, where entry 1 gives 0.57 and 0.70 for the fit with both
+  wiggles). The two tables are close relatives: the order of their entries is the same, and 530 of the 4,096
+  directions are the same ([`ALGORITHM.md`](ALGORITHM.md), section 3). The 2014 table raises the fit to 0.98 and
+  0.91. This point alone does not separate a wiggle from a vibration: a made vibration also scores higher with the
+  2014 table (a pure tone: 0.37 and 0.29, against 0.09 and 0.11), because the 2014 wiggle has a steady part at its
+  own frequency (about 5 % of its power) and today's has none. The level does, with the first rank: 0.98 and 0.91 at
+  one start frame, against 0.41 at most at no start frame.
+- **Vibrations that we made.** Four kinds at 12 Hz (up-down) and 13 Hz (left-right), 20 random draws of each: a pure
+  tone, an engine with a wandering frequency and harmonics, an engine line at 6 and 6.5 Hz, and a mount resonance.
+  Against the two settings they reach 0.17 to 0.37 (medians; 0.41 at most), with no start frame first: the best
+  start frame leads the next best by 0.003 to 0.010 (medians; 0.031 at most), where the drone's start frame 36 leads
+  by 0.65 and 0.62. They are our designs, made after we knew the result; change them in `made_vibration()` to test
+  your own.
+- **The hold-out on the made vibrations** (the first draw of each kind). On the second half the three steady kinds
+  keep +0.28 to +0.51, and the resonance keeps nothing. So a steady rhythm does keep some r: any wiggle of the same
+  rhythm keeps that rhythm. But the start frame that the search found is not special there. It ranks 415th to
+  3,954th, and other start frames give up to +0.78. The drone's two settings keep +0.98 and +0.93, and their start
+  frame is the first.
+- **The periodic parts of the shake, and why the match does not need them.** Up-down, the odd frames of the drone
+  video sit 0.58 px lower than the even frames (px of the 1280-px video). The 2014 `wiggle(12, ...)` does the same
+  (0.61 px; [`EXPECTED.md`](EXPECTED.md), step 3). With that alternating part taken out of the measured shake, start
+  frame 36 is still first of all start frames: 0.92 on positions (the next best: 0.30) and 0.80 on frame steps
+  (0.27). Left-right there is almost no alternation, but there is a 13 Hz part. With a steady 13 Hz tone taken out,
+  start frame 36 is still first: 0.88 on positions (0.29) and 0.83 on frame steps (0.23).
+
+**(d) "Cherry-picking segments yields high r or low r", and "not a scientific proof".** For a full search the first
+part is true, and (a) shows why: its best r depends on the motion in the segment.
+
+- **Frames 0-239 were not chosen by their r.** They are the frames in which the drone's wing and nose are in the
+  picture, so that the motion can be measured on sharp edges ([`METHOD.md`](METHOD.md), section 1).
+- **After frame 239 we report every window.** `tools/whole_clip.py` runs the two fixed settings on all 14 windows of
+  120 frames of the first 70 seconds, and [`EXPECTED.md`](EXPECTED.md) has the whole table. After frame 239, start
+  frame 36 ranks first in 7 of 12 windows up-down and in 5 of 12 left-right. In the other windows it does not. The
+  README gives the causes as a cut, a picture that barely moves, or a failure of the measure; we have not shown the
+  cause for each window, and window 1320-1439 (steps of 0.25 px, near those of frames 0-239; ranks 9 and 558) is not
+  explained.
+- **"The test is NOT proof of synthetic or real."** A low r from a search means only that the search found nothing.
+  It does not show that a video is real. A high r from a search does not show that a video is made. Our texts did
+  not make that plain.
+- **"Not a scientific proof."** The author's post on X of 29 November said that the shake "has been proven to use
+  Adobe After Effects from 2014". The repository says less: it is a draft that no person outside the work has
+  checked, and its claim is about the shake, not about the scene (the README says that the shake could have been
+  added to genuine footage, as far as this result goes). The post's objection to the word "proof" is fair. What can
+  be asked of such a claim is a test that could show it wrong.
+
+**A test that could show us wrong.** `python3 tools/challenge_tests.py holdout VIDEO` searches frames 0-119 of any
+video and continues the best setting to the second half. A counterexample to our reading is a video whose shake was
+not made with `wiggle()` and that gives, in both directions, +0.8 or more on the second half and a start frame that
+ranks first there. The first-rank part is the rule that we use for our own later windows. The limit of 0.8 is our
+choice, and we set it after the runs of this entry (the drone video: +0.98 and +0.93, first; the clip: both
+negative; the made vibrations: +0.51 at most, with a start frame that ranks 415th at best). A video that ranks first
+in both directions below +0.8 is not a counterexample by this rule, but we will show it here too. We invite the
+poster, and anyone else, to run the test. If the poster gives the series or the code of the report's measure, we
+will run the same tests on it and add the result here.
+
+**Limits.**
+
+- The tests of the clip are tests of our measurement of it. The copy is the largest video that X serves for the post
+  (X's own encode, 1280 x 2712, 239 frames that decode, SHA-256
+  `38841776e94b61d54ffbeac5c44fe5dd0e185f3a8cee0dafe78b5ce8b41809d2`). We did not examine the poster's file or the
+  YouTube video. The clip is not in this repository; it belongs to its maker.
+- The vibrations are made, not filmed, and they are our designs. No video of a real, fast vibration at 12 or 13 Hz
+  has had these tests. The 19 other videos of entry 1 had the test with fixed settings and a smaller search.
+- The hold-out on frame steps is weak for a 12 Hz rhythm up-down: a wiggle of that rhythm and the steps both
+  alternate, so such steps hold few independent samples ([`INFORMATION.md`](INFORMATION.md), section 4). That is why
+  the test above asks for the first rank too.
+- The 2014 table was read from the program, and its noise routine was run in a CPU emulator. After Effects of 2014
+  itself was not run (entries 1 and 2).
+- No person has yet repeated the measurements of this entry.
+
+**The work.** [`tools/challenge_tests.py`](../tools/challenge_tests.py). Each command is named beside our numbers
+for it in [`EXPECTED.md`](EXPECTED.md) ("The tests of the challenge of 30 November 2026"). `bash tools/run.sh
+challenge` runs the three commands that need no other video.
