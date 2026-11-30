@@ -114,10 +114,10 @@ both wiggles, with the noise table of the 2014 version and with that of the 2026
   wiggle it is found in 2 of 10 (audit; our first text gave one trial and called it the limit of the search).
 - **Other videos.** The same test, with the same settings, on 46 windows of 19 other videos (real hand-held,
   dashcam and military sensor video, among it a real MQ-9 Reaper video, and six made-up or disputed UFO videos,
-  three of them made with After Effects by their makers' own account): at most 0.28
-  at any start frame, against 0.87 and 0.75 for the drone video with the same measure. In 29 of those windows a
-  power check (the drone's wiggles added to the video) shows that the test would have found them. Anyone can run
-  the test on any video ([`docs/RESPONSES.md`](docs/RESPONSES.md)).
+  three of them made with After Effects by their makers' own account). In 29 of those windows a power check (the
+  drone's wiggles added to the video) shows that the test would have found them, and there the best of all start
+  frames is at most 0.28, against 0.93 and 0.83 for the drone video with the same measure. In the 17 windows
+  without power it is at most 0.32. Anyone can run the test on any video ([`docs/RESPONSES.md`](docs/RESPONSES.md)).
 - **What is left.** Up-down, the two expressions explain 98 % of the variance of the shake, and 0.14 px of 0.94 px
   is left. Left-right 88 % (95 % without the measurement fault), with 0.23 px of 0.66 px left.
 
@@ -231,7 +231,8 @@ GitHub's machines then run every step below (about 10 minutes), compare each res
 ## Run it on your computer
 
 You need Python 3.10 or later, FFmpeg 5.1 or later (for step 2 only; the tool uses its option `-fps_mode`), and the
-packages in [`requirements.txt`](requirements.txt):
+packages in [`requirements.txt`](requirements.txt), in a fresh Python environment (the headless OpenCV package, which
+only the test for other videos needs, clashes with a normal `opencv-python` in the same environment):
 `python3 -m venv .venv && . .venv/bin/activate && python3 -m pip install -r requirements.txt`. Run every command
 from this folder. `bash tools/run.sh quick` runs steps 1 to 4 (about 2 minutes), `bash tools/run.sh all` runs
 everything and ends with the comparison of step 6. The Python tools write only into `out/`.

@@ -48,8 +48,18 @@ test of the camera shake, unchanged, on any video. It measures the frame-to-fram
 correlation over 90 % of the frame). It compares that motion with the two wiggles of the drone video, with the same
 settings, at every start frame of one noise cycle, and it runs the quick search of 7,500 candidate settings. The
 check: on the drone video itself, this general measure finds the wiggles at start frame 36, the best of all start
-frames (0.87 and 0.75; the edge measure of the main test gives 0.98 and 0.91). With `--plant` it also runs the
+frames (0.93 and 0.83; the edge measure of the main test gives 0.98 and 0.91). With `--plant` it also runs the
 power check below.
+
+**Corrected on 29 November 2026.** The first version of this page (commit `1983ab6`) gave numbers from a fault in
+our tool. The tool passed each frame to OpenCV's phase correlation twice, as the second picture of one pair and then
+as the first picture of the next, with no copy. OpenCV 5.0.0 multiplies its input pictures by its window and writes
+the products back into the caller's arrays when the picture size needs no Fourier padding. So with OpenCV 5.0.0, in
+every pair after the first, a picture with the window applied twice was compared with a picture with the window
+applied once. The tool now passes copies, and OpenCV 5.0.0 and 5.1.0 give the same result. Every window was run
+again; the numbers below are from that run. The conclusion stays, but two values move: the drone video gives 0.93 and 0.83 (was 0.87 and
+0.75), and the highest control is 0.32 (was 0.28), in a window that has no power. See
+[`../CHANGES.md`](../CHANGES.md).
 
 **The videos and the windows.** The test used videos with camera motion from the author's other case files,
 leaving out still webcams and videos shorter than 240 frames. It also used six made-up or disputed UFO videos that
@@ -64,18 +74,20 @@ keeps still the pixels that do not change, such as the text and symbols of an ov
 runs the test again. In 29 of 46 windows the test then finds the wiggles at start frame 36 on both axes. In those
 windows a wiggle would have shown, so their values are real controls. In the other 17 windows the video's own
 motion hides a shake of 1 px: pans and strong hand-held shake. Their median frame-to-frame motion (the larger of
-the two directions, in a frame 640 px wide) is 3.7 px in the real videos, 4.7 px in the After Effects videos and
-35 px in the other UFO videos, against 0.5 px in the drone video. Those windows say little.
+the two directions, in a frame 640 px wide) is 7.3 px in the real videos, 8.5 px in the After Effects videos and
+22 px in the other UFO videos, against 0.44 px in the drone video. Those windows say little.
 
 Results (all rows: [`../data/other_videos_shake.tsv`](../data/other_videos_shake.tsv)):
 
 | Camera shake: the same settings, best of all ~8,000 start frames | Up-down | Left-right |
 |---|---|---|
-| The MH370 drone video (the check) | **0.870** (at frame 36) | **0.752** (at frame 36) |
-| 26 windows of 11 real videos, with power | median 0.21, highest 0.27 | median 0.20, highest 0.28 |
-| 1 window of an After Effects video, with power | 0.24 | 0.21 |
-| 2 windows of 2 other UFO videos, with power | highest 0.20 | highest 0.18 |
-| 17 windows without power (their own motion is large) | highest 0.26 | highest 0.28 |
+| The MH370 drone video (the check) | **0.931** (at frame 36) | **0.829** (at frame 36) |
+| 27 windows of 12 real videos, with power | median 0.20, highest 0.28 | median 0.20, highest 0.28 |
+| 2 windows of 2 other UFO videos, with power | highest 0.20 | highest 0.19 |
+| 17 windows without power (their own motion is large) | highest 0.32 | highest 0.28 |
+
+None of the 4 windows of the three After Effects hoaxes has power: their own motion is large, so they say little.
+The highest value of all, 0.32 up-down, is in a window without power, from the visual-effects studio's video.
 
 The real videos are hand-held phone and camcorder videos (by day, at dusk and through night vision), a dashcam, a
 hand-held camera on a walk, and military airborne sensor videos. Among them are a real MQ-9 Reaper turret video
@@ -85,12 +97,13 @@ visual-effects studio, which does not name its tools, and two uploads of a 2011 
 not known.
 
 **What the free search shows with this rough measure.** The 7,500-candidate search may choose any of its settings.
-On other videos it reaches up to 0.67, almost always with its slowest frequency, 2 Hz, and with other settings
-each time. One noise cycle at 2 Hz has up to 61,440 start frames, against about 8,000 at 12 Hz, so the slowest
-frequencies get the most chances. On the drone video the search finds the drone's own settings (12 and 13 Hz,
-seeds 1 and 2, start frame 36) at 0.87 and 0.75. So the test with the same settings separates the drone video
-clearly from every other video: 0.75 and more, against 0.28 at most. The free search with this rough measure
-separates it less: 0.87 against at most 0.65 up-down, and 0.75 against at most 0.67 left-right. With the edge
+On other videos it reaches up to 0.67, with other settings each time. Its highest values come with its slowest
+frequencies, 2 and 2.5 Hz: one noise cycle at 2 Hz has up to 61,440 start frames, against about 8,000 at 12 Hz, so
+the slowest frequencies get the most chances. On the drone video the search finds the drone's own settings (12 and
+13 Hz, seeds 1 and 2, start frame 36) at 0.93 and 0.83. So the test with the same settings separates the drone
+video clearly from every other video: 0.83 and more, against 0.28 at most where the test has power (0.32 in a window
+without power). The free search with this rough measure separates it less: 0.93 against at most 0.64 up-down, and
+0.83 against at most 0.67 left-right. With the edge
 measure of the main test, the free search separates it widely: 0.98 and 0.91 against a chance level near 0.5
 ([`METHOD.md`](METHOD.md), section 2).
 
@@ -115,9 +128,9 @@ marklarforever on X, 29 November 2026: https://x.com/marklarforever/status/21271
 
 **Done, and they do not.** DOW-UAP-PR051 is an infrared video from an MQ-9 turret (2021), which the Department of
 War released on 22 May 2026. We tested 6 windows of 240 frames from it. The drone video's two wiggles give at most
-0.26 at any start frame, and the free search gives at most 0.40. With the same measure, the MH370 drone video gives
-0.87 and 0.75. The power check found the planted wiggles in 4 of those 6 windows, with the overlay held still: 0.97
-and 0.90 to 0.98 and 0.96 in three of them, and 0.60 and 0.25 in the fourth. In the other 2 windows the turret pans,
+0.28 at any start frame, and the free search gives at most 0.38. With the same measure, the MH370 drone video gives
+0.93 and 0.83. The power check found the planted wiggles in 4 of those 6 windows, with the overlay held still: 0.98
+and 0.97 to 0.99 and 0.99 in three of them, and 0.72 and 0.24 in the fourth. In the other 2 windows the turret pans,
 so those windows say little. So in this Reaper video the test would have seen the drone's wiggles, and it did not
 see them.
 

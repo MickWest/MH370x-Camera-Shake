@@ -17,8 +17,8 @@ by phase correlation. That gives the frame-to-frame step of the picture. The tes
 steps of the wiggle (both with a slow trend taken out), not positions: a scene that drifts (clouds, a pan) then
 adds only a near-constant to the steps and does not hide the shake. This is a rougher measure than the edge
 measure of tools/measure_shake.py, so it is first run on the drone video itself (--drone): it must find the
-drone's wiggles there, at start frame 36. With the central 60 % only, it does not (that part is mostly drifting
-cloud), which is why the default is 90 %.
+drone's wiggles there, at start frame 36. With the central 60 % only, it finds them only weakly (0.24 and 0.14;
+that part is mostly drifting cloud), which is why the default is 90 %.
 
   python3 tools/test_other_video.py --drone                       # the check: the measure finds the wiggles
   python3 tools/test_other_video.py VIDEO                         # 240 frames from frame 0
@@ -31,11 +31,13 @@ frames, keeps the pixels that do not change (an overlay, black borders) still, a
 test then finds the wiggles at start frame 36, the video had the power; if not (a dark sky, a picture with no
 detail), its control value says little.
 
-What the numbers mean: on the drone video the fixed settings give 0.87 and 0.75 with this measure, at start frame
+What the numbers mean: on the drone video the fixed settings give 0.93 and 0.83 with this measure, at start frame
 36, the best of all start frames (the edge measure of tools/measure_shake.py gives 0.98 and 0.93 on steps, and 0.98
 and 0.91 on positions). On a video whose shake did not come from
 these two wiggles, the best of all start frames is a chance value. A video whose shake was made by another
 wiggle() can give a high value in the search; that would be a finding about that video, not a fault of the test.
+
+Needs FFmpeg and OpenCV (opencv-python-headless in requirements.txt), and about 2 minutes for each window.
 """
 import os
 import sys
@@ -117,10 +119,15 @@ def motion_of(fr, crop=0.9, blur=1.5):
     ch, cw = int(h * crop) // 2 * 2, int(w * crop) // 2 * 2
     y0, x0 = (h - ch) // 2, (w - cw) // 2
     win = cv2.createHanningWindow((cw, ch), cv2.CV_32F)
-    cut = [cv2.GaussianBlur(f, (0, 0), blur)[y0:y0 + ch, x0:x0 + cw] for f in fr]
+    cut = [np.ascontiguousarray(cv2.GaussianBlur(f, (0, 0), blur)[y0:y0 + ch, x0:x0 + cw]) for f in fr]
     dx, dy, conf = [0.0], [0.0], []
     for a, b in zip(cut[:-1], cut[1:]):
-        (sx, sy), c = cv2.phaseCorrelate(a, b, win)
+        # Pass copies. OpenCV 5.0.0 multiplies both inputs by the window and writes the products back into the
+        # caller's arrays when the size needs no Fourier padding (576 x 324 does not). Each frame is used in two
+        # calls (as src2, then as src1), so without copies the second call saw it with the window applied twice.
+        # That changed the result (drone video: 0.870 / 0.752 without copies, 0.931 / 0.829 with them and with
+        # OpenCV 5.1.0, which does not change its inputs). See CHANGES.md, 2026-11-29.
+        (sx, sy), c = cv2.phaseCorrelate(a.copy(), b.copy(), win)
         dx.append(sx)
         dy.append(sy)
         conf.append(c)
@@ -207,7 +214,7 @@ def main():
     if not a.drone and not a.video:
         ap.error("give a video, or --drone")
     path = common.VIDEO if a.drone else a.video
-    print("values: up-down / left-right; r = correlation of frame-to-frame steps, 1 = the same shape; the drone video gives 0.87 / 0.75")
+    print("values: up-down / left-right; r = correlation of frame-to-frame steps, 1 = the same shape; the drone video gives 0.93 / 0.83")
     for k in range(a.windows):
         s0 = a.start + k * N
         fr = frames(path, s0, N)

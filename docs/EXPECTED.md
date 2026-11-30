@@ -97,7 +97,7 @@ setting; the script now has one.
 ## The test for other videos, on the drone video
 
 `python3 tools/test_other_video.py --drone` (also in `tools/run.sh quick`): the two wiggles at start frame 36 give
-0.870 (up-down) and 0.752 (left-right) with the general measure (frame-to-frame steps, phase correlation over 90 %
+0.931 (up-down) and 0.829 (left-right) with the general measure (frame-to-frame steps, phase correlation over 90 %
 of the frame), the best of all start frames, and the quick search finds the same two settings. Our results on
 other videos are in `data/other_videos_shake.tsv`; the videos are not in this
 repository, so those rows can be repeated only with copies of the videos from their sources.

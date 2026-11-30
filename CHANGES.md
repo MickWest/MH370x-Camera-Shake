@@ -3,6 +3,41 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-11-29: a correction of the test on other videos (a fault in our tool, set off by OpenCV 5.0.0)
+
+In the first version of `tools/test_other_video.py` (commit `1983ab6`) the result depended on the OpenCV version.
+There were two parts:
+
+- **The trigger, in OpenCV 5.0.0.** `cv2.phaseCorrelate(src1, src2, window)` takes `src1` and `src2` as input
+  arrays, which it should not change. OpenCV 5.0.0 multiplies both pictures by the window and writes the products
+  back into the caller's arrays: after the call, each array equals the original times the window (measured). It does
+  this only when the picture size needs no padding for the Fourier transform (576 x 324 and 80 x 64 yes; 577 x 323
+  and 81 x 63 no); for other sizes it works on a padded copy. OpenCV 5.1.0 does not change its inputs in our test.
+  We have not checked OpenCV's change log.
+- **The fault, in our code.** In `motion_of`, frame k+1 was `src2` of call k and `src1` of call k+1, and it was the
+  same array both times, with no copy. With OpenCV 5.0.0, call k left it multiplied by the window, and call k+1
+  multiplied it again. So in every pair after the first, a picture with the window applied twice was compared with
+  a picture with the window applied once. Our own lessons from an earlier analysis already said to pass copies to
+  `phaseCorrelate` in OpenCV 5.0; the tool did not.
+- **What that did.** On the drone video the faulty steps still followed the correct ones (correlation 0.98), but
+  they were 6 % too large up-down and 27 % too large left-right, with an extra error of about 0.1 px a step, against
+  a shake of 0.44 and 0.33 px a step. The match confidence fell from 0.79 to 0.60. The rows that changed are exactly
+  the videos whose crop needs no padding (20 of 20 videos); the others gave the same numbers to three decimals.
+- **Why we did not see it.** `opencv-python-headless` was not in `requirements.txt`, and every run was on one
+  computer with OpenCV 5.0.0. GitHub's run of `1983ab6` stopped on the missing package. A run in a fresh environment
+  made from `requirements.txt` (OpenCV 5.1.0) then gave 0.931 and 0.829 on the drone video, where we had 0.870 and
+  0.752. Both were found on the day of the commit.
+- **The correction.** `motion_of` now passes copies (`a.copy(), b.copy()`), so OpenCV cannot change the stored
+  frames, and OpenCV 5.0.0 and 5.1.0 give the same numbers. OpenCV is in `requirements.txt`. All 46 windows and the
+  power check were run again, and
+  [`data/other_videos_shake.tsv`](data/other_videos_shake.tsv), [`docs/RESPONSES.md`](docs/RESPONSES.md),
+  [`docs/EXPECTED.md`](docs/EXPECTED.md) and the comparison have the new numbers. 39 of the 47 rows changed.
+- **Effect.** The drone video: 0.931 and 0.829 (was 0.870 and 0.752). Windows with power: still 29 of 46, but not
+  the same windows; there the highest control is 0.28, as before. Without power the highest is 0.32 (was 0.28), in
+  the visual-effects studio's video. None of the After Effects hoax windows has power now (one had before). The free
+  search: at most 0.64 and 0.67 (was 0.65 and 0.67). The Reaper video: power in 4 of 6 windows, as before. The
+  conclusion does not change.
+
 ## 2026-11-29: the same test on other videos, after two public criticisms
 
 Two posts on X asked for the same test on other videos, and one said that the result would be the same on an
