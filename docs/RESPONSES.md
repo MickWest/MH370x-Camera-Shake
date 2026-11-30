@@ -24,8 +24,10 @@ gives no match:
 
 - The same frequencies and the same settings with the noise table of today's After Effects fit at 0.57 and 0.70.
   The 2014 table, in the same fit, gives 0.99 and 0.94. Only the 2014 table gives the match.
-- The same frequencies and settings at the other ~8,000 start frames of one noise cycle give at most 0.33 and 0.29
-  (each wiggle alone; 0.98 and 0.91 at start frame 36, apart from its two neighbors on each side). Within that
+- The same frequencies and settings at the other ~8,000 start frames of one noise cycle (places in the wiggle's
+  noise, not frames of the video: a start frame is the frame of the wiggle's timeline that lines up with the video's
+  first frame) give at most 0.33 and 0.29 (each wiggle alone; 0.98 and 0.91 at start frame 36, apart from its two
+  neighbors on each side). Within that
   cycle only start frame 36 gives the match. Far beyond it some starts fit nearly as well, and the grain of the same
   video decides: its frame offset, found first and by a different method in the other repository
   (https://github.com/MickWest/MH370-Noise-Generator), is 36, and it does not fit those far starts.

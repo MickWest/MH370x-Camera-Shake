@@ -65,7 +65,9 @@ were chosen), counted generously:
 | Effect parameters and Anchor Point, seeds 1-40 | 205,000 | 98,000 |
 | Orientation, X, Y and Z Rotation, Scale, Zoom, seeds 1-200 | 150,000 | 98,000 |
 
-The start frames of one cycle of the noise are 4,096 x frame rate / frequency. The count takes 98,000 for every
+A start frame is a place in the wiggle's noise, not a frame of the video: the frame of the wiggle's timeline that
+lines up with the video's first frame. The start frames of one cycle of the noise are 4,096 x frame rate /
+frequency. The count takes 98,000 for every
 setting; the largest of the real grid is 61,440 (2 Hz at 30 frames a second), and at 12 Hz it is about 8,200. The
 total is doubled for the repeats with the 2014 noise. So N is at most 9.8 x 10^10 in each direction, and log2(N) =
 36.5 bits. This generous count of start frames covers the x and y parts of each setting (a factor of 2) and about

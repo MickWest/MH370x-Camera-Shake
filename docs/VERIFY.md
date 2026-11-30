@@ -1,6 +1,8 @@
 # How to check this independently
 
-The strongest check is one that does not use our tools. The claims, one by one:
+The strongest check is one that does not use our tools. The claims, one by one. (A "start frame" is a place in the
+wiggle's noise, not a frame of the video: the frame of the wiggle's timeline that lines up with the video's first
+frame.)
 
 | Claim | What it says | A check with our tools | A check without them |
 |---|---|---|---|

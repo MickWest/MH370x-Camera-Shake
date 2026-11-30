@@ -25,7 +25,9 @@ picture shakes ([`audit/Audit.md`](../audit/Audit.md), "Grain timing and motion"
 
 A candidate is a property, a seed, a frequency and a frame rate ([`ALGORITHM.md`](ALGORITHM.md), section 4). The wiggle of a
 candidate repeats after 4096 / frequency seconds, that is 4096 x frame rate / frequency frames. The search computes
-that many frames and lays the measured 240 frames on every start frame of them. **This is not every start time.**
+that many frames and lays the measured 240 frames on every start frame of them. (A start frame is a place in the
+wiggle's noise, not a frame of the video: the frame of the wiggle's timeline that lines up with the video's first
+frame.) **This is not every start time.**
 The sampled frames repeat exactly only after a whole number of frames: at 23.976 frames a second, after 8,192,000
 frames at 12 Hz and 98,304,000 at 13 Hz (audit). Starts far beyond the scanned cycle can fit nearly as well: frame
 98,242 gives 0.974 and 0.907. At exactly 24 frames a second the two wiggles repeat

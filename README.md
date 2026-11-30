@@ -44,7 +44,10 @@ same settings give the same numbers on every computer.
 
 We measured how far the picture moves in each of the first 240 frames and rebuilt `wiggle()` from the program's
 machine code. Then we searched 150,000 possible settings, each at every start frame of one cycle of the noise. Two
-expressions fit:
+expressions fit. (A **start frame** is a place in the wiggle's noise, not a frame of the video. The noise runs on a
+fixed timeline and repeats only after one cycle, about 8,000 frames at 12 Hz. The start frame is the frame of that
+timeline that lines up with the video's first frame. "Start frame 36" means that the video's first frame shows the
+wiggle's value at timeline frame 36. The video's own frames are always compared from its first frame on.)
 
 | Direction of the shake | Expression | Best-fitting property (neighbors fit nearly as well) | Seed | Fit (r) |
 |---|---|---|---|---|
@@ -107,9 +110,9 @@ both wiggles, with the noise table of the 2014 version and with that of the 2026
   and of the first 7,554 left-right (one cycle of the noise; each wiggle alone, at 0.98 and 0.91); of the start
   frames more than 2 frames from 36, the best scores 0.33 and 0.29 (frame 37 scores about 0.41). It is also the best
   in each half of the clip taken alone. This is not every possible start: at 23.976 frames a second the sampled
-  frames do not repeat exactly after one cycle, and a start 68 minutes later, frame 98,242, fits nearly as well
-  (0.974 and 0.907). At exactly 24 frames a second the two wiggles repeat together after 98,304 frames, so start
-  frame 98,340 gives the same shake as 36. The grain separates them: its counter fits at offset 36 (0.12) and not at
+  frames do not repeat exactly after one cycle, and a start 68 minutes further along the wiggle's timeline (start
+  frame 98,242; the whole video file is 137 seconds long) fits nearly as well (0.974 and 0.907). At exactly 24 frames a
+  second the two wiggles repeat together after 98,304 frames, so start frame 98,340 gives the same shake as 36. The grain separates them: its counter fits at offset 36 (0.12) and not at
   those far starts (about 0.02; audit).
 - **Against other settings.** One setting changed at a time: 12.1 Hz for 12.0 Hz drops the fit from 0.98 to 0.36;
   seed 2 for seed 1 to 0.34; 25 frames a second to 0.02. The neighbor numbers of the property, 9 and 11, give 0.95
@@ -511,7 +514,7 @@ searched for earlier descriptions of the noise table of `wiggle()`.
 | Variance | The mean squared distance of a series from its mean. "98 % of the variance" = what is left has 2 % of it |
 | Noise table | The fixed list of 4,096 directions inside the program from which `wiggle()` takes its numbers |
 | Timeline (composition) | The After Effects sequence in which the video was put together; it has its own frame rate and start |
-| Start frame | The frame of the timeline that the first frame of the video shows (36 here) |
+| Start frame | A place in the wiggle's noise, not a frame of the video: the frame of the After Effects timeline (and so the place in the noise) that lines up with the video's first frame (36 here). A search tries every start frame of one cycle of the noise |
 | r | Correlation: 1 = the same shape, 0 = no relation, -1 = the same shape upside down |
 | Relative | A candidate that runs through the same stretch of the noise as the best one, or its neighbor |
 | Hold-out | A test on frames that the search did not use |
