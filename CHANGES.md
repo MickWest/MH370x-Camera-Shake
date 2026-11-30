@@ -3,6 +3,33 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-11-30: how the 2014 `wiggle()` was read, step by step, and what that reading corrected
+
+- **Added: [`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md),** at the author's request: how `wiggle()` of
+  After Effects CC 12.2.1 was read from the machine code and rebuilt in [`tools/ae_wiggle.py`](tools/ae_wiggle.py),
+  with short fragments of the code (hex dumps and their disassembly, with the matching C++ and Python), the check of
+  the 2026 version against After Effects 26.5, the differences between the versions, and what is and is not shown.
+  Four AI reviewers read the draft (a forensic provenance expert, an expert reverse engineer, a skeptical reader with
+  no programming, and AgentAshton); their points were answered before publication. A figure
+  ([`docs/figures/re_versions.png`](docs/figures/re_versions.png), [`tools/make_versions_figure.py`](tools/make_versions_figure.py))
+  shows the shake against both versions at the same settings.
+- **Added: Adobe's code signature** as the evidence that the bytes read are Adobe's: every page hash of the 2014
+  expression library matches, and the signature, by "Developer ID Application: Adobe Systems, Inc.", verifies.
+- **Corrected: the build date.** The texts said "built 28 January 2014" and, for a few hours, "29 January". The
+  date in the file is the signing time, 29 January 2014 at 05:27 GMT, which is 28 January in California.
+- **Corrected: where the 2014 installer came from.** The author downloaded it on 29 November 2026 from Adobe's own
+  server, by the link on MacUpdate's list of old versions (the file's download record). The texts now say so.
+- **Corrected: the After Effects check.** The dump in `aftereffects/wiggle_dump.txt` was made by an earlier version
+  of `aftereffects/dump_wiggle.jsx`; the published script has not been run yet, and a run of it would add the video's
+  own up-down setting. The README, ALGORITHM and SOURCES said that the published script made the file.
+- **Corrected: the emulator runs.** The Mac run of the audit was compared with `tools/ae_wiggle.py` directly; the
+  Windows run with the audit's own rebuild, which agrees with it to 8e-16. The README now says so.
+- **Added to ALGORITHM, section 4:** the program rounds the time to the layer's time scale and keeps it within
+  +-10,800 s; for whole frames of the usual frame rates this changes nothing.
+- **Changed: the license and the contribution rules.** The repository now quotes short fragments of Adobe's machine
+  code (LICENSE, exception 4); it holds no program file and no full disassembly. CONTRIBUTING and the pull request
+  template accept a short fragment that shows one point.
+
 ## 2026-11-30, later: the whole-clip measure leaves out steps that the phase correlation got wrong
 
 - **Why.** GitHub's run of the push of 30 November failed on `tools/whole_clip.py`: in window 1200-1319 start frame
@@ -80,7 +107,7 @@ data of this repository before a text changed.
 - **"No step depends on an AI's judgment"** (`docs/RESPONSES.md`) was too glib. It now lists the errors that AI
   agents made and that this file records, and says what guards the work now and what does not.
 - **Sources.** `docs/SOURCES.md` names Adobe's own download server first for the 12.2.1 installer (the audit
-  compared four samples of it with the author's copy), and the Timeline dates the installer from Adobe's server,
+  compared four samples of it with the copy read here, which was downloaded from it), and the Timeline dates the installer from Adobe's server,
   not from MacUpdate.
 - **Plain words.** A glossary entry for each of: cycle of the noise, clock, chance level, randomized copy, power
   check, phase correlation, CPU emulator, debug setting, second AI audit. The 86-word sentence of "How strong is
@@ -174,7 +201,7 @@ checked again with the tools of this repository before the text was changed:
 - **The version of the program.** The first comparison used the noise of After Effects 2026 and found the two
   settings at a fit of 0.57 and 0.70. A draft conclusion at that point said that each expression explained less than
   half of the shake and that the rest, with an odd-even step of 0.58 px, was a second, unknown motion. That was
-  wrong. The author's After Effects installer of January 2014 was then read: its noise table differs, and with it
+  wrong. The After Effects installer of January 2014, downloaded from Adobe's server, was then read: its noise table differs, and with it
   the same settings fit at 0.99 and 0.94, and the odd-even step is part of the wiggle.
 - **The seed is the layer number minus 1.** The first texts said that the seed of a wiggle is the number of its
   layer, so that seeds 1 and 2 were layers 1 and 2. The check against After Effects 26.5 (the author ran the

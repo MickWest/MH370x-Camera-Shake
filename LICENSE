@@ -36,7 +36,10 @@ EXCEPTIONS (not covered by the MIT License)
 4. Third-party software and names. docs/ALGORITHM.md describes the behavior of a function of a commercial program
    (the expression function wiggle() of Adobe After Effects), as found by a static reading of the compiled program
    and by tests against a published video, for research and interoperability. tools/ae_wiggle.py is our own code,
-   written from that description. No code, disassembly or other part of that software is included. docs/SOURCES.md
-   says where an old version of the program can be had for scholarly research; the program itself is not included.
+   written from that description. docs/REVERSE_ENGINEERING.md quotes short fragments of the program's machine code
+   (hex dumps and their disassembly, a few dozen instructions each) to show how tools/ae_wiggle.py was derived; they
+   belong to Adobe and are quoted for research, criticism and interoperability. No program file, and no full
+   disassembly, is included. docs/SOURCES.md says where an old version of the program can be had for scholarly
+   research; the program itself is not included.
    Adobe, After Effects, YouTube, MacUpdate and the Wayback Machine are names or trademarks of their owners. This
    repository is not affiliated with or endorsed by any of them.

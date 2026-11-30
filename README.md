@@ -216,10 +216,13 @@ not show", above).
 
 **`wiggle()` is built into After Effects. Why rebuild it in Python, and not test it in After Effects itself?** For
 speed. The search tried about 150,000 settings, each at every start frame of one cycle of the noise (about 8,000):
-billions of values, far more than After Effects can be scripted to give. But After Effects checks the Python: the
-script [`aftereffects/dump_wiggle.jsx`](aftereffects/dump_wiggle.jsx), run in After Effects 2026, writes out
-`wiggle()` values for a set of layers, properties and settings, and the rebuilt function gives the same numbers in
-78 of 78 cases, to 5 parts in 10 billion ([`docs/ALGORITHM.md`](docs/ALGORITHM.md), section 6).
+billions of values, far more than After Effects can be scripted to give. But After Effects checks the Python: a
+script run in After Effects 2026 wrote out `wiggle()` values for a set of layers, properties and settings
+([`aftereffects/wiggle_dump.txt`](aftereffects/wiggle_dump.txt)), and the rebuilt function gives the same numbers in
+78 of 78 cases, to 5 parts in 10 billion. (That file was made by an earlier version of
+[`aftereffects/dump_wiggle.jsx`](aftereffects/dump_wiggle.jsx); the published script has not been run yet, and its
+run would add the video's own up-down setting: [`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md),
+section 4.)
 
 **The Python function was rebuilt in 2026. What shows that it gives the numbers of the 2014 program that made the
 video?** The 2014 program itself was read, not only today's: After Effects CC 12.2.1, the build of January 2014
@@ -235,7 +238,9 @@ Four things tie the rebuilt 2014 function to the 2014 program:
 - It also predicts a step between odd and even frames of the measured shake (0.61 px predicted, 0.58 px measured).
 
 What has not been done is to run After Effects CC 12.2.1 itself. The dump script above is the test: anyone with the
-2014 installer can run it and compare its output with [`tools/ae_wiggle.py`](tools/ae_wiggle.py).
+2014 installer can run it and compare its output with [`tools/ae_wiggle.py`](tools/ae_wiggle.py). Every step of the
+reading, with short fragments of the machine code (hex, disassembly, C++ and the matching Python):
+[`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md).
 
 **Why does the version matter?** The first comparison used today's After Effects and fitted at 0.57 and 0.70: the
 right settings, but they explained only a third (up-down) and a half (left-right) of the motion. With the program
@@ -392,8 +397,10 @@ has the claims one by one, with a check for each that does not need our tools.
 
 **The check against After Effects itself.** [`aftereffects/wiggle_dump.txt`](aftereffects/wiggle_dump.txt) holds the values that After Effects
 26.5 (2026) gave on 29 November 2026 for 39 expressions, in each of its two expression engines: positions,
-rotations, scale, opacity, effect parameters, several layers, frame rates and seeds. The author made it with the
-script [`aftereffects/dump_wiggle.jsx`](aftereffects/dump_wiggle.jsx) (a few seconds; nothing is rendered). All 78 lines agree with the rebuilt
+rotations, scale, opacity, effect parameters, several layers, frame rates and seeds. The author made it with an
+earlier version of the script [`aftereffects/dump_wiggle.jsx`](aftereffects/dump_wiggle.jsx) (a few seconds; nothing
+is rendered); the published script has not been run yet ([`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md),
+section 4). All 78 lines agree with the rebuilt
 function to the last decimal of the file (the largest difference is 5.0e-10, for amplitudes of 1, 30 and 100).
 One of the lines is the left-right setting of the video; the program's own values for it give 0.672 against the
 measured shake, as the rebuilt 2026 version does. The up-down setting is not in that file: the script that made
@@ -433,8 +440,9 @@ Most of the analysis, code, figures and text were produced by AI coding agents, 
   frame 239 with the better clock, which corrected our text; [`CHANGES.md`](CHANGES.md) lists every point that
   changed.
 - **The author** asked the question (is the camera shake an After Effects effect, and can it be reproduced?),
-  found and supplied his After Effects installer of January 2014 when the first fit, made with today's version,
-  explained less than half of the shake, ran the script in After Effects 2026 that tests the rebuilt function,
+  found the After Effects update installer of January 2014 on Adobe's own server (by the link on MacUpdate's list
+  of old versions) and downloaded it when the first fit, made with today's version, explained less than half of the
+  shake, ran the script in After Effects 2026 that tests the rebuilt function,
   and made the decisions recorded here.
 
 The order of the work matters for how to read it. The settings were found with the noise of After Effects 2026,
@@ -452,13 +460,13 @@ has yet repeated the measurements with their own code.
 
 | When | What |
 |---|---|
-| 28 Jan 2014 | Adobe builds After Effects CC 12.2.1; Adobe's download server gives its update installer the date 12 February 2014 (audit) |
+| 28 Jan 2014 | Adobe signs After Effects CC 12.2.1 (its expression library: 29 January, 05:27 GMT, 28 January in California); Adobe's download server gives its update installer the date 12 February 2014 (audit) |
 | 1 Apr 2014 | Adobe's After Effects blog (Todd Kopriva) announces that the next major version fixes a long-standing bug in its Perlin noise, which "caused results to be biased toward negative results", so that `wiggle()` renders differently (archived 6 April 2014) |
 | 12 Jun 2014 | "RegicideAnon" posts the drone video on YouTube |
 | 18 Jun 2014 | Adobe releases After Effects CC 2014 (13.0), with the new noise |
 | 7 Jan 2019 | The Wayback Machine captures the drone video (YouTube's re-encode of 2016), the copy used here |
 | 28 Nov 2026 | The grain of the video is traced to Add Grain, with a frame offset of 36 (the other repository) |
-| 29 Nov 2026 | The shake is measured; `wiggle()` is read from After Effects 2026 and fits in part; the author's 2014 installer is read and the fit is nearly complete; the rebuilt function is checked against After Effects 26.5; this repository; the second AI audit (Codex) and its corrections; the test on other videos |
+| 29 Nov 2026 | The shake is measured; `wiggle()` is read from After Effects 2026 and fits in part; the 2014 installer, downloaded that day from Adobe's server, is read and the fit is nearly complete; the rebuilt function is checked against After Effects 26.5; this repository; the second AI audit (Codex) and its corrections; the test on other videos |
 | 30 Nov 2026 | Two AI reviews (a reporter role and AgentAshton); the wiggle is found up to frame 1319 with the better clock; the rebuilt 2014 function is tested against Adobe's notice |
 
 **What is new here:** the measurement of the shake, the algorithm of `wiggle()` in two versions and the difference
@@ -515,6 +523,7 @@ searched for earlier descriptions of the noise table of `wiggle()`.
 | [`tools/fit_wiggle.py`](tools/fit_wiggle.py) | Step 3: the fit with fixed settings |
 | [`tools/whole_clip.py`](tools/whole_clip.py) | Step 3: the same settings over frames 0-1679, with the clock of 24 frames a second |
 | [`docs/INFORMATION.md`](docs/INFORMATION.md), [`tools/information.py`](tools/information.py) | Why a search cannot make this match: the bits that a search can buy against the bits of the match, with three figures |
+| [`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md), [`tools/make_versions_figure.py`](tools/make_versions_figure.py) | How the 2014 `wiggle()` was read from the machine code and rebuilt in Python, step by step, with short fragments; the 2026 check; the differences between versions; what is and is not shown |
 | [`tools/check_adobe_notice.py`](tools/check_adobe_notice.py) | Step 1: the rebuilt 2014 `wiggle()` against Adobe's notice of 1 April 2014 |
 | [`tools/search_wiggle.py`](tools/search_wiggle.py) | Steps 4 and 5: the search, the hold-out, the planted control |
 | [`tools/check_after_effects.py`](tools/check_after_effects.py), [`aftereffects/dump_wiggle.jsx`](aftereffects/dump_wiggle.jsx), [`aftereffects/wiggle_dump.txt`](aftereffects/wiggle_dump.txt) | The rebuilt function against After Effects itself: the check, the script, and the values that After Effects 26.5 gave |

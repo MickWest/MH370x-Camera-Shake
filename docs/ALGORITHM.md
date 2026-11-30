@@ -11,8 +11,9 @@ That is why a wiggle in a video can be recognized frame by frame, once its sizes
 fitted ([`METHOD.md`](METHOD.md), section 3).
 
 Everything below was found by a static reading of the compiled program: its machine code was read with standard
-tools, and we ran nothing of it. It is rebuilt in [`tools/ae_wiggle.py`](../tools/ae_wiggle.py). No code of the program is in this
-repository. Two checks came later: the 2026 version was compared with the values that After Effects 2026 itself
+tools, and we ran nothing of it. It is rebuilt in [`tools/ae_wiggle.py`](../tools/ae_wiggle.py). No program file is in this
+repository; [`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md) shows each step of the reading with short fragments of
+the machine code. Two checks came later: the 2026 version was compared with the values that After Effects 2026 itself
 gives, and a second AI audit (Codex) ran the noise routine of the 2014 builds in a CPU emulator (section 6).
 
 ## 1. The noise function
@@ -99,7 +100,10 @@ property with one number; 0, 1, 2 for the x, y, z parts of a position):
     value of part i = its value without the expression + amp * noise(point)
 
 - **t** is the time of the composition in seconds, also for a layer that starts later. So the wiggle moves along
-  the noise at `freq` cells a second. A frame of a 23.976 composition lasts 1 / 23.976 s.
+  the noise at `freq` cells a second. A frame of a 23.976 composition lasts 1 / 23.976 s. Before this, the program
+  rounds t to the layer's time scale and keeps it within -10,800 to +10,800 s (read in the 2014 code; in 2026 it is
+  a call of `BEE_FpLongToTime`). For whole frames of the usual frame rates this changes nothing
+  ([`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md), section 2).
 - **S, the seed,** is the number of the layer in its composition minus 1: After Effects shows the top layer as
   layer 1, and its seed is 0. If the expression calls `seedRandom(n)`, the seed is n.
 - **P** is a number that the program gives the property: Position 3, Scale 4, Rotation (Z) 5, Opacity 6,
@@ -123,7 +127,7 @@ stretch holds every value that a wiggle with given settings can ever take.
 
 | Version | File | Functions (their names are in the file) |
 |---|---|---|
-| After Effects CC 12.2.1, built 28 January 2014, Mac, 64-bit Intel | `BEE.dylib`, 7,978,448 bytes | `BEEp_Noise3` (the tables are made at its first call), `BEEp_CPropertyDispatcher::wiggle`, `BEEp_StreamIDPathToSeed`, `BEE_LayerIndex` |
+| After Effects CC 12.2.1, signed by Adobe on 29 January 2014 at 05:27 GMT (28 January in California), Mac, 64-bit Intel | `BEE.dylib`, 7,978,448 bytes | `BEEp_Noise3` (the tables are made at its first call), `BEEp_CPropertyDispatcher::wiggle`, `BEEp_StreamIDPathToSeed`, `BEE_LayerIndex` |
 | After Effects 2025 (25.6.6) and 2026 (26.5.0), Mac, Apple silicon | `BEE.dylib`, 31,373,056 and 23,027,952 bytes | `BEEp_Noise3`, the start-up code of `BEE_Eval.cpp` (the tables), `wiggle` for each of the two expression engines, `BEEp_StreamIDPathToSeed`, `BEE_LayerIndex` |
 
 SHA-256 of the three files: [`SOURCES.md`](SOURCES.md). The 2014 file came from Adobe's own update installer for CC 12.2.1,
@@ -142,7 +146,8 @@ which holds the whole application. If you have one of these versions, you can ch
 
 ## 6. The checks against Adobe's own code (29 November 2026)
 
-[`aftereffects/dump_wiggle.jsx`](../aftereffects/dump_wiggle.jsx) was run in After Effects 26.5 (2026). It puts `wiggle()` on 39 properties (positions,
+An earlier version of [`aftereffects/dump_wiggle.jsx`](../aftereffects/dump_wiggle.jsx) was run in After Effects 26.5 (2026); the published script
+has not been run yet ([`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md), section 4). It puts `wiggle()` on 39 properties (positions,
 rotations, scale, opacity, anchor point, effect parameters; several layers, frame rates and seeds; 2D layers, a 3D
 layer, a camera) and writes the values that the program computes, for each of its two expression engines:
 [`aftereffects/wiggle_dump.txt`](../aftereffects/wiggle_dump.txt). [`tools/check_after_effects.py`](../tools/check_after_effects.py) predicts each line with the rebuilt 2026
@@ -169,7 +174,7 @@ both expression engines give the same values.
 program that executes another processor's machine code. Codex, a second AI agent, ran the noise routines of the Mac
 and the Windows build of CC 12.2.1 in one, in a Linux container, on 4,096 random points and on the 480 points of the
 two shake series. Both agree with the rebuilt 2014 noise; the 2026 table, as a control, does not (RMS error 0.742 on
-the random points). No Adobe application was run, and nothing of the Adobe files is in this repository; the audit's
+the random points). No Adobe application was run, and no Adobe file is in this repository; the audit's
 scripts read them from the reader's own copy ([`audit/Audit.md`](../audit/Audit.md), "What actually runs in the
 historical software"). This is evidence for the 2014 table, the factor 3.0 and the noise function, from Adobe's own
 code. It does not test the step from a property, a layer and a time to a noise point (section 4): for 2014 that step

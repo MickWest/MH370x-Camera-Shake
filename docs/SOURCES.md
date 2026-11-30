@@ -20,7 +20,8 @@ and of the nose edge in frames 0 to 239. The tool makes it again in a few second
 
 [`aftereffects/wiggle_dump.txt`](../aftereffects/wiggle_dump.txt): the values of 39 properties with a `wiggle()` expression, at 48 or 300 frames,
 from each of the two expression engines of After Effects 26.5x89 (2026). The author made the file on 29 November
-2026 with [`aftereffects/dump_wiggle.jsx`](../aftereffects/dump_wiggle.jsx). It holds numbers only, no part of the program. 190,803 bytes,
+2026 with an earlier version of [`aftereffects/dump_wiggle.jsx`](../aftereffects/dump_wiggle.jsx) (the published script has not
+been run yet; [`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md), section 4). It holds numbers only, no part of the program. 190,803 bytes,
 SHA-256 `619846105e3c470df4b18c18c914a0ec61fb4defe37270bfd1dfdc29f698e8ee`. The rig lines of that
 file come from the first version of the script, which had the tilt on layer 1; the script now puts it on layer 2.
 
@@ -29,23 +30,26 @@ file come from the first version of the script, which had the tilt on layer 1; t
 | Version | File | Size (bytes) | SHA-256 |
 |---|---|---|---|
 | After Effects CC 12.2.1, Mac | The update installer `AfterEffects_CC_12_2_1_ftr.dmg` (made 29 January 2014) | 415,375,792 | `76c48c74860f853c3400c272f7beb7187ed6b6e92d53ea5ee45cb670d6b69ef9` |
-| | In it: `Adobe After Effects CC.app/Contents/Frameworks/BEE.dylib` (built 28 January 2014; the expressions, with `wiggle()`) | 7,978,448 | `994fe3efc304511d348f041a97cb8a8c27fadf7a9563887dfb2a73c0ffe768e0` |
+| | In it: `Adobe After Effects CC.app/Contents/Frameworks/BEE.dylib` (signed by Adobe on 29 January 2014 at 05:27 GMT, 28 January in California; the expressions, with `wiggle()`) | 7,978,448 | `994fe3efc304511d348f041a97cb8a8c27fadf7a9563887dfb2a73c0ffe768e0` |
 | After Effects 2025 (25.6.6), Mac | `BEE.dylib` | 31,373,056 | `92e77ab5a1409a9c2247bcc19b3900c608749f1487a3441d0a6e99d065e5b49c` |
 | After Effects 2026 (26.5.0), Mac | `BEE.dylib` | 23,027,952 | `8c9cdd16b98e4626bbd61b4f0fca825277a7733b9cc9f732f0fe00c32e1cf9a1` |
 
 We read the files with standard tools (a list of the function names, and a disassembly), and we ran nothing of
 them. After the first publication, the second AI audit (Codex) ran the noise routines of the 2014 Mac and Windows
 builds and of 13.2 in a CPU emulator, in a Linux container; no Adobe application was run
-([`ALGORITHM.md`](ALGORITHM.md), section 6). No part of the files is in this repository: not the files, not their
-code, not a disassembly. [`ALGORITHM.md`](ALGORITHM.md) describes what the code does and where to look in your own
-copy.
+([`ALGORITHM.md`](ALGORITHM.md), section 6). The files are not in this repository. [`ALGORITHM.md`](ALGORITHM.md)
+describes what the code does and where to look in your own copy, and
+[`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md) quotes short fragments of the machine code (hex dumps and their
+disassembly) to show how the Python was derived; it is not a full disassembly.
 
 **Where to get version 12.2.1.** Adobe's own download server holds the update installer of After Effects CC 12.2.1
 for Mac: https://download.adobe.com/pub/adobe/aftereffects/mac/12.x/AfterEffects_CC_12_2_1_ftr.dmg. The server
 gives it 415,375,792 bytes and the date 12 February 2014. The audit compared four samples of 4,096 bytes of that
-file with the author's copy, and all four matched
-([`audit/results/AdobeDownloadSamples.json`](../audit/results/AdobeDownloadSamples.json)). The copy read here is
-the author's own, with the SHA-256 above; compare the SHA-256 of your download. MacUpdate's list of old versions of
+file with the copy read here, and all four matched
+([`audit/results/AdobeDownloadSamples.json`](../audit/results/AdobeDownloadSamples.json)). The copy read here was
+downloaded by the author on 29 November 2026 from that URL, by the link on MacUpdate's list below (the file's
+download record), and has the SHA-256 above; compare the SHA-256 of your download. Its expression library carries
+Adobe's code signature ([`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md), section 1). MacUpdate's list of old versions of
 After Effects also lists it:
 https://adobe-after-effects.macupdate.com/app/mac/3151/adobe-after-effects/old-versions (the entry "12.2.1",
 dated 14 February 2014, 415.4 MB). The installer is an Adobe patch installer that holds the whole application. It

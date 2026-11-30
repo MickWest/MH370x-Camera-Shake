@@ -11,7 +11,7 @@
 - [ ] Numbers as in the documents: correlations with two or three decimals, counts as "n of m".
 - [ ] New figures come from a script in `tools/`.
 - [ ] Sources linked, with archived copies where possible; quotes exact.
-- [ ] No company code or disassembly, no new video files without an agreed issue, no personal data.
+- [ ] No company software files and no long code or disassembly listings (a short fragment that shows one point is fine), no new video files without an agreed issue, no personal data.
 - [ ] AI tools used: yes / no (if yes, I checked every number myself).
 
 **Expected result** (for a new test, written before it was run):

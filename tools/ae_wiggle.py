@@ -6,7 +6,7 @@ settings give the same numbers on every computer, and a wiggle in a video can be
 its sizes, a slow drift and the clock fitted; docs/METHOD.md, section 3).
 
 Two versions are here, because the noise changed between them (docs/ALGORITHM.md):
-  "2014"  After Effects CC 12.2.1 (built 28 January 2014)
+  "2014"  After Effects CC 12.2.1 (signed by Adobe on 29 January 2014, 05:27 GMT)
   "2026"  After Effects 2025 and 2026
 
     from ae_wiggle import wiggle

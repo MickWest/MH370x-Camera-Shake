@@ -71,7 +71,8 @@ Before a large change, open an issue so that we can agree on it first. Then:
 
 What we cannot accept:
 
-- Code, disassembly listings or files of Adobe's or any other company's software. Describe what the code does instead.
+- Files of Adobe's or any other company's software, or long code or disassembly listings of it. Describe what the code
+  does instead; a short fragment that shows one point, as in `docs/REVERSE_ENGINEERING.md`, is fine.
 - New video files, unless they come from an archived source with a SHA-256 and the reason to include them is stated
   (open an issue first).
 - Personal data, accusations against named private people, or material that the author asked to keep private.
