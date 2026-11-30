@@ -205,8 +205,16 @@ It does not show:
 ## Questions
 
 **Could a real camera on a real drone shake like this?** A real shake has no reason to follow, frame by frame for
-10 seconds, a table of numbers that is built into an editing program. The chance level of this comparison is a
-correlation of about 0.3 to 0.5; the shake fits at 0.99 and 0.94.
+10 seconds, a table of numbers that is built into an editing program. With the searches' measure, the shake fits at
+0.98 and 0.91 (0.99 and 0.94 in the fit above). In the rotation search, the settings other than the match and its
+relatives reach 0.47 and 0.50, and the other searches 0.51 at most; a generous bound on chance for all of them is
+about 0.68. That chance level belongs to this measured shake and these searches. It is not a rule for every camera:
+it depends on how many independent samples a shake has, and a slow shake has few, so a search on it can reach a high
+correlation by chance ([`docs/INFORMATION.md`](docs/INFORMATION.md), section 6). Could a real 12 Hz vibration match
+by chance? We measured chance with random wiggles of the shake's own rhythm too, and counted every candidate as if it
+had the fewest independent samples of any rhythm. (Corrected on 30 November 2026: this answer said "The chance level
+of this comparison is a correlation of about 0.3 to 0.5", which read as a rule for any camera;
+[`CHANGES.md`](CHANGES.md).)
 
 **Could someone have added the shake to genuine footage?** Yes, as far as this result goes: a wiggle moves any
 picture. What the result shows is that the shake of the published video was made by After Effects' expression
@@ -290,15 +298,27 @@ exactly. On other videos:
   rough measure.
 - With the settings free (a smaller search), the best on other videos is 0.64 and 0.67, against 0.93 and 0.83.
 
-So a search always finds some setting that fits a little; it does not find 0.99. And the settings are not knobs
+So on this shake a search always finds some setting that fits a little, and the unrelated settings stay at about
+0.5. That is not true of every video. A slow shake has few independent samples, and on it a search can find a high
+correlation by chance: a post of 30 November 2026 ran our search on a slow pan of an aircraft and found 0.82 and
+0.80, both at 2 Hz. What tells a match from chance is not the size of r alone. It is r against the number of
+independent samples and the size of the search ([`docs/INFORMATION.md`](docs/INFORMATION.md)), and whether the same
+setting holds on frames that the search did not see. Here it does: the hold-out search, which saw frames 0-119 only,
+finds the same two settings, and they fit frames 120-239; and the later windows rank them first with nothing refitted.
+(Corrected on 30 November 2026: this paragraph said "it does not find 0.99", which read as a rule for any video;
+[`CHANGES.md`](CHANGES.md).) And the settings are not knobs
 tuned to the data: two round frequencies (12 and 13), the camera's two rotations (a tilt and a pan), seeds that are
 layer numbers, and a start frame, 36, that the grain test had found before. With nothing refitted, the same wiggles
 are found again in later parts of the video, up to frame 1319 ([`tools/whole_clip.py`](tools/whole_clip.py)).
 
 **Is there a simple way to see why a search cannot fake this?** Count bits. If the shake had nothing to do with the
-candidates, the best of N would reach only about log2(N) bits by chance: about 37 bits in each direction for all our
-searches together (about 10^11 candidates), which is a correlation of about 0.5, the chance level that the searches
-showed. The match holds 414 bits up-down and 230 left-right, 378 and 194 bits more. Details and diagrams:
+candidates, the best of N would reach only about log2(N) bits by chance: about 41 bits in each direction for all our
+searches together (about 10^11 candidates, and 4 bits for the free sign of r and the choices of the analysis). On
+this shake that is a correlation of at most about 0.68, and the searches showed about 0.5. The match holds about 200
+bits in each direction. Even with every candidate counted at the fewest independent samples of any frequency and
+frame rate (about 90), that is 157 bits up-down and 78 left-right more than chance can give to all our searches.
+(Corrected on 30 November 2026: this answer said 414 and 230 bits, 378 and 194 more; that count used one pooled
+number of samples for every candidate.) Details and diagrams:
 [`docs/INFORMATION.md`](docs/INFORMATION.md).
 
 **Why "36" again?** The grain search found it first, and the shake search found it again. Within one cycle of the

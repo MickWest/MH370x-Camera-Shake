@@ -182,17 +182,20 @@ def main():
 
     p, t = find(root, "information.json"), text(root, "step3_information.txt")
     name = "3 information: the bits a search can buy against the bits of the match"
-    exp = "rotation search: chance best 0.46 and 0.47 predicted; the match 414 and 230 bits, 378 and 194 above 36.5"
+    exp = ("rotation search: chance best 0.46 and 0.47 predicted (pooled); the match 199 and 201 bits at its own rate, "
+           "157 and 78 above 40.5 with the fewest samples (89 and 92)")
     if p is None or t is None:
         check(name, exp, None, None)
     else:
         j = json.load(open(p))
         pu, pl = j["up-down"]["positions"], j["left-right"]["positions"]
-        ok = (near(pu["r_chance_rotation"], 0.46, 0.03) and near(pl["r_chance_rotation"], 0.47, 0.03) and near(pu["bits_2014"], 414, 25)
-              and near(pl["bits_2014"], 230, 20) and near(j["budget_bits"], 36.5, 0.1) and "PASS:" in t)
-        check(name, exp, "rotation search: chance best %.2f and %.2f predicted; the match %.0f and %.0f bits, %.0f and %.0f above %.1f" % (
-            pu["r_chance_rotation"], pl["r_chance_rotation"], pu["bits_2014"], pl["bits_2014"], pu["margin_bits"], pl["margin_bits"],
-            j["budget_bits"]), ok)
+        ok = (near(pu["r_chance_rotation"], 0.46, 0.03) and near(pl["r_chance_rotation"], 0.47, 0.03) and near(pu["bits_2014"], 199, 20)
+              and near(pl["bits_2014"], 201, 20) and near(pu["margin_bits"], 157, 20) and near(pl["margin_bits"], 78, 15)
+              and near(j["budget_bits"], 40.5, 0.1) and "PASS:" in t)
+        check(name, exp, "rotation search: chance best %.2f and %.2f predicted (pooled); the match %.0f and %.0f bits at its own rate, "
+              "%.0f and %.0f above %.1f with the fewest samples (%.0f and %.0f)" % (
+                  pu["r_chance_rotation"], pl["r_chance_rotation"], pu["bits_2014"], pl["bits_2014"], pu["margin_bits"], pl["margin_bits"],
+                  j["budget_bits"], pu["n_fewest"], pl["n_fewest"]), ok)
 
     xr = ("x-rotation seed 1 12 Hz 23.976 fps start 36", ("x-rotation", 1, 12.0, 23.976, 0, 36))
     yr = ("y-rotation seed 2 13 Hz 23.976 fps start 36", ("y-rotation", 2, 13.0, 23.976, 0, 36))

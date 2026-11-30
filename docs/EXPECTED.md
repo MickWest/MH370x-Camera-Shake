@@ -98,13 +98,19 @@ The PASS line needs rank 1 up-down in the six windows in bold. With `--fps 23.97
 other tools), start frame 36 ranks first up-down in frames 0-239, 360-479 and 600-719 only (0.90, 0.98, 0.56 and
 0.50), and left-right in frames 0-239 and 360-479; after frame 719 it ranks 12th or lower on both axes.
 
-The count of information (`python3 tools/information.py`, after the whole clip; `docs/INFORMATION.md`): 20,000 random
-wiggles give chance spreads of 0.073 (up-down) and 0.075 (left-right), so 188 and 179 independent samples with the
-searches' measure (218 and 222 for frame steps); all the searches: log2(9.8e10) = 36.5 bits. Checks of the rule: the
-largest of the 20,000 random wiggles, predicted 0.32 and 0.32, found 0.33 and 0.31; the rotation search (N = 4.3e9,
-32.0 bits), predicted 0.46 and 0.47, found 0.474 and 0.496 (with `out/search_full.csv`). The match holds 414 and
-230 bits, 378 and 194 above 36.5 (2026 noise: 51 and 78); frame steps: 525 and 311 bits; the later windows: 12 first
-ranks of 24, 155 bits, 136 after paying 19 bits for the choice of windows. Ends with PASS.
+The count of information (`python3 tools/information.py`, after the whole clip, about 1 to 2 minutes;
+`docs/INFORMATION.md`): 20,000 random wiggles give pooled chance spreads of 0.073 (up-down) and 0.075 (left-right),
+so 188 and 179 independent samples with the searches' measure. By rate (4,000 random wiggles at each of 125 rates):
+90 and 156 at the match's own rate, and 89 (15 Hz at 29.97) and 92 (3 Hz at 30) at the fewest; frame steps up-down
+only 17 at the match's own rate. All the searches: log2(9.8e10) = 36.5 bits, plus 4 bits for the sign of r and the
+choices of the analysis: a budget of 40.5 bits; with the fewest samples chance reaches at most r 0.68 and 0.68.
+Checks of the rule: the largest of the 20,000 random wiggles, predicted 0.32 and 0.32, found 0.33 and 0.31; the
+rotation search (N = 4.3e9, 32.0 bits), found 0.474 and 0.496 (with `out/search_full.csv`), predicted 0.46 and 0.47
+with the pooled count and 0.58 and 0.59 rate by rate (10.6 bits generous to chance); the tail of the 500,000 random
+wiggles by rate, 15.5 and 15.5 bits against 18.9. The match holds 199 and 201 bits at its own rate (2026 noise: 24
+and 68), 198 and 118 with the fewest samples, so 157 and 78 above 40.5; the later windows: 12 first ranks of 24, 155
+bits, 131 after paying 24 bits for the choice of windows. Ends with PASS. (Before 30 November 2026 the tool used the
+pooled count for the match, 414 and 230 bits, and a budget of 36.5 bits.)
 
 ## Step 4: the quick search, the hold-out and the planted control
 

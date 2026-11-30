@@ -3,6 +3,43 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-11-30, evening: three corrections after a challenge on X
+
+- **Why.** A post on X (WSAdvisor_, 30 November 2026: https://x.com/WSAdvisor_/status/2127372016584114270) ran our
+  search on a video of a slow pan of an aircraft and found 0.82 and 0.80, both at 2 Hz. It quoted two sentences of
+  the README as rules for any video: "The chance level of this comparison is a correlation of about 0.3 to 0.5", and
+  that a search "does not find 0.99". Both sentences were about this shake and our searches, but they did not say
+  so, and a slow shake can reach a high correlation by chance. Our check of the post (by AI agents) then found a
+  third fault, in the count of information. A fresh AI reviewer read the corrections before publication, and its
+  points are in them. Thanks to the poster.
+- **Corrected: the README, "Could a real camera on a real drone shake like this?".** It now gives the chance level
+  of this shake and our searches (0.47 and 0.50 in the rotation search, 0.51 in the others, about 0.68 at most), and
+  says that it is not a rule for every camera: it depends on how many independent samples a shake has.
+- **Corrected: the README, the answer about free values.** "It does not find 0.99" is replaced: what tells a match
+  from chance is r against the number of independent samples and the size of the search, and whether the setting
+  holds on frames that the search did not see.
+- **Corrected: the count of information** ([`docs/INFORMATION.md`](docs/INFORMATION.md),
+  [`tools/information.py`](tools/information.py), its three figures, [`docs/EXPECTED.md`](docs/EXPECTED.md) and the
+  check in [`tools/compare_expected.py`](tools/compare_expected.py)). The tool counted every candidate with one pooled
+  number of independent samples (188 up-down, 179 left-right) and gave the match 414 and 230 bits, 378 and 194 above
+  chance. The number depends on the frequency and the frame rate of the candidate, so the tool now measures it at
+  each of the 125 rates of the searches' grid, with 4,000 random wiggles for each. Up-down it is 90 at the match's
+  own rate, not "about 185"; the fewest of any rate are 89 and 92. The budget of all the searches is now 40.5 bits,
+  not 36.5: the generous count of start frames did not cover the free sign of r and the choices of the analysis.
+  The match holds 199 and 201 bits at its own rate. With every candidate counted at the fewest samples, that is 157
+  and 78 bits more than all the searches can reach by chance. Counted rate by rate, the rule predicts more than the
+  rotation search found (0.58 and 0.59 against 0.474 and 0.496), and the largest of the 500,000 random wiggles holds
+  15.5 bits where the rule allows 18.9: near the chance level the rule errs on the side of chance. The conclusion
+  does not change.
+- **Corrected: the later windows.** The choice of which windows to count now costs one bit for each of the 24
+  windows (any subset could have been picked), not 19 bits: 131 bits, not 136.
+- **Corrected: frame steps.** INFORMATION said that frame step against frame step gives more bits (525 and 311). At
+  the match's own rate a wiggle alternates from frame to frame, as the measured up-down steps do, so its chance
+  correlations with the steps spread as for only 17 independent samples. The count now uses positions only.
+- **Not changed.** The post also says that the method finds periodic camera motion, not a made shake. The settings
+  hold on frames that no search saw, and only with the noise table of 2014 (README, Questions); this entry does not
+  change that.
+
 ## 2026-11-30: how the 2014 `wiggle()` was read, step by step, and what that reading corrected
 
 - **Added: [`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md),** at the author's request: how `wiggle()` of
