@@ -211,6 +211,29 @@ engine and did not come from a camera: firmly in the first 10 seconds, and with 
 up to frame 1319. The test that could say more is the size of the wiggle against the zoom of the scene ("It does
 not show", above).
 
+**`wiggle()` is built into After Effects. Why rebuild it in Python, and not test it in After Effects itself?** For
+speed. The search tried about 150,000 settings, each at every start frame of one cycle of the noise (about 8,000):
+billions of values, far more than After Effects can be scripted to give. But After Effects checks the Python: the
+script [`aftereffects/dump_wiggle.jsx`](aftereffects/dump_wiggle.jsx), run in After Effects 2026, writes out
+`wiggle()` values for a set of layers, properties and settings, and the rebuilt function gives the same numbers in
+78 of 78 cases, to 5 parts in 10 billion ([`docs/ALGORITHM.md`](docs/ALGORITHM.md), section 6).
+
+**The Python function was rebuilt in 2026. What shows that it gives the numbers of the 2014 program that made the
+video?** The 2014 program itself was read, not only today's: After Effects CC 12.2.1, the build of January 2014
+(Adobe's own server still has its installer; [`docs/SOURCES.md`](docs/SOURCES.md)). Its noise table differs from
+today's, because the 2014 code reads one number as unsigned (the bug that Adobe fixed in June 2014; next question).
+Four things tie the rebuilt 2014 function to the 2014 program:
+- With today's table the right settings fit only at 0.57 and 0.70. With the 2014 table the same settings, unchanged,
+  fit at 0.99 and 0.94. The settings were chosen before the 2014 table was read, so this is a prediction, not a fit.
+- A second AI audit (by Codex) ran the 2014 program's own noise routine, its machine code, in a CPU emulator, and it
+  gave the same numbers as the Python, on 4,096 random points and on the 480 points of the two shake series.
+- The rebuilt 2014 function shows the bias toward negative values that Adobe's own notice of April 2014 describes
+  (next question).
+- It also predicts a step between odd and even frames of the measured shake (0.61 px predicted, 0.58 px measured).
+
+What has not been done is to run After Effects CC 12.2.1 itself. The dump script above is the test: anyone with the
+2014 installer can run it and compare its output with [`tools/ae_wiggle.py`](tools/ae_wiggle.py).
+
 **Why does the version matter?** The first comparison used today's After Effects and fitted at 0.57 and 0.70: the
 right settings, but they explained only a third (up-down) and a half (left-right) of the motion. With the program
 of January 2014 the same settings fit at 0.99 and 0.94. The 2014 program reads one number of its noise table as
@@ -248,10 +271,21 @@ checkable.
 pixel; the left-right edge is harder to read and has one fault; and the tools compute the wiggle at 23.976 frames
 a second at the frame time, where 24 with a quarter-frame shift fits better (0.997 and 0.951).
 
-**Couldn't you find a "match" by trying enough settings?** Every wrong setting gets the same 240 frames and the
-same freedom. The right ones are not just the best: they stand at 0.98 and 0.91 where 300,000 other series reach at
-most 0.50 (and the same search on randomized copies of the measurement at most 0.51), they are found again from
-half of the frames, and each needs its frequency, its seed and its start frame exactly.
+**The function takes a frequency, a seed, a property and a time. With those as free values, couldn't you get a
+"match" on the shake of almost any video, by trying values until one fits?** We tested that. Every wrong setting
+gets the same 240 frames and the same freedom. The right ones are not just the best: they stand at 0.98 and 0.91
+where 300,000 other series reach at most 0.50 (and the same search on randomized copies of the measurement at most
+0.51), they are found again from half of the frames, and each needs its frequency, its seed and its start frame
+exactly. On other videos:
+- With the drone video's settings, 19 other videos (real camera footage, other UFO videos, After Effects hoaxes)
+  give at most 0.28 where the test can see a planted wiggle, against 0.93 and 0.83 for the drone video with the same
+  rough measure.
+- With the settings free (a smaller search), the best on other videos is 0.64 and 0.67, against 0.93 and 0.83.
+
+So a search always finds some setting that fits a little; it does not find 0.99. And the settings are not knobs
+tuned to the data: two round frequencies (12 and 13), the camera's two rotations (a tilt and a pan), seeds that are
+layer numbers, and a start frame, 36, that the grain test had found before. With nothing refitted, the same wiggles
+are found again in later parts of the video, up to frame 1319 ([`tools/whole_clip.py`](tools/whole_clip.py)).
 
 **Why "36" again?** The grain search found it first, and the shake search found it again. Within one cycle of the
 noise the shake alone picks it; beyond that cycle the grain decides (see "How strong is this?"). The same AI agents
