@@ -25,17 +25,20 @@ gives no match:
 - The same frequencies and the same settings with the noise table of today's After Effects fit at 0.57 and 0.70.
   The 2014 table, in the same fit, gives 0.99 and 0.94. Only the 2014 table gives the match.
 - The same frequencies and settings at the other ~8,000 start frames of one noise cycle give at most 0.33 and 0.29
-  (each wiggle alone; 0.98 and 0.91 at start frame 36). Only start frame 36 gives the match. The grain of the same
-  video has its frame offset at 36 too, found by a different method in the other repository
-  (https://github.com/MickWest/MH370-Noise-Generator).
+  (each wiggle alone; 0.98 and 0.91 at start frame 36, apart from its two neighbors on each side). Within that
+  cycle only start frame 36 gives the match. Far beyond it some starts fit nearly as well, and the grain of the same
+  video decides: its frame offset, found first and by a different method in the other repository
+  (https://github.com/MickWest/MH370-Noise-Generator), is 36, and it does not fit those far starts.
 - 12.1 Hz in place of 12 Hz gives 0.36.
 
 Nothing about the shape of the wiggle is fitted: it comes from a fixed table in Adobe's program code. For each
-direction only two sizes and a slow drift are fitted ([`METHOD.md`](METHOD.md), section 3). The settings come from a
+direction only two sizes and a slow drift are fitted, and the clock is chosen ([`METHOD.md`](METHOD.md), section 3). The settings come from a
 search of 150,000 candidates, and a search on frames 0-119 alone finds the same settings, which then predict frames
 120-239 (0.96 and 0.95). The rebuilt 2026 version of the function gives the values of After Effects 2026 itself in
-78 of 78 tested cases. The 2014 version, which gives the match, could not be run as a program. Its tests are the
-video itself and the audit's emulator runs of the 2014 noise routine ([`ALGORITHM.md`](ALGORITHM.md), section 7).
+78 of 78 tested cases. The 2014 version, which gives the match, was not run as an application. Its tests are the
+video itself, the second AI audit's emulator runs of the 2014 noise routine ([`ALGORITHM.md`](ALGORITHM.md), section 6),
+and Adobe's notice of 1 April 2014, which describes a negative bias that the rebuilt 2014 function has
+([`ALGORITHM.md`](ALGORITHM.md), section 3).
 
 AI agents wrote the code and the text, and the author directed them. The numbers come from running that code,
 which is deterministic. GitHub's machines run it on every change, and anyone can run it ([`../README.md`](../README.md),
@@ -64,9 +67,14 @@ again; the numbers below are from that run. The conclusion stays, but two values
 **The videos and the windows.** The test used videos with camera motion from the author's other case files,
 leaving out still webcams and videos shorter than 240 frames. It also used six made-up or disputed UFO videos that
 the author had collected for an earlier test and, after the second post below, the military sensor videos of the
-author's archive. The windows of 240 frames start at evenly spaced frames, set before each run. Every window is in the
-table, with the source of each video and the SHA-256 of the copy used. The videos themselves are not in this
-repository; they belong to their makers. Readers who get the same files from the sources can repeat each row.
+author's archive. So the set is the author's choice, not a random sample. It has 19 videos; two of them are two
+different videos of one claimed sighting in Jerusalem in 2011, posted by two accounts as views from two places (not
+two copies of one file). The windows of 240 frames start at evenly spaced frames, set before each run.
+Every window is in the table, with the source of each video and the SHA-256 of the copy used. For three videos our
+records have no link to an official file (the Senate hearing video, the Gimbal copy and the dashcam video); the
+table says so. The videos themselves are not in this repository; they belong to their makers. Readers who get the
+same files from the sources can repeat each row. **A critic can choose the set:** name the videos in a Challenge
+issue ([`../CONTRIBUTING.md`](../CONTRIBUTING.md)), or run the tool on them and report the rows.
 
 **The power check.** A window is a control only if the test could have found the wiggles in it. The `--plant`
 option adds the drone video's two wiggles to the scene of the same frames, at the size of the drone's shake. It
@@ -77,12 +85,19 @@ motion hides a shake of 1 px: pans and strong hand-held shake. Their median fram
 the two directions, in a frame 640 px wide) is 7.3 px in the real videos, 8.5 px in the After Effects videos and
 22 px in the other UFO videos, against 0.44 px in the drone video. Those windows say little.
 
+The rule "found at start frame 36" is a weak one: in 6 of the 29 windows the planted wiggles rank first at start
+frame 36 but reach r below 0.5 on one axis (for example 0.14 left-right in the Jerusalem video, frame 600). With a
+strict rule, r 0.8 or more on both axes, 20 windows of 10 real videos remain (third row of the table below). The
+power check plants the drone's own settings, so it measures the power of the test with fixed settings, not of the
+free search.
+
 Results (all rows: [`../data/other_videos_shake.tsv`](../data/other_videos_shake.tsv)):
 
 | Camera shake: the same settings, best of all ~8,000 start frames | Up-down | Left-right |
 |---|---|---|
 | The MH370 drone video (the check) | **0.931** (at frame 36) | **0.829** (at frame 36) |
 | 27 windows of 12 real videos, with power | median 0.20, highest 0.28 | median 0.20, highest 0.28 |
+| 20 of them, with strict power (planted wiggles found at r 0.8 or more on both axes), 10 videos | median 0.21, highest 0.28 | median 0.21, highest 0.28 |
 | 2 windows of 2 other UFO videos, with power | highest 0.20 | highest 0.19 |
 | 17 windows without power (their own motion is large) | highest 0.32 | highest 0.28 |
 
@@ -93,8 +108,9 @@ The real videos are hand-held phone and camcorder videos (by day, at dusk and th
 hand-held camera on a walk, and military airborne sensor videos. Among them are a real MQ-9 Reaper turret video
 (DOW-UAP-PR051) and the Navy "Gimbal" video. Of the six UFO videos, three are hoaxes whose makers say, in the title
 or the description of the upload, that they used After Effects. The other three are a made-up video by a
-visual-effects studio, which does not name its tools, and two uploads of a 2011 video from Jerusalem whose tool is
-not known.
+visual-effects studio, which does not name its tools, and two videos of one claimed sighting in Jerusalem in 2011,
+whose tools are not known. (Our first text called these two "two uploads of a 2011 video". They are two different
+videos, 47 s and 104 s long, posted by two accounts as views from two places.)
 
 **What the free search shows with this rough measure.** The 7,500-candidate search may choose any of its settings.
 On other videos it reaches up to 0.67, with other settings each time. Its highest values come with its slowest
@@ -103,9 +119,13 @@ the slowest frequencies get the most chances. On the drone video the search find
 13 Hz, seeds 1 and 2, start frame 36) at 0.93 and 0.83. So the test with the same settings separates the drone
 video clearly from every other video: 0.83 and more, against 0.28 at most where the test has power (0.32 in a window
 without power). The free search with this rough measure separates it less: 0.93 against at most 0.64 up-down, and
-0.83 against at most 0.67 left-right. With the edge
+0.83 against at most 0.67 left-right, a gap of only 0.16. With the edge
 measure of the main test, the free search separates it widely: 0.98 and 0.91 against a chance level near 0.5
-([`METHOD.md`](METHOD.md), section 2).
+([`METHOD.md`](METHOD.md), section 2). The free search on other videos is narrower than the search that found the
+drone's settings (7,500 settings, seeds 1-10, the 2014 noise only, against 150,000 settings for each of two noise
+tables). Not done yet: the full grid on the windows with power, and a planted wiggle with other settings that the
+free search must find there. [`METHOD.md`](METHOD.md), section 2, lists every search that ran before the drone's
+settings were chosen.
 
 **What this shows and does not show.** It shows that the test with the drone video's settings does not find its
 wiggles in videos that do not contain them, also where the power check shows that it would have found them. It
@@ -127,7 +147,8 @@ marklarforever on X, 29 November 2026: https://x.com/marklarforever/status/21271
 **The claim:** the tests would find the same result in an ordinary video from an MQ-9 Reaper drone.
 
 **Done, and they do not.** DOW-UAP-PR051 is an infrared video from an MQ-9 turret (2021), which the Department of
-War released on 22 May 2026. We tested 6 windows of 240 frames from it. The drone video's two wiggles give at most
+War released on 22 May 2026 (https://www.dvidshub.net/video/1007707/dow-uap-pr051-syrian-uap-instant-acceleration).
+We tested 6 windows of 240 frames from it. The drone video's two wiggles give at most
 0.28 at any start frame, and the free search gives at most 0.38. With the same measure, the MH370 drone video gives
 0.93 and 0.83. The power check found the planted wiggles in 4 of those 6 windows, with the overlay held still: 0.98
 and 0.97 to 0.99 and 0.99 in three of them, and 0.72 and 0.24 in the fourth. In the other 2 windows the turret pans,
@@ -142,7 +163,25 @@ video. All rows are in the table above. The grain test on the same videos is in 
 **"Gorgon Stare".** We have no public video that is known to come from a Gorgon Stare system. The tools run on any
 video, so anyone who has one can test it in a few minutes and report the result.
 
-**"Hallucinating".** The results are numbers that code computes from the video file. No step depends on an AI's
-judgment of a picture, and GitHub's machines repeat every step from the archived video. A test that hallucinated a
-match would also find it in the Reaper video. It does not, although the power check shows that it finds the drone's
-wiggles there when they are added.
+**"Hallucinating".** AI agents did make errors in this work, and we list them. In the days around the first
+publication, [`../CHANGES.md`](../CHANGES.md) records a wrong formula in a document, a seed read one too high (the
+first check against After Effects matched 2 of 78 lines), a wrong conclusion about the frame rate, a checker that
+passed an empty folder, a misuse of OpenCV that changed 39 of 47 rows of the test on other videos, and a wrong limit
+on where the wiggle is found (corrected on 30 November 2026). AI agents also chose the measures, the search space
+and the controls, and wrote these texts.
+
+What guards the results now:
+
+- The numbers come from code that is deterministic and public. The measurement reads the archived video, whose
+  SHA-256 each run checks.
+- GitHub's machines run the quick steps on every push, and the comparison fails when a value moves beyond a small
+  tolerance, when a ranking changes, when a search table has the wrong number of rows, when no check ran, or, in a
+  full run, when any check did not run.
+- The checks include tests that can fail: a hold-out on frames that the search did not see, a planted wiggle that
+  the search must find, randomized copies of the measurement, the 2026 noise as a rival, the test on other videos
+  with a power check, and a comparison with After Effects 2026 itself.
+- Every correction stays listed in [`../CHANGES.md`](../CHANGES.md), and the audit and the reviews are kept.
+
+What does not guard them yet: no person has repeated the work with their own code, and the 2014 application was not
+run. A test that hallucinated a match would also find it in the Reaper video. It does not, although the power check
+shows that it finds the drone's wiggles there when they are added.

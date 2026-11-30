@@ -7,11 +7,13 @@ add a camera shake in After Effects.
 
 The function looks random, but it has no random part. Its numbers come from a noise table that is built into the
 program. So the same expression on the same property of the same layer gives the same numbers on every computer.
-That is why a wiggle in a video can be recognized number for number.
+That is why a wiggle in a video can be recognized frame by frame, once its sizes, a slow drift and the clock are
+fitted ([`METHOD.md`](METHOD.md), section 3).
 
-Everything below was found by a static reading of the compiled program (its machine code was read with standard
-tools; nothing of it was run) and is rebuilt in [`tools/ae_wiggle.py`](../tools/ae_wiggle.py). No code of the program is in this
-repository. The 2026 version was then compared with the values that After Effects 2026 itself gives (section 6).
+Everything below was found by a static reading of the compiled program: its machine code was read with standard
+tools, and we ran nothing of it. It is rebuilt in [`tools/ae_wiggle.py`](../tools/ae_wiggle.py). No code of the program is in this
+repository. Two checks came later: the 2026 version was compared with the values that After Effects 2026 itself
+gives, and a second AI audit (Codex) ran the noise routine of the 2014 builds in a CPU emulator (section 6).
 
 ## 1. The noise function
 
@@ -64,6 +66,25 @@ One effect of the 2014 table can be seen with the eye: its gradients do not aver
 half a cell from one frame to the next (12 Hz at about 24 frames a second), the even frames always sit at one
 place of a cell and the odd frames at another, and the two sets of frames have different means: an odd-even step.
 The 2026 noise has no such step.
+
+**Adobe's notice.** On 1 April 2014, a post by Todd Kopriva on Adobe's After Effects blog announced the fix: "The
+implementation of the Perlin noise algorithm used by After Effects has had a long-standing bug that caused results
+to be biased toward negative results, as well as causing excessive flat regions in the function's graph. This bug
+has been fixed." ([`SOURCES.md`](SOURCES.md) links the archived copy.) We rebuilt the 2014 version before we knew of
+the notice, so the notice tests it. [`tools/check_adobe_notice.py`](../tools/check_adobe_notice.py) computes both
+versions over 510 common settings (9 property numbers with all their parts, seeds 0 to 9, and frequencies of 2, 5
+and 12 Hz; 2 minutes each at 24 frames a second):
+
+| | Mean | Settings with a negative mean | Time below 0 | Standard deviation | Flat frame steps |
+|---|---|---|---|---|---|
+| 2014 version | -0.049 | 65 % | 56 % | 0.372 | 1.7 % |
+| 2026 version | -0.002 | 57 % | 50 % | 0.442 | 1.5 % |
+
+So along the paths that `wiggle()` uses, the 2014 version is biased toward negative values, as the notice says,
+and its spread is 16 % smaller. The "flat regions" show only weakly (a flat step here is one smaller than 2 % of
+one unit for each cycle of the wiggle). At 200,000 random points neither noise is biased (means -0.001 and
++0.001), so the bias comes with the points that `wiggle()` uses, not with the noise as a whole. The result is for
+these 510 settings; other settings can give other means.
 
 ## 4. From the expression to the noise point
 
@@ -119,7 +140,7 @@ which holds the whole application. If you have one of these versions, you can ch
 - In `wiggle`: the seven constants of section 4, as double-precision numbers.
 - In `BEE_LayerIndex`, which gives `wiggle` its seed: the place of the layer in the list of layers, counted from 0.
 
-## 6. The check against the running program (29 November 2026)
+## 6. The checks against Adobe's own code (29 November 2026)
 
 [`aftereffects/dump_wiggle.jsx`](../aftereffects/dump_wiggle.jsx) was run in After Effects 26.5 (2026). It puts `wiggle()` on 39 properties (positions,
 rotations, scale, opacity, anchor point, effect parameters; several layers, frame rates and seeds; 2D layers, a 3D
@@ -144,17 +165,25 @@ It also settled four things that the code alone had left open: t is the time of 
 that starts later; `seedRandom(n)` makes the seed n; the effect is counted from 0 and its parameter from 1; and
 both expression engines give the same values.
 
+**The 2014 noise, run in an emulator (the second AI audit, after the first publication).** A CPU emulator is a
+program that executes another processor's machine code. Codex, a second AI agent, ran the noise routines of the Mac
+and the Windows build of CC 12.2.1 in one, in a Linux container, on 4,096 random points and on the 480 points of the
+two shake series. Both agree with the rebuilt 2014 noise; the 2026 table, as a control, does not (RMS error 0.742 on
+the random points). No Adobe application was run, and nothing of the Adobe files is in this repository; the audit's
+scripts read them from the reader's own copy ([`audit/Audit.md`](../audit/Audit.md), "What actually runs in the
+historical software"). This is evidence for the 2014 table, the factor 3.0 and the noise function, from Adobe's own
+code. It does not test the step from a property, a layer and a time to a noise point (section 4): for 2014 that step
+is read from the code, and it was measured in the 2026 program.
+
 ## 7. What is not known
 
-- **The 2014 noise table against a running program.** After Effects CC 12.2.1 cannot be run on the computers used
-  here. For that version the table (section 3), the factor 3.0 and the seed routine are read from the code only.
-  Its test is the video.
-- **The 2014 builds in an emulator** (audit): the noise routines of the Mac and the Windows build of CC 12.2.1,
-  run in a CPU emulator on 4,096 random points and on the 480 points of the two shake series, agree with the
-  rebuilt 2014 noise. That tests the tables and the noise; it does not test the step from a property and a time
-  to a noise point.
+- **The 2014 version in the running application.** After Effects CC 12.2.1 was not run as an application. Its
+  noise ran in an emulator (section 6). The step from a property, a layer and a time to a noise point, and the seed
+  routine, are read from the 2014 code only. The test is a run of the 2014 application with
+  [`aftereffects/dump_wiggle.jsx`](../aftereffects/dump_wiggle.jsx) ([`VERIFY.md`](VERIFY.md)); the installer is on
+  Adobe's own server ([`SOURCES.md`](SOURCES.md)).
 - **When the noise changed.** Adobe announced on 1 April 2014 that the next major version fixes "a long-standing
-  bug" in its Perlin noise, and that `wiggle()` renders differently. That version, CC 2014 (13.0), was released on
+  bug" in its Perlin noise (section 3), and that `wiggle()` renders differently. That version, CC 2014 (13.0), was released on
   18 June 2014. CC 2014.2 (13.2, December 2014) contains both noises; the old one is chosen by a debug setting,
   `UseBuggyWiggleMath`, which is off by default (audit). Whether a user could set it in the normal interface was
   not established.

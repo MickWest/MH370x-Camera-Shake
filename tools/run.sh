@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Run the steps of README.md and save their output in out/, under the names that tools/compare_expected.py reads.
 #   bash tools/run.sh quick | search-full | search-2026 | search-position | long | all | compare
-# quick: the self-test, the check against After Effects' own values, the measurement, the fit, a small search, a
-#        hold-out search, the planted control and the search of seed 0 (about 2 minutes).
+# quick: the self-test, the check against After Effects' own values, the check of Adobe's notice, the measurement, the
+#        fit, the whole clip, a small search, a hold-out search, the planted control, the search of seed 0 and the test
+#        for other videos on the drone video (about 2 minutes).
 # long: the three full searches, one after the other (about 1 hour on one core; less with more cores).
 # all: quick, long, then compare. The GitHub workflow runs the same steps.
 set -euo pipefail
@@ -23,8 +24,10 @@ case "${1:-}" in
     quick)
         step step1_selftest "$PY" tools/ae_wiggle.py --selftest
         step step1_after_effects "$PY" tools/check_after_effects.py
+        step step1_adobe_notice "$PY" tools/check_adobe_notice.py
         step step2_measure "$PY" tools/measure_shake.py --out out/measured_shake.csv
         step step3_fit "$PY" tools/fit_wiggle.py --out out/fit.json
+        step step3_whole_clip "$PY" tools/whole_clip.py --out out/whole_clip.csv
         step step4_search "$PY" tools/search_wiggle.py --out out/search.csv
         step step4_holdout "$PY" tools/search_wiggle.py --frames 0-119 --out out/search_half.csv
         step step4_plant "$PY" tools/search_wiggle.py --plant --seeds 1-40 --out out/search_plant.csv

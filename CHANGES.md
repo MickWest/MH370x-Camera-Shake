@@ -3,6 +3,73 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-11-30: Corrected: the wiggle does not stop at frame 640 (found by the AgentAshton review)
+
+Two AI reviewers read the published revision `b8556f9`: Claude in the role of a newspaper reporter new to the case,
+and AgentAshton, a critic (also Claude) that argues the view of a prominent advocate that the videos are authentic,
+from that advocate's documented public positions (an AI, not the person). Each number that they gave was checked against the
+data of this repository before a text changed.
+
+- **Corrected: where the wiggle is found.** The README ("The rest of the video") and `docs/METHOD.md` (section 5)
+  said that a measure on the clouds finds the 12 Hz wiggle in frames 240-639 "and not in frames 640-959". That is
+  wrong. AgentAshton found it, and we confirmed it with a script of our own. **The cause was our tools' clock:** they
+  compute the wiggle at 23.976 frames a second at the frame time, as the search found it, and the cloud test used
+  that clock. It drifts away from the clock that `tools/fit_wiggle.py`, section 5, fits on frames 0-119 (24 frames a
+  second, sampled 0.25 frame late) by 0.001 frame for each frame, so near frame 700 it is about half a frame off.
+  With the 24 clock and nothing fitted, start frame 36 ranks first of 8,192 up-down in frames 0-239, 600-839 and
+  1080-1319, and first of 7,562 left-right in every window from 0 to 1439 except 240-359 and 840-959. Frames
+  1278-1280, where the airliner vanishes, are in the window 1200-1319. Windows 240-359, 840-959 and 1440-1679 give
+  nothing (cuts, zooms, fast motion). New tool: `tools/whole_clip.py`, in the quick steps and in the comparison.
+  Every existing tool default and every existing expected value stays the same.
+- **Adobe's notice, quoted in full and tested.** The texts quoted parts of Adobe's notice of 1 April 2014 (a post by
+  Todd Kopriva). The whole sentence also says that the bug "caused results to be biased toward negative results, as
+  well as causing excessive flat regions in the function's graph". The reporter asked us to test that. New tool:
+  `tools/check_adobe_notice.py`. Over 510 common settings the rebuilt 2014 `wiggle()` has a mean of -0.049 (65 % of
+  the settings negative) against -0.002 for the 2026 one; its spread is 16 % smaller; flat steps 1.7 % against
+  1.5 %. At random points neither noise is biased. So the rebuilt 2014 function shows the negative bias, and the flat
+  regions only weakly.
+- **Who checked what.** "An independent audit" could read as a person. It is now "the second AI audit (Codex)"
+  everywhere, and the top of the README says who did what. The emulator runs of the 2014 noise by that audit are now
+  stated as evidence (`docs/ALGORITHM.md`, section 6); `docs/SOURCES.md` no longer says that nothing of the Adobe
+  files was run.
+- **Scope.** The title stays. A five-sentence summary at the top gives the scope: firm in frames 0-239; with the 24
+  clock in windows up to frame 1319; the expression engine, which Premiere Pro and Media Encoder also carry. One
+  pair of numbers (0.99 and 0.94) is given with its model; the sentence that put 0.99 and 0.94 in "a timeline of 24
+  frames a second" is gone (they are values at 23.976).
+- **"Three times better"** was true up-down only (0.218 against 0.072 px); left-right it is two times (0.221 against
+  0.106 px). Now "two to three times" in the README, `docs/METHOD.md` and `docs/VERIFY.md`. The entry of 29
+  November below keeps the old words.
+- **The property column** of the README table is now "best-fitting property (neighbors fit nearly as well)".
+  Property 9 gives 0.95 up-down and Y Rotation 0.93.
+- **"The same 36, by a method that shares nothing"** counted one start twice. The grain's 36 was known before the
+  shake search, and the same AI agents did both. Now: within the first cycle of the noise the shake alone picks 36;
+  beyond it, the grain decides.
+- **"Number for number"** said too much: two sizes and a drift are fitted for each direction, and the clock is
+  chosen. Now "frame by frame, with the sizes, a drift and the clock fitted" (`docs/ALGORITHM.md`,
+  `tools/ae_wiggle.py`, `docs/METHOD.md` section 3).
+- **The other videos.** The README now gives the free search (0.64 and 0.67 on other videos against 0.93 and 0.83),
+  a strict power count (planted wiggles found at r 0.8 or more on both axes: 20 windows of 10 videos, best control
+  0.28), how the set was chosen, and that a critic can choose a set. The reporter read two of the videos as two
+  uploads of one 2011 video, and so did our own text in `docs/RESPONSES.md`. Their pages show two different videos
+  (47 s and 104 s) of one claimed sighting in Jerusalem, posted by two accounts as views from two places; so the
+  count of 19 videos stands, and the texts now say what the two are. Sources: a link for DOW-UAP-PR051 (DVIDS);
+  for the Gimbal copy, the Senate hearing video and the dashcam video the table now says that our records have no
+  link to an official file (the dashcam row had said "posted online", which our records do not show). `docs/METHOD.md`, section 2, lists
+  every search that ran before the drone's settings were chosen; section 5 says what the controls do not test.
+- **"No step depends on an AI's judgment"** (`docs/RESPONSES.md`) was too glib. It now lists the errors that AI
+  agents made and that this file records, and says what guards the work now and what does not.
+- **Sources.** `docs/SOURCES.md` names Adobe's own download server first for the 12.2.1 installer (the audit
+  compared four samples of it with the author's copy), and the Timeline dates the installer from Adobe's server,
+  not from MacUpdate.
+- **Plain words.** A glossary entry for each of: cycle of the noise, clock, chance level, randomized copy, power
+  check, phase correlation, CPU emulator, debug setting, second AI audit. The 86-word sentence of "How strong is
+  this?" is now six short ones. A "What this adds" paragraph.
+- **The comparison.** Two new checks (21 in all). `docs/EXPECTED.md` had said "15 pass and 4 not run" for the
+  quick steps; the tools gave 16 and 3. Now 18 and 3.
+- **Open, proposed tests (not claims).** Whether the size of the wiggle follows the zoom of the scene (which would put
+  the shake on the timeline's own camera), the full search grid on the control windows with power, and a test of the
+  satellite video. `docs/METHOD.md`, section 5.
+
 ## 2026-11-29: a correction of the test on other videos (a fault in our tool, set off by OpenCV 5.0.0)
 
 In the first version of `tools/test_other_video.py` (commit `1983ab6`) the result depended on the OpenCV version.
@@ -47,9 +114,9 @@ quick steps and of the comparison), and its results on other videos in `data/oth
 near the drone video, among them a real MQ-9 turret video. No claim changed. The grain test on other videos, which
 the same posts asked for, is in the grain repository, https://github.com/MickWest/MH370-Noise-Generator.
 
-## 2026-11-29: after the first publication, an independent audit
+## 2026-11-29: after the first publication, a second AI audit (Codex)
 
-Codex (an AI agent) audited the first published revision, `a175630`. Its report and tools are in
+Codex (an AI agent, not a person) audited the first published revision, `a175630`. Its report and tools are in
 [`audit/`](audit/). It repeated every step (16 of 16 checks passed) and confirmed the match on the pixels, on a
 second encode and with the 2014 Mac and Windows noise routines run in an emulator. It found these errors; each was
 checked again with the tools of this repository before the text was changed:

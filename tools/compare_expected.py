@@ -104,6 +104,20 @@ def main():
         check("1 the rebuilt wiggle() against After Effects itself (2026 noise)", exp,
               mm and "%s lines match, %s do not, largest difference %.1e" % (mm.group(1), mm.group(2), max(diffs) if diffs else float("nan")), ok)
 
+    t = text(root, "step1_adobe_notice.txt")
+    name = "1 Adobe's notice of 1 April 2014: the rebuilt 2014 wiggle() is biased toward negative values"
+    exp = "2014: mean -0.049, 65 % of 510 settings negative, SD 0.372; 2026: mean -0.002, SD 0.442; no bias at random points"
+    if t is None:
+        check(name, exp, None, None)
+    else:
+        pat = r"^VERSION: (\d+) settings \| mean ([-+0-9.]+) .*?negative mean (\d+) % .*?\| SD ([0-9.]+)"
+        a, b = re.search(pat.replace("VERSION", "2014"), t, re.M), re.search(pat.replace("VERSION", "2026"), t, re.M)
+        ok = (bool(a and b) and int(a.group(1)) == 510 and near(float(a.group(2)), -0.049, 0.003) and near(int(a.group(3)), 65, 1)
+              and near(float(a.group(4)), 0.372, 0.003) and near(float(b.group(2)), -0.002, 0.003) and near(float(b.group(4)), 0.442, 0.003)
+              and "PASS: the rebuilt 2014 wiggle()" in t)
+        check(name, exp, a and b and "2014: mean %s, %s %% of %s settings negative, SD %s; 2026: mean %s, SD %s; %s" % (
+            a.group(2), a.group(3), a.group(1), a.group(4), b.group(2), b.group(4), "PASS line" if "PASS: the rebuilt" in t else "no PASS line"), ok)
+
     t = text(root, "step2_measure.txt")
     exp = "up-down SD 0.942 px, odd-even +0.583 px; left-right SD 0.664 px; the same as data/ to 0.02 px"
     if t is None:
@@ -150,6 +164,21 @@ def main():
             a24["phase"], a24["rms_updown"], a24["rms_leftright"], a23["phase"], a23["rms_updown"], a23["rms_leftright"]),
               None if a24 is None else (near(a24["phase"], 0.25, 0.02) and near(a24["rms_updown"], 0.072, 0.01) and near(a24["rms_leftright"], 0.106, 0.01)
                                         and near(a23["rms_updown"], 0.218, 0.01) and near(a23["rms_leftright"], 0.221, 0.01)))
+
+    p, t = find(root, "whole_clip.csv"), text(root, "step3_whole_clip.txt")
+    name = "3 the whole clip, 24 fps clock: start frame 36 first up-down in later windows"
+    want = {0: 0.91, 120: 0.98, 600: 0.77, 720: 0.83, 1080: 0.78, 1200: 0.57}
+    exp = "rank 1 of 8,192 up-down in windows 0-119, 120-239, 600-719, 720-839, 1080-1199, 1200-1319 (r 0.91, 0.98, 0.77, 0.83, 0.78, 0.57)"
+    if p is None or t is None:
+        check(name, exp, None, None)
+    else:
+        with open(p, newline="") as f:
+            up = {int(r["window_start"]): r for r in csv.DictReader(f) if r["axis"] == "up-down"}
+        got = [(k, int(up[k]["rank_of_36"]), float(up[k]["r_at_36"])) for k in want if k in up]
+        ok = (len(got) == len(want) and all(rk == 1 and near(r, want[k], 0.03) for k, rk, r in got) and int(up[0]["starts"]) == 8192
+              and "PASS: start frame 36 ranks first" in t)
+        check(name, exp, "%s; %s" % (", ".join("%d-%d: rank %d, r %.2f" % (k, k + 119, rk, r) for k, rk, r in got),
+                                     "PASS line" if "PASS: start frame 36" in t else "no PASS line"), ok)
 
     xr = ("x-rotation seed 1 12 Hz 23.976 fps start 36", ("x-rotation", 1, 12.0, 23.976, 0, 36))
     yr = ("y-rotation seed 2 13 Hz 23.976 fps start 36", ("y-rotation", 2, 13.0, 23.976, 0, 36))

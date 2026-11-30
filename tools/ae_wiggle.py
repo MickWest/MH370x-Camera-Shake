@@ -2,7 +2,8 @@
 
 wiggle(freq, amp) moves a property (a position, a rotation, ...) around its value in a smooth, random-looking way.
 It has no random part of its own: the numbers come from a fixed noise table inside the program. So the same
-settings give the same numbers on every computer, and a wiggle in a video can be recognized number for number.
+settings give the same numbers on every computer, and a wiggle in a video can be recognized frame by frame (with
+its sizes, a slow drift and the clock fitted; docs/METHOD.md, section 3).
 
 Two versions are here, because the noise changed between them (docs/ALGORITHM.md):
   "2014"  After Effects CC 12.2.1 (built 28 January 2014)

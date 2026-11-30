@@ -1,6 +1,6 @@
 # Repeat the analysis on GitHub's machines. Every push runs the quick steps (the self-test, the check against After
-# Effects' own values, the measurement, the fit, a small search, the hold-out, the planted control and seed 0; about
-# 2 minutes). "Run workflow" on the Actions page also runs
+# Effects' own values, the check of Adobe's notice, the measurement, the fit, the whole clip, a small search, the
+# hold-out, the planted control, seed 0 and the test for other videos on the drone video; about 2 minutes). "Run workflow" on the Actions page also runs
 # the three full searches (parallel jobs, about 10 minutes), then compares every output with docs/EXPECTED.md. The
 # table appears on the run's summary page; all outputs are attached to the run as artifacts. A fork can run it too:
 # Actions > verify > Run workflow.

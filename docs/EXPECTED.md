@@ -1,7 +1,7 @@
 # Expected results
 
-Our numbers for each step, from runs of the tools in this repository on 29 November 2026 (Python 3.11, NumPy 2,
-FFmpeg 7, macOS arm64). If you want to work blind, read this only after your own run. Small differences in the last
+Our numbers for each step, from runs of the tools in this repository on 29 November 2026, and on 30 November 2026
+for the check of Adobe's notice and the whole clip (Python 3.11, NumPy 2, FFmpeg 7, macOS arm64). If you want to work blind, read this only after your own run. Small differences in the last
 digit can come from other library versions; a different best candidate or a different rank is a real difference.
 r is a correlation: 1 means the same shape, 0 means no relation.
 
@@ -17,6 +17,14 @@ r is a correlation: 1 means the same shape, 0 means no relation.
 
 530 of the 4,096 gradients are the same in both versions. The smallest gradient number is 0.000 (2014) and -1.000
 (2026).
+
+`python3 tools/check_adobe_notice.py` (Adobe's notice of 1 April 2014; 510 common settings, 2 minutes each at 24
+frames a second; ends with PASS):
+
+| Version | Mean | Settings with a negative mean | Time below 0 | Standard deviation | Flat frame steps | Mean at 200,000 random points |
+|---|---|---|---|---|---|---|
+| 2014 | -0.049 (median -0.055) | 65 % | 56 % | 0.372 | 1.7 % | -0.0014 |
+| 2026 | -0.002 (median -0.002) | 57 % | 50 % | 0.442 | 1.5 % | +0.0011 |
 
 ## Step 2: the measured shake
 
@@ -62,6 +70,32 @@ One setting changed (2014 noise, r with the direction's own wiggle; bold = the s
 | Property number 7 to 14 | +0.72, +0.87, +0.95, **+0.98**, +0.93, +0.77, +0.47, +0.24 | -0.43, -0.68, -0.82, -0.89, **-0.91**, -0.87, -0.72, -0.48 |
 | A second octave, amp_mult 0.25, 0.5 | +0.95, +0.87 | -0.89, -0.82 |
 
+The whole clip (`python3 tools/whole_clip.py`; the general measure of `tools/test_other_video.py`, OpenCV 5.1.0;
+2014 noise, 24 frames a second, sampled 0.25 frame late, nothing fitted). For each window of 120 frames: |r| at
+start frame 36, its rank among 8,192 (up-down) and 7,562 (left-right) start frames, and the best |r| of the start
+frames more than 2 frames from 36. * = frame steps above 3 px. Ends with PASS:
+
+| Frames | Up-down: step SD px; r; rank; best other | Left-right: step SD px; r; rank; best other |
+|---|---|---|
+| 0-119 | 0.46; **0.91; 1**; 0.55 | 0.34; 0.78; 1; 0.39 |
+| 120-239 | 0.38; **0.98; 1**; 0.61 | 0.30; 0.93; 1; 0.44 |
+| 240-359 | 3.07*; 0.03; 6,288; 0.33 | 2.54; 0.14; 1,106; 0.33 |
+| 360-479 | 42.67*; 0.12; 2,220; 0.30 | 8.50*; 0.24; 1; 0.20 |
+| 480-599 | 7.29*; 0.34; 8; 0.44 | 7.11*; 0.30; 1; 0.23 |
+| 600-719 | 7.66*; **0.77; 1**; 0.48 | 9.03*; 0.45; 1; 0.28 |
+| 720-839 | 6.52*; **0.83; 1**; 0.58 | 9.26*; 0.31; 1; 0.25 |
+| 840-959 | 144.64*; 0.14; 1,270; 0.29 | 462.34*; 0.01; 7,047; 0.29 |
+| 960-1079 | 5.34*; 0.29; 28; 0.38 | 6.80*; 0.24; 1; 0.24 |
+| 1080-1199 | 15.85*; **0.78; 1**; 0.58 | 35.75*; 0.34; 1; 0.30 |
+| 1200-1319 | 8.62*; **0.57; 1**; 0.49 | 9.27*; 0.29; 1; 0.22 |
+| 1320-1439 | 0.29; 0.34; 2; 0.37 | 0.53; 0.36; 1; 0.32 |
+| 1440-1559 | 58.08*; 0.02; 4,681; 0.11 | 103.62*; 0.01; 5,434; 0.11 |
+| 1560-1679 | 1.73; 0.05; 4,286; 0.28 | 14.76*; 0.04; 5,531; 0.38 |
+
+The PASS line needs rank 1 up-down in the six windows in bold. With `--fps 23.976 --phase 0` (the clock of the
+other tools), start frame 36 ranks first up-down in frames 0-239 and 600-719 only (0.90, 0.98 and 0.50), and
+left-right in frames 0-239 and 360-599; after frame 719 it ranks 12th or lower on both axes.
+
 ## Step 4: the quick search, the hold-out and the planted control
 
 | Run | Best candidate, up-down | Best candidate, left-right | All candidates that are not relatives of the best |
@@ -104,5 +138,7 @@ repository, so those rows can be repeated only with copies of the videos from th
 
 ## The comparison
 
-`python3 tools/compare_expected.py out --all` after `bash tools/run.sh all`: 19 pass, 0 fail, 0 not run, exit
-status 0. Without the full searches, 15 pass and 4 not run (exit status 0, and 1 with `--all`).
+`python3 tools/compare_expected.py out --all` after `bash tools/run.sh all`: 21 pass, 0 fail, 0 not run, exit
+status 0. Without the full searches (`bash tools/run.sh quick`), 18 pass and 3 not run (exit status 0, and 1 with
+`--all`). Before 30 November 2026 there were 19 checks; the check of Adobe's notice and the whole clip were added.
+(This line then said "15 pass and 4 not run" without the full searches; the tools gave 16 and 3.)

@@ -33,35 +33,55 @@ file come from the first version of the script, which had the tilt on layer 1; t
 | After Effects 2025 (25.6.6), Mac | `BEE.dylib` | 31,373,056 | `92e77ab5a1409a9c2247bcc19b3900c608749f1487a3441d0a6e99d065e5b49c` |
 | After Effects 2026 (26.5.0), Mac | `BEE.dylib` | 23,027,952 | `8c9cdd16b98e4626bbd61b4f0fca825277a7733b9cc9f732f0fe00c32e1cf9a1` |
 
-The files were read with standard tools (a list of the function names, and a disassembly). Nothing of them was
-run, and no part of them is in this repository: not the files, not their code, not a disassembly.
-[`ALGORITHM.md`](ALGORITHM.md) describes what the code does and where to look in your own copy.
+We read the files with standard tools (a list of the function names, and a disassembly), and we ran nothing of
+them. After the first publication, the second AI audit (Codex) ran the noise routines of the 2014 Mac and Windows
+builds and of 13.2 in a CPU emulator, in a Linux container; no Adobe application was run
+([`ALGORITHM.md`](ALGORITHM.md), section 6). No part of the files is in this repository: not the files, not their
+code, not a disassembly. [`ALGORITHM.md`](ALGORITHM.md) describes what the code does and where to look in your own
+copy.
 
-**Where to get version 12.2.1.** The update installer of After Effects CC 12.2.1 for Mac can be downloaded for
-scholarly research from MacUpdate's list of old versions of After Effects:
+**Where to get version 12.2.1.** Adobe's own download server holds the update installer of After Effects CC 12.2.1
+for Mac: https://download.adobe.com/pub/adobe/aftereffects/mac/12.x/AfterEffects_CC_12_2_1_ftr.dmg. The server
+gives it 415,375,792 bytes and the date 12 February 2014. The audit compared four samples of 4,096 bytes of that
+file with the author's copy, and all four matched
+([`audit/results/AdobeDownloadSamples.json`](../audit/results/AdobeDownloadSamples.json)). The copy read here is
+the author's own, with the SHA-256 above; compare the SHA-256 of your download. MacUpdate's list of old versions of
+After Effects also lists it:
 https://adobe-after-effects.macupdate.com/app/mac/3151/adobe-after-effects/old-versions (the entry "12.2.1",
-dated 14 February 2014, 415.4 MB). The copy read here is the author's own, with the SHA-256 above; we did not
-download the file from that page, so compare the SHA-256 of your download. The installer is an Adobe patch
-installer that holds the whole application. It can be read without installing or running anything: a tool such as
-7-Zip opens the disk image, and the application's files are in the archive
+dated 14 February 2014, 415.4 MB). The installer is an Adobe patch installer that holds the whole application. It
+can be read without installing or running anything: a tool such as 7-Zip opens the disk image, and the
+application's files are in the archive
 `payloads/AdobeAfterEffects12AllTrial-290114014417/AdobeAfterEffects12AllTrial-290114014417.zip` inside it.
 
-The same page lists version 13.2 (19 December 2014). The audit read it: it has both noises (ALGORITHM.md,
-section 7). Adobe's own server also holds both installers (the links are in [`audit/Audit.md`](../audit/Audit.md)).
+Version 13.2 (December 2014) is on the same server:
+https://download.adobe.com/pub/adobe/aftereffects/mac/13.x/AfterEffects_CC_13_2_ftr.dmg. The audit read it: it has
+both noises ([`ALGORITHM.md`](ALGORITHM.md), section 7).
 
 **Adobe's notice of the change:** "what's new and changed in the next major update to After Effects CC, coming
-soon", Adobe's After Effects blog, 1 April 2014, as the Wayback Machine captured it on 6 April 2014:
+soon", a post by Todd Kopriva on Adobe's After Effects blog, 1 April 2014, as the Wayback Machine captured it on 6
+April 2014:
 https://web.archive.org/web/20140406110749/http://blogs.adobe.com/aftereffects/2014/04/new-changed-after-effects-cc-2014.html.
-It says that the implementation of the Perlin noise "has had a long-standing bug", that it "has been fixed", and
-that "the wiggle expression method ... will render differently in this version". We read the capture on 29
-November 2026.
+It says: "The implementation of the Perlin noise algorithm used by After Effects has had a long-standing bug that
+caused results to be biased toward negative results, as well as causing excessive flat regions in the function's
+graph. This bug has been fixed." And: "The result is that the wiggle expression method, the Wiggle Transforms shape
+layer operator, and various other features that use this form of noise will render differently in this version of
+After Effects." We read the capture on 29 November 2026. The rebuilt 2014 function shows the negative bias
+([`ALGORITHM.md`](ALGORITHM.md), section 3; [`tools/check_adobe_notice.py`](../tools/check_adobe_notice.py)).
 
-## The independent audit
+## The second AI audit (Codex)
 
-[`audit/`](../audit/): the report of an independent audit by Codex (an AI agent) of the first published revision
-(`a175630`), with its tools and results. It names the other files it used: a second encode of the video from the
-case collection (not in this repository) and the program libraries of After Effects CC 12.2.1 and 13.2 (Mac) and
-12.2.1 (Windows), which its emulator tests read from the reader's own copy.
+[`audit/`](../audit/): the report of an audit by Codex (OpenAI's AI coding agent; a second AI, not a person) of the
+first published revision (`a175630`), with its tools and results. It names the other files it used: a second encode
+of the video from the case collection (not in this repository) and the program libraries of After Effects CC
+12.2.1 and 13.2 (Mac) and 12.2.1 (Windows), which its emulator tests read from the reader's own copy.
+
+## The other videos
+
+[`data/other_videos_shake.tsv`](../data/other_videos_shake.tsv) gives the source of each of the 19 videos of the
+test on other videos, with the SHA-256 of the copy used. Two of them are two different videos of one claimed
+sighting in Jerusalem in January 2011, posted by two accounts (47 s and 104 s long), not two copies of one file.
+The videos are not in this repository. For three of them our records have no link to an official file: the video
+shown at the US Senate hearing of 19 April 2023, the Gimbal copy, and a dashcam video from the author's case files.
 
 ## Other sources
 

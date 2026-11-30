@@ -133,7 +133,7 @@ def main():
 
     print("\n5. The clock (2014 noise): each frame rate with a free sampling time (a part of a frame). The sampling time")
     print("   and the sizes are fitted on the frame steps inside frames 0-119; the steps inside frames 120-239 are then")
-    print("   predicted with nothing more fitted. Lower is better. (A test of the independent audit, audit/Audit.md.)")
+    print("   predicted with nothing more fitted. Lower is better. (A test of the second AI audit, by Codex: audit/Audit.md.)")
     D = np.diff
     for key, lab, fps in (("23.976", "23.976 (24000/1001)", common.FPS), ("24", "24.000", 24.0)):
         best = None
