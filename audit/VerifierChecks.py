@@ -1,4 +1,4 @@
-"""Exercise the report checker with missing outputs and a mislabelled expression in temporary copies."""
+"""Exercise the report checker with missing outputs and a mislabeled expression in temporary copies."""
 import csv
 from pathlib import Path
 import subprocess
