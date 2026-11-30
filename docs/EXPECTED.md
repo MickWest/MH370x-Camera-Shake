@@ -98,6 +98,14 @@ The PASS line needs rank 1 up-down in the six windows in bold. With `--fps 23.97
 other tools), start frame 36 ranks first up-down in frames 0-239, 360-479 and 600-719 only (0.90, 0.98, 0.56 and
 0.50), and left-right in frames 0-239 and 360-479; after frame 719 it ranks 12th or lower on both axes.
 
+The count of information (`python3 tools/information.py`, after the whole clip; `docs/INFORMATION.md`): 20,000 random
+wiggles give chance spreads of 0.073 (up-down) and 0.075 (left-right), so 188 and 179 independent samples with the
+searches' measure (218 and 222 for frame steps); all the searches: log2(9.8e10) = 36.5 bits. Checks of the rule: the
+largest of the 20,000 random wiggles, predicted 0.32 and 0.32, found 0.33 and 0.31; the rotation search (N = 4.3e9,
+32.0 bits), predicted 0.46 and 0.47, found 0.474 and 0.496 (with `out/search_full.csv`). The match holds 414 and
+230 bits, 378 and 194 above 36.5 (2026 noise: 51 and 78); frame steps: 525 and 311 bits; the later windows: 12 first
+ranks of 24, 155 bits, 136 after paying 19 bits for the choice of windows. Ends with PASS.
+
 ## Step 4: the quick search, the hold-out and the planted control
 
 | Run | Best candidate, up-down | Best candidate, left-right | All candidates that are not relatives of the best |

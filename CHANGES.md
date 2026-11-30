@@ -16,6 +16,13 @@ Each entry: the date, what prompted the change, and what changed. Withdrawn or c
   1200-1319, where the airliner vanishes) and left-right in seven. A Linux computer (x86-64, FFmpeg 7.1) gives the
   same windows. The entry below says "up-down in frames 0-239, 600-839 and 1080-1319" and that window 840-959 gives
   nothing; those came from wrong steps. The PASS line still needs the same six windows.
+- **Added: [`docs/INFORMATION.md`](docs/INFORMATION.md)** and [`tools/information.py`](tools/information.py), after a
+  critic wrote that the result is "easy to mimic on most videos once you have the parameters". It counts the bits
+  that all our searches can reach by chance (about 37 for each direction) against the bits of the match (414 and
+  230, so 378 and 194 more), and checks the rule against the chance level of the rotation search (predicted 0.46 and
+  0.47, found 0.474 and 0.496) and of 20,000 random wiggles. A fresh AI reader's review corrected the first draft
+  (a bound on chance, not on the data; each search with its own count; a cost for the choice of later windows). A
+  short answer is in the README's Questions.
 
 ## 2026-11-30: Corrected: the wiggle does not stop at frame 640 (found by the AgentAshton review)
 

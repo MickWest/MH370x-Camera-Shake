@@ -290,6 +290,12 @@ tuned to the data: two round frequencies (12 and 13), the camera's two rotations
 layer numbers, and a start frame, 36, that the grain test had found before. With nothing refitted, the same wiggles
 are found again in later parts of the video, up to frame 1319 ([`tools/whole_clip.py`](tools/whole_clip.py)).
 
+**Is there a simple way to see why a search cannot fake this?** Count bits. If the shake had nothing to do with the
+candidates, the best of N would reach only about log2(N) bits by chance: about 37 bits in each direction for all our
+searches together (about 10^11 candidates), which is a correlation of about 0.5, the chance level that the searches
+showed. The match holds 414 bits up-down and 230 left-right, 378 and 194 bits more. Details and diagrams:
+[`docs/INFORMATION.md`](docs/INFORMATION.md).
+
 **Why "36" again?** The grain search found it first, and the shake search found it again. Within one cycle of the
 noise the shake alone picks it; beyond that cycle the grain decides (see "How strong is this?"). The same AI agents
 did both searches, so this is not a check by a second team. The first frame of the published video is frame 36 of
@@ -508,6 +514,7 @@ searched for earlier descriptions of the noise table of `wiggle()`.
 | [`tools/measure_shake.py`](tools/measure_shake.py) | Step 2: the measurement |
 | [`tools/fit_wiggle.py`](tools/fit_wiggle.py) | Step 3: the fit with fixed settings |
 | [`tools/whole_clip.py`](tools/whole_clip.py) | Step 3: the same settings over frames 0-1679, with the clock of 24 frames a second |
+| [`docs/INFORMATION.md`](docs/INFORMATION.md), [`tools/information.py`](tools/information.py) | Why a search cannot make this match: the bits that a search can buy against the bits of the match, with three figures |
 | [`tools/check_adobe_notice.py`](tools/check_adobe_notice.py) | Step 1: the rebuilt 2014 `wiggle()` against Adobe's notice of 1 April 2014 |
 | [`tools/search_wiggle.py`](tools/search_wiggle.py) | Steps 4 and 5: the search, the hold-out, the planted control |
 | [`tools/check_after_effects.py`](tools/check_after_effects.py), [`aftereffects/dump_wiggle.jsx`](aftereffects/dump_wiggle.jsx), [`aftereffects/wiggle_dump.txt`](aftereffects/wiggle_dump.txt) | The rebuilt function against After Effects itself: the check, the script, and the values that After Effects 26.5 gave |
