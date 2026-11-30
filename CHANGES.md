@@ -3,6 +3,20 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-11-30, later: the whole-clip measure leaves out steps that the phase correlation got wrong
+
+- **Why.** GitHub's run of the push of 30 November failed on `tools/whole_clip.py`: in window 1200-1319 start frame
+  36 ranked 7,230th there, and first on our computer. In fast pans the phase correlation sometimes jumps to a false
+  peak tens or hundreds of px away; which frames do so changes a little with the computer (the FFmpeg scaling
+  differs), and one such step decides a plain correlation.
+- **Changed.** The tool now leaves out the steps that are more than 6 robust SDs (1.4826 times the median absolute
+  deviation) from the median of their window, in the same way for every start frame. The windows with a match lose
+  0 to 5 steps.
+- **Result.** Start frame 36 ranks first up-down in nine windows of 120 frames (0-239, 360-959, 1080-1319; r 0.71 in
+  1200-1319, where the airliner vanishes) and left-right in seven. A Linux computer (x86-64, FFmpeg 7.1) gives the
+  same windows. The entry below says "up-down in frames 0-239, 600-839 and 1080-1319" and that window 840-959 gives
+  nothing; those came from wrong steps. The PASS line still needs the same six windows.
+
 ## 2026-11-30: Corrected: the wiggle does not stop at frame 640 (found by the AgentAshton review)
 
 Two AI reviewers read the published revision `b8556f9`: Claude in the role of a newspaper reporter new to the case,

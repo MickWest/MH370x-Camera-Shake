@@ -162,12 +162,16 @@ It shows:
   name the engine: the same grain generator exists in other programs.)
 - **Later frames:** with the clock of 24 frames a second, sampled a quarter of a frame late (fitted on frames 0-119
   only), the general measure of [`tools/whole_clip.py`](tools/whole_clip.py) puts start frame 36 first of 8,192
-  starts up-down in frames 0-239, 600-839 and 1080-1319 (r 0.77, 0.83, 0.78 and 0.57 in the four later windows of
-  120 frames). Left-right it is first of 7,562 in every window from 0 to 1439 except 240-359 and 840-959, but with r
-  of 0.24 to 0.45 after frame 239. The airliner vanishes in frames 1278-1280, inside the window 1200-1319.
+  starts up-down in nine of the 14 windows of 120 frames: 0-239, 360-959 and 1080-1319 (r 0.56 to 0.98; 0.71 in
+  1200-1319). Left-right it is first of 7,562 in seven windows (0-239, 360-479, 600-959, 1080-1199), with r 0.19 to
+  0.93. The airliner vanishes in frames 1278-1280, inside the window 1200-1319. Steps that the phase correlation got
+  wrong (more than 6 robust SDs from the median of the window) are left out, in the same way for every start frame;
+  without that, one wrong step decided some windows, and which ones changed with the computer.
 - **The 2014 noise, run:** the second AI audit ran the noise routines of the Mac and the Windows build of CC 12.2.1
   in a CPU emulator, on 4,096 random points and on the 480 points of the two shake series. Both agree with the
-  rebuilt 2014 noise.
+  rebuilt 2014 noise: the Mac run with [`tools/ae_wiggle.py`](tools/ae_wiggle.py) directly, the Windows run with the
+  audit's own rebuild, which agrees with it to 8e-16 ([`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md),
+  section 6).
 - **A limit on the version:** the noise of After Effects before CC 2014, not today's. Adobe's notice of 1 April
   2014 says that the old noise was "biased toward negative results"; the rebuilt 2014 function is biased that way
   along the paths that `wiggle()` uses ([`tools/check_adobe_notice.py`](tools/check_adobe_notice.py)).
@@ -185,9 +189,8 @@ It does not show:
   2014) still contains it behind a debug setting (`UseBuggyWiggleMath`, off by default; audit). So the noise is
   consistent with the date of the video and does not prove it.
 - **Frames after 1319, and three gaps.** The measurement of the wing and the nose ends at frame 239. After that,
-  the general measure of [`tools/whole_clip.py`](tools/whole_clip.py) finds nothing in frames 240-359, 840-959 and
-  1440-1679, where the picture cuts, zooms or moves fast, and only a weak value in frames 1320-1439 (up-down start
-  frame 36 is second there). The audit's measure on the clouds
+  the general measure of [`tools/whole_clip.py`](tools/whole_clip.py) finds nothing in frames 240-359, 960-1079 and
+  1320-1679 (start frame 36 ranks 9th to 5,656th up-down there), where the picture cuts or barely moves, or the measure fails. The audit's measure on the clouds
   ([`audit/pixels/CloudPhases.py`](audit/pixels/CloudPhases.py)) found the 12 Hz wiggle in frames 240-639 (start
   frame 36 first of 8,183; r 0.45 against 0.34 for the next). **Corrected on 30 November 2026:** our first texts
   said that the wiggle was not found in frames 640-959. That came from the clock with which the tools compute the

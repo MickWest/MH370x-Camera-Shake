@@ -116,11 +116,15 @@ predicts 0.12 px of the 13 Hz wiggle in the wing's height, and the fit gives 0.1
 - **Later frames** ([`tools/whole_clip.py`](../tools/whole_clip.py)). The same settings and the clock of 24 frames
   a second, sampled 0.25 frame late, with nothing fitted, against the general measure of
   [`tools/test_other_video.py`](../tools/test_other_video.py) over frames 0-1679, in windows of 120 frames. Each
-  window gets every start frame of one noise cycle (8,192 up-down, 7,562 left-right). Up-down, start frame 36 is
-  first in frames 0-239, 600-839 and 1080-1319 (r 0.91, 0.98, 0.77, 0.83, 0.78, 0.57; the best other start in
-  each window reaches 0.48 to 0.61). Left-right it is first in every window from 0 to 1439 except 240-359 and
-  840-959, with r 0.78 and 0.93 in frames 0-239 and 0.24 to 0.45 later. Windows 240-359, 840-959 and 1440-1679
-  give nothing: the picture cuts, zooms or moves fast there (frame steps of 3 to 460 px). With the clock of the
+  window gets every start frame of one noise cycle (8,192 up-down, 7,562 left-right). Steps that the phase
+  correlation got wrong, more than 6 robust SDs (1.4826 times the median absolute deviation) from the window's
+  median, are left out, in the same way for every start frame (0 to 5 steps in the windows with a match). Up-down,
+  start frame 36 is first in nine windows: 0-239, 360-959 and 1080-1319 (r 0.91, 0.98, 0.61, 0.56, 0.77, 0.83,
+  0.90, 0.78, 0.71; the best other start in each window reaches 0.46 to 0.61). Left-right it is first in seven:
+  0-239, 360-479, 600-959 and 1080-1199 (r 0.78, 0.93, 0.19, 0.45, 0.31, 0.47, 0.77). Windows 240-359, 960-1079
+  and 1320-1679 give nothing: the picture cuts or barely moves there, or the measure fails. A Linux computer (x86-64, FFmpeg 7.1) gives the
+  same windows and r within 0.07. Without leaving out the wrong steps, one step of tens or hundreds of px decided
+  some windows, and which ones differed between computers: GitHub's run of 30 November failed on window 1200-1319. With the clock of the
   other tools (23.976 at the frame time) start frame 36 is lost after about frame 720, because the two clocks
   drift apart by 0.001 frame for each frame. Found by the AgentAshton review (an AI critic); the windows of the
   PASS line were chosen from our run, so this is a map, not a test set in advance.
@@ -150,7 +154,7 @@ predicts 0.12 px of the 13 Hz wiggle in the wing's height, and the fit gives 0.1
   [`tools/whole_clip.py`](../tools/whole_clip.py), with the clock of 24 frames a second, finds both wiggles in
   windows up to frame 1319 (section 4). **Corrected on 30 November 2026:** this point said "and not in frames
   640-959". That came from the audit's cloud test with the clock of 23.976 at the frame time, which is about half a
-  frame off there, and frames 840-959 of that window have large motion ([`CHANGES.md`](../CHANGES.md)).
+  frame off there ([`CHANGES.md`](../CHANGES.md)).
 - **The left-right measure is weaker** than the up-down measure (one edge, one fault in frames 36 and 37, and no
   second object to check it against).
 - **Which property.** The fit is best for X Rotation and Y Rotation, and those are the natural properties for a

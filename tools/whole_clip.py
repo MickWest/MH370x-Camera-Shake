@@ -7,7 +7,11 @@ from one frame to the next by phase correlation over the middle 90 % of the fram
 direction, the frame steps are correlated with the steps of that direction's wiggle at EVERY start frame of one
 cycle of the noise (8,192 start frames up-down, 7,562 left-right). It prints |r| at start frame 36, the rank of
 start frame 36 (1 = no start frame fits better), and the best |r| of the start frames more than 2 frames from 36
-(the chance value of that window).
+(the chance value of that window). Steps that the phase correlation got wrong are left out first, in the same way
+for every start frame: steps more than 6 robust SDs (1.4826 times the median absolute deviation) from the window's
+median. In fast pans the correlation sometimes jumps to a false peak tens or hundreds of px away, and which frames
+do so changes a little with the computer (the FFmpeg scaling); without this, one such step decided some windows, and
+GitHub's run of 30 November failed on window 1200-1319 where this computer had passed.
 
 The clock. The default is 24 frames a second, with the wiggle sampled 0.25 frame after each frame time. Section 5
 of tools/fit_wiggle.py fits this clock on the frame steps of frames 0-119 only; nothing is fitted here. The other
@@ -63,23 +67,34 @@ def gray_frames(path, count, width=640):
         p.wait()
 
 
+def outliers(steps, k=6.0):
+    """Frame steps that phase correlation got wrong: more than k robust SDs (1.4826 MAD) from the window's median.
+    In fast pans the correlation sometimes jumps to a false peak tens or hundreds of px away, and which frames do so
+    changes with the platform (the FFmpeg scaling differs a little); one such step decides a plain correlation."""
+    med = np.median(steps)
+    mad = 1.4826 * np.median(np.abs(steps - med))
+    return np.abs(steps - med) > k * max(mad, 0.05)
+
+
 def rank_of_36(steps, axis, w0, fps, phase):
-    """|r| of the measured steps with the wiggle's steps at every start frame of one noise cycle: r at 36, rank, best other."""
+    """|r| of the measured steps with the wiggle's steps at every start frame of one noise cycle: r at 36, rank, best
+    other. The outlier steps are left out, in the same way for every start frame."""
     s = common.SETTINGS[axis]
     period = int(round(B * fps / s["freq"]))
     n = len(steps)
     t = (np.arange(period + n + 1) + w0 + phase) / fps
     long = np.diff(wiggle(t, s["freq"], 1.0, s["prop"], s["seed"], 0, version="2014"))
-    mm = (steps - steps.mean()) / max(steps.std(), 1e-9)
-    c = np.concatenate([[0.0], np.cumsum(long)])
-    c2 = np.concatenate([[0.0], np.cumsum(long * long)])
-    mean = (c[n:] - c[:-n]) / n
-    sd = np.sqrt(np.maximum((c2[n:] - c2[:-n]) / n - mean * mean, 1e-12))
-    r = np.abs(np.correlate(long, mm, "valid") / n / sd)[:period]
+    keep = ~outliers(steps)
+    w = keep.astype(float)
+    nk = w.sum()
+    mm = np.where(keep, (steps - steps[keep].mean()) / max(steps[keep].std(), 1e-9), 0.0)
+    mean = np.correlate(long, w, "valid") / nk
+    sd = np.sqrt(np.maximum(np.correlate(long * long, w, "valid") / nk - mean * mean, 1e-12))
+    r = np.abs(np.correlate(long, mm, "valid") / nk / sd)[:period]
     k = common.START
     rank = int((r > r[k]).sum()) + 1
     other = float(np.max(np.delete(r, range(k - 2, k + 3))))
-    return float(r[k]), rank, other, period
+    return float(r[k]), rank, other, period, int(n - nk)
 
 
 def main():
@@ -96,11 +111,12 @@ def main():
     import cv2
     print("OpenCV %s | clock %.3f frames a second, wiggle sampled %+.2f frame after each frame time | windows of %d frames" % (
         cv2.__version__, fps, a.phase, a.win), flush=True)
-    print("For each direction: frame-step SD (px of a 640-px frame), |r| at start frame 36, rank of start frame 36 among")
+    print("For each direction: frame-step SD (px of a 640-px frame), steps left out as wrong (more than 6 robust SDs from the")
+    print("window's median), |r| at start frame 36, rank of start frame 36 among")
     print("%d (up-down) and %d (left-right) start frames, best |r| of the start frames more than 2 frames from 36." % (
         int(round(B * fps / 12.0)), int(round(B * fps / 13.0))))
     print("* = frame steps above 3 px (a cut, a zoom or fast motion), which can hide a shake of 1 px.\n")
-    print("  window   |        up-down: SD, r at 36, rank, best other |     left-right: SD, r at 36, rank, best other")
+    print("  window   |  up-down: SD, out, r at 36, rank, best other | left-right: SD, out, r at 36, rank, best other")
     rows, buf = [], []
     for f in gray_frames(a.video, a.end):
         buf.append(f)
@@ -111,11 +127,11 @@ def main():
         buf = []
         cells = []
         for axis, steps in (("up-down", np.diff(y)), ("left-right", np.diff(x))):
-            r36, rank, other, period = rank_of_36(steps, axis, w0, fps, a.phase)
-            sd = float(steps.std())
-            rows.append(dict(window_start=w0, window_end=w0 + a.win - 1, axis=axis, step_sd_px640=round(sd, 3), r_at_36=round(r36, 4),
-                             rank_of_36=rank, starts=period, best_other=round(other, 4)))
-            cells.append("%7.2f%s %5.2f %5d %5.2f" % (sd, "*" if sd > 3 else " ", r36, rank, other))
+            r36, rank, other, period, nout = rank_of_36(steps, axis, w0, fps, a.phase)
+            sd = float(steps[~outliers(steps)].std())
+            rows.append(dict(window_start=w0, window_end=w0 + a.win - 1, axis=axis, step_sd_px640=round(sd, 3), steps_left_out=nout,
+                             r_at_36=round(r36, 4), rank_of_36=rank, starts=period, best_other=round(other, 4)))
+            cells.append("%6.2f%s %2d %5.2f %5d %5.2f" % (sd, "*" if sd > 3 else " ", nout, r36, rank, other))
         print(" %4d-%4d  | %s | %s" % (w0, w0 + a.win - 1, cells[0], cells[1]), flush=True)
     if not rows:
         raise SystemExit("no frames read from %s" % a.video)
