@@ -1,0 +1,15 @@
+{
+  "os": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+  "python": "3.12.14",
+  "packages": {
+    "numpy": "2.3.5",
+    "scipy": "1.18.1",
+    "opencv-python-headless": "5.1.0.95",
+    "matplotlib": "3.11.2",
+    "unicorn": "2.1.4",
+    "capstone": "5.0.9",
+    "pytest": "9.2.0"
+  },
+  "ffmpeg": "ffmpeg version 9.1-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"
+}

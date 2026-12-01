@@ -1,0 +1,145 @@
+[
+  {
+    "command": [
+      "python",
+      "tools/ae_wiggle.py",
+      "--selftest"
+    ],
+    "exit_code": 0,
+    "log": "out/step1_selftest.txt",
+    "log_sha256": "5989898d13ab769fae4eea97e398999ece2ac8483635cd1a17b351457609a640"
+  },
+  {
+    "command": [
+      "python",
+      "tools/check_after_effects.py"
+    ],
+    "exit_code": 0,
+    "log": "out/step1_after_effects.txt",
+    "log_sha256": "0ea37ac8852732938baaa1daa83bbe4770bd88d769f9400c4e4615b45e966855"
+  },
+  {
+    "command": [
+      "python",
+      "tools/check_adobe_notice.py"
+    ],
+    "exit_code": 0,
+    "log": "out/step1_adobe_notice.txt",
+    "log_sha256": "3500511d3164cde745547f61ebd0cbaf0c225892cd1b10000458e9ba0f06efb0"
+  },
+  {
+    "command": [
+      "python",
+      "tools/measure_shake.py",
+      "--out",
+      "out/measured_shake.csv"
+    ],
+    "exit_code": 0,
+    "log": "out/step2_measure.txt",
+    "log_sha256": "eaa599dd11bdc55f1b59dbe02abf05fbb7185a8e952fe55be07a20a8265ad78a"
+  },
+  {
+    "command": [
+      "python",
+      "tools/fit_wiggle.py",
+      "--out",
+      "out/fit.json"
+    ],
+    "exit_code": 0,
+    "log": "out/step3_fit.txt",
+    "log_sha256": "16f5054f742fd83ae5bbdd5ea5f3c41ac5f0c7fecb759327cc9decc7f224c8c6"
+  },
+  {
+    "command": [
+      "python",
+      "tools/whole_clip.py",
+      "--out",
+      "out/whole_clip.csv"
+    ],
+    "exit_code": 0,
+    "log": "out/step3_whole_clip.txt",
+    "log_sha256": "44c752e95bb751fb8b41ad9385bcf63c3b23cf462f17b0ff158b3f0a5003226c"
+  },
+  {
+    "command": [
+      "python",
+      "tools/information.py",
+      "--out",
+      "out/information.json"
+    ],
+    "exit_code": 0,
+    "log": "out/step3_information.txt",
+    "log_sha256": "c0ca1bb0b3864c55e9d364cbf2a999b2d7611a86de99c5e614515de751863005"
+  },
+  {
+    "command": [
+      "python",
+      "tools/search_wiggle.py",
+      "--out",
+      "out/search.csv"
+    ],
+    "exit_code": 0,
+    "log": "out/step4_search.txt",
+    "log_sha256": "6a2e13be9d63c0662a15b5934544171503bf6d779f11f254a91ff67f173a857a"
+  },
+  {
+    "command": [
+      "python",
+      "tools/search_wiggle.py",
+      "--frames",
+      "0-119",
+      "--out",
+      "out/search_half.csv"
+    ],
+    "exit_code": 0,
+    "log": "out/step4_holdout.txt",
+    "log_sha256": "d84cfa9031d225905386c8ad7c99f5f6a8f9ebf7d01f10af6fe5604e0e43e455"
+  },
+  {
+    "command": [
+      "python",
+      "tools/search_wiggle.py",
+      "--plant",
+      "--seeds",
+      "1-40",
+      "--out",
+      "out/search_plant.csv"
+    ],
+    "exit_code": 0,
+    "log": "out/step4_plant.txt",
+    "log_sha256": "12201f5396bc6ab6a24be0a6720573b4ae42ffb7799a56c05ad0dbc40776ab13"
+  },
+  {
+    "command": [
+      "python",
+      "tools/search_wiggle.py",
+      "--seeds",
+      "0-0",
+      "--props",
+      "all",
+      "--out",
+      "out/search_seed0.csv"
+    ],
+    "exit_code": 0,
+    "log": "out/step4_seed0.txt",
+    "log_sha256": "95ea029616d1d2f9861b3869bfe79d53ff79886e2aa8613f59a8e0fb190ae2fb"
+  },
+  {
+    "command": [
+      "python",
+      "tools/test_other_video.py",
+      "--drone"
+    ],
+    "exit_code": 0,
+    "log": "out/step4_other_video_check.txt",
+    "log_sha256": "7e34fec09d4e5052f29407a98ea126c0086af7112bbd7df1e0deb7abcd30d93c"
+  },
+  {
+    "command": [
+      "python",
+      "tools/compare_expected.py",
+      "out/"
+    ],
+    "exit_code": 0
+  }
+]

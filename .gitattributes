@@ -2,3 +2,5 @@
 *.csv -text
 *.png binary
 *.mp4 binary
+# Preserve the exact hashed bytes of the independent replication evidence.
+audit/replication_20261201/results/** -text whitespace=cr-at-eol

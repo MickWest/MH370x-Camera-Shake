@@ -1,0 +1,8 @@
+# A separate environment avoids changing upstream requirements.
+numpy>=1.24
+scipy>=1.10
+opencv-python-headless>=4.8
+matplotlib>=3.7
+unicorn==2.1.4
+capstone>=5
+pytest>=7

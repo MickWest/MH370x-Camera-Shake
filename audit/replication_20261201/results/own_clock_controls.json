@@ -1,0 +1,107 @@
+{
+  "source_sha256": "c9035f9755a97d0234236a5cc2e61dd3f02789de9e4bb0c0e92dbd8d041d1836",
+  "motion_sha256": "527926b1cf1dcf279372a2d55c1f425f552dae56fc58c2fb156e1b2983826574",
+  "scope": "Each broad-search winning template retains its own discovery fps and offset; phase/gain/drift are refitted on training only. Not a global two-template alternative search.",
+  "results": {
+    "2014_x": {
+      "settings": {
+        "axis": "x",
+        "frequency": 13,
+        "prop": 11,
+        "seed": 2,
+        "fps": 23.976023976023978,
+        "dim": 0,
+        "offset": 36,
+        "correlation": -0.7972313685064416,
+        "starts": 7554,
+        "version": "2014"
+      },
+      "phase": 0.13,
+      "training_step_mse": 0.15341569953911594,
+      "coefficients": [
+        -1.3776952611764677,
+        0.003559082628798298,
+        0.024480601365073133
+      ],
+      "train_r": 0.8263740112440299,
+      "train_rmse_pixels": 0.39168316218484034,
+      "validation_r": 0.8390831122948623,
+      "validation_rmse_pixels": 0.435826672355974
+    },
+    "2014_y": {
+      "settings": {
+        "axis": "y",
+        "frequency": 12,
+        "prop": 10,
+        "seed": 1,
+        "fps": 23.976023976023978,
+        "dim": 0,
+        "offset": 36,
+        "correlation": 0.9825477263723217,
+        "starts": 8183,
+        "version": "2014"
+      },
+      "phase": 0.16000000000000003,
+      "training_step_mse": 0.009676514882625631,
+      "coefficients": [
+        2.32557325209904,
+        0.002597035192046915,
+        -0.011489884652219546
+      ],
+      "train_r": 0.9955003171095556,
+      "train_rmse_pixels": 0.09836927814427446,
+      "validation_r": 0.9773792687945557,
+      "validation_rmse_pixels": 0.2273267382302296
+    },
+    "2026_x": {
+      "settings": {
+        "axis": "x",
+        "frequency": 6,
+        "prop": 5,
+        "seed": 10,
+        "fps": 29.97002997002997,
+        "dim": 0,
+        "offset": 19468,
+        "correlation": 0.6002671010742029,
+        "starts": 20459,
+        "version": "2026"
+      },
+      "phase": -0.08000000000000002,
+      "training_step_mse": 0.43769415761168445,
+      "coefficients": [
+        1.0560014037099024,
+        -0.023030497332492517,
+        0.1435507555219353
+      ],
+      "train_r": 0.30861700093294336,
+      "train_rmse_pixels": 0.6615845808448716,
+      "validation_r": 0.05853416321892022,
+      "validation_rmse_pixels": 0.8265655958831647
+    },
+    "2026_y": {
+      "settings": {
+        "axis": "y",
+        "frequency": 6,
+        "prop": 4,
+        "seed": 2,
+        "fps": 23.976023976023978,
+        "dim": 0,
+        "offset": 3842,
+        "correlation": -0.6049800667770179,
+        "starts": 16367,
+        "version": "2026"
+      },
+      "phase": -0.27,
+      "training_step_mse": 0.9907347096781297,
+      "coefficients": [
+        -1.0338597801859526,
+        -0.022984430512838966,
+        0.02034398838184681
+      ],
+      "train_r": 0.28389030886703326,
+      "train_rmse_pixels": 0.9953565741371931,
+      "validation_r": 0.06883253789832389,
+      "validation_rmse_pixels": 1.0785281578102355
+    }
+  }
+}
