@@ -28,6 +28,8 @@ Steps (each writes into --out, default out/stabilize):
   figures  the figures of docs/STABILIZE.md (after check). -> stabilize_offsets_zoom.png, stabilize_check.png
   ae       an After Effects script that does the same: stabilize_drone.jsx and stabilize_offsets.csv, from
            --zoom (default data/zoom_curve.csv). Run it in After Effects: File > Scripts > Run Script File...
+  compare  another render of the same stabilization (for example After Effects', with --video) against
+           stabilized.mp4: the shift between them, frame by frame, and whether each frame matches. -> compare.json
   all      track, zoom, render, check, figures, ae
 
   python3 tools/stabilize.py all                    # about 4 minutes on a recent laptop
@@ -450,36 +452,165 @@ JSX = r"""// Stabilize the 2014 MH370 drone video: remove the shake that After E
 // Made by tools/stabilize.py (repository MH370x-Camera-Shake, docs/STABILIZE.md). Run it in After Effects:
 // File > Scripts > Run Script File..., and choose this file. It imports the video, makes the comp "drone stabilized"
 // (1280 x 720, 24 fps, %(n)d frames) and a side-by-side comp, and sets one Hold Position key on each frame of the
-// video layer: the frame center minus that frame's offset.
+// video layer: the frame center minus that frame's offset. It reads keys back to check them, and can render the comp.
+// It writes stabilize_drone_log.txt beside itself, a line after each step (this needs Settings > Scripting &
+// Expressions > Allow Scripts to Write Files and Access Network; the stabilization works without it).
 (function () {
     var N = %(n)d, FPS = %(fps).1f;
     var OX = [%(ox)s];
     var OY = [%(oy)s];
-    var f = new File("%(video)s");
-    if (!f.exists) { f = File.openDialog("Select drone.mp4 (the 2014 drone video, 1280 x 720, 24 fps)"); }
-    if (!f) { return; }
-    app.beginUndoGroup("Stabilize drone video");
-    var item = app.project.importFile(new ImportOptions(f));
-    item.mainSource.conformFrameRate = FPS;
-    var dur = N / FPS;
-    var stab = app.project.items.addComp("drone stabilized", 1280, 720, 1.0, dur, FPS);
-    var layer = stab.layers.add(item);
-    layer.quality = LayerQuality.BEST;
-    layer.samplingQuality = LayerSamplingQuality.BICUBIC;
-    var pos = layer.property("ADBE Transform Group").property("ADBE Position");
-    var times = [], values = [];
-    for (var k = 0; k < N; k++) { times.push(k / FPS); values.push([640 - OX[k], 360 - OY[k]]); }
-    pos.setValuesAtTimes(times, values);
-    for (var j = 1; j <= pos.numKeys; j++) { pos.setInterpolationTypeAtKey(j, KeyframeInterpolationType.HOLD); }
-    var side = app.project.items.addComp("drone original | stabilized", 2560, 720, 1.0, dur, FPS);
-    var a = side.layers.add(item); a.property("ADBE Transform Group").property("ADBE Position").setValue([640, 360]);
-    var b = side.layers.add(stab); b.property("ADBE Transform Group").property("ADBE Position").setValue([1920, 360]);
-    app.endUndoGroup();
-    side.openInViewer();
-    alert("Done: " + N + " Position keys on the video layer of \"drone stabilized\".\n" +
-          "\"drone original | stabilized\" shows both. Render either with Composition > Add to Render Queue.");
+    var here = new File($.fileName).parent;
+    var logFile = new File(here.fsName + "/stabilize_drone_log.txt");
+    var canLog = true;
+    function log(msg) {
+        if (!canLog) { return; }
+        try {
+            logFile.encoding = "UTF-8";
+            logFile.lineFeed = "Unix";
+            if (!logFile.open("a")) { canLog = false; return; }
+            logFile.writeln(new Date().toString() + "  " + msg);
+            logFile.close();
+        } catch (e) { canLog = false; }
+    }
+    function stop(msg) {
+        log("STOP: " + msg);
+        alert("Stabilize drone video: stopped.\n\n" + msg + (canLog ? "\n\nLog: " + logFile.fsName : ""));
+    }
+    var undo = false;
+    try {
+        log("start: After Effects " + app.version + "; " + N + " frames at " + FPS + " frames a second");
+        if (!canLog) {
+            alert("This script cannot write its log file (" + logFile.fsName + ").\nTo get the log, turn on Settings > " +
+                  "Scripting & Expressions > Allow Scripts to Write Files and Access Network, and run it again.\n" +
+                  "The stabilization does not need the log: click OK to go on.");
+        }
+        var f = new File("%(video)s");
+        if (!f.exists) {
+            log("video not found at " + f.fsName + "; asking for it");
+            f = File.openDialog("Select drone.mp4 (the 2014 drone video, 1280 x 720, 24 fps)");
+        }
+        if (!f || !f.exists) { stop("No video was selected."); return; }
+        log("video: " + f.fsName);
+        app.beginUndoGroup("Stabilize drone video");
+        undo = true;
+        var item = app.project.importFile(new ImportOptions(f));
+        log("imported: " + item.width + " x " + item.height + ", " + item.frameRate + " frames a second, " + item.duration + " s");
+        if (item.width != 1280 || item.height != 720) {
+            stop("The video is " + item.width + " x " + item.height + ", not 1280 x 720. Use videos/drone.mp4 of the repository.");
+            app.endUndoGroup(); return;
+        }
+        if (item.duration * item.frameRate < N - 0.5) {
+            stop("The video has fewer than " + N + " frames. Use videos/drone.mp4 of the repository.");
+            app.endUndoGroup(); return;
+        }
+        item.mainSource.conformFrameRate = FPS;
+        var dur = N / FPS;
+        var stab = app.project.items.addComp("drone stabilized", 1280, 720, 1.0, dur, FPS);
+        var layer = stab.layers.add(item);
+        layer.quality = LayerQuality.BEST;
+        try { layer.samplingQuality = LayerSamplingQuality.BICUBIC; log("sampling: bicubic"); }
+        catch (e1) { log("bicubic sampling could not be set (" + e1.toString() + "); the default sampling is used"); }
+        var pos = layer.property("ADBE Transform Group").property("ADBE Position");
+        var times = [], values = [];
+        for (var k = 0; k < N; k++) { times.push(k / FPS); values.push([640 - OX[k], 360 - OY[k]]); }
+        pos.setValuesAtTimes(times, values);
+        for (var j = 1; j <= pos.numKeys; j++) { pos.setInterpolationTypeAtKey(j, KeyframeInterpolationType.HOLD); }
+        log("keys: " + pos.numKeys + "; the first " + pos.keyValue(1).toString() + " at " + pos.keyTime(1) +
+            " s; the last " + pos.keyValue(pos.numKeys).toString() + " at " + pos.keyTime(pos.numKeys) + " s");
+        // read the value back at some frames, between keys too (a Hold key keeps its value to the next key)
+        var probe = [0, 1, 600, 1104, N - 1], worst = 0;
+        for (var p = 0; p < probe.length; p++) {
+            var fr = probe[p];
+            var tt = [fr / FPS, (fr + 0.5) / FPS];
+            for (var q = 0; q < tt.length; q++) {
+                if (tt[q] >= dur) { continue; }
+                var v = pos.valueAtTime(tt[q], false);
+                var d = Math.max(Math.abs(v[0] - (640 - OX[fr])), Math.abs(v[1] - (360 - OY[fr])));
+                if (d > worst) { worst = d; }
+            }
+        }
+        log("read back at frames 0, 1, 600, 1104 and " + (N - 1) + " (and half a frame later): largest difference " + worst + " px");
+        if (pos.numKeys != N || worst > 0.002) {
+            stop("The keys are not as expected: " + pos.numKeys + " keys (" + N + " expected), largest difference " + worst + " px.");
+            app.endUndoGroup(); return;
+        }
+        var side = app.project.items.addComp("drone original | stabilized", 2560, 720, 1.0, dur, FPS);
+        var a = side.layers.add(item); a.property("ADBE Transform Group").property("ADBE Position").setValue([640, 360]);
+        var b = side.layers.add(stab); b.property("ADBE Transform Group").property("ADBE Position").setValue([1920, 360]);
+        app.endUndoGroup();
+        undo = false;
+        side.openInViewer();
+        log("comps made: \"drone stabilized\" and \"drone original | stabilized\"");
+        var rendered = "";
+        if (confirm("The comps are made and the keys check out.\n\nRender \"drone stabilized\" now, to a file beside this " +
+                    "script (about 1 to 3 minutes)?")) {
+            var rq = app.project.renderQueue.items.add(stab);
+            var om = rq.outputModule(1);
+            var tpl = "H.264 - Match Render Settings - 15 Mbps", ext = ".mp4";
+            try { om.applyTemplate(tpl); log("output module: " + tpl); }
+            catch (e2) { ext = ".mov"; log("output template \"" + tpl + "\" not found; the default output module is used"); }
+            om.file = new File(here.fsName + "/drone_stabilized_ae" + ext);
+            var t0 = new Date().getTime();
+            app.project.renderQueue.render();
+            rendered = om.file.fsName;
+            log("rendered in " + Math.round((new Date().getTime() - t0) / 1000) + " s: " + rendered);
+        }
+        log("done");
+        alert("Done: " + N + " Position keys, checked.\n" + (rendered ? "Render: " + rendered + "\n" : "") +
+              "\"drone original | stabilized\" shows both." + (canLog ? "\nLog: " + logFile.fsName : ""));
+    } catch (e) {
+        stop("Error at line " + e.line + ": " + e.toString());
+        if (undo) { try { app.endUndoGroup(); } catch (e3) {} }
+    }
 })();
 """
+
+
+def step_compare(out, render):
+    """Compare another render of the stabilized video (for example After Effects', made by the ae script) with this
+    tool's stabilized.mp4: the shift between them in every 4th frame (phase correlation on the middle of the picture),
+    whether each frame matches the same frame or a neighbor, and the gray-level difference. A render that applies the
+    same offsets differs only by interpolation and encoding."""
+    import cv2
+    cv2.setNumThreads(1)
+    ref = os.path.join(out, "stabilized.mp4")
+    if not os.path.exists(ref):
+        sys.exit("compare: no %s; run the step render first" % ref)
+    n = END + 1
+    y0, y1, x0, x1 = 120, 600, 260, 1020          # the middle of the picture, inside the largest black edges
+    win = cv2.createHanningWindow((x1 - x0, y1 - y0), cv2.CV_32F)
+    small_a, small_p, rows = [], [], []
+    count = 0
+    for k, (fa, fp) in enumerate(zip(frames_of(render, n), frames_of(ref, n))):
+        count += 1
+        small_a.append(cv2.resize(fa, (320, 180), interpolation=cv2.INTER_AREA))
+        small_p.append(cv2.resize(fp, (320, 180), interpolation=cv2.INTER_AREA))
+        if k % 4 == 0:
+            ca, cp = np.ascontiguousarray(fa[y0:y1, x0:x1]), np.ascontiguousarray(fp[y0:y1, x0:x1])
+            (dx, dy), resp = cv2.phaseCorrelate(cp.copy(), ca.copy(), win.copy())
+            rows.append(dict(frame=k, dx=float(dx), dy=float(dy), response=float(resp), detail=float(cp.std()),
+                             mean_abs_diff=float(np.mean(np.abs(fa - fp)))))
+    if count < n:
+        print("compare: the render has %d frames, not %d" % (count, n))
+    best = []
+    for k in range(count):
+        c = {j: float(np.mean(np.abs(small_a[k][20:160, 65:255] - small_p[j][20:160, 65:255])))
+             for j in (k - 1, k, k + 1) if 0 <= j < count}
+        best.append(min(c, key=c.get) - k)
+    best = np.array(best)
+    good = [r for r in rows if r["detail"] > 3 and r["response"] > 0.05]
+    s = np.array([np.hypot(r["dx"], r["dy"]) for r in good])
+    res = dict(render=os.path.abspath(render), frames=count, frames_same=int((best == 0).sum()),
+               frames_neighbor=[int(k) for k in np.where(best != 0)[0]], shift_frames=len(good),
+               shift_mean_dx=float(np.mean([r["dx"] for r in good])), shift_mean_dy=float(np.mean([r["dy"] for r in good])),
+               shift_median=float(np.median(s)), shift_95=float(np.percentile(s, 95)), shift_max=float(s.max()),
+               mean_abs_diff_median=float(np.median([r["mean_abs_diff"] for r in rows])), rows=rows)
+    json.dump(res, open(os.path.join(out, "compare.json"), "w"), indent=1)
+    print("compare: %d frames; %d match the same frame of stabilized.mp4 best, %d a neighbor (%s)" % (
+        count, res["frames_same"], len(res["frames_neighbor"]), ", ".join(map(str, res["frames_neighbor"][:10])) or "none"))
+    print("compare: shift against stabilized.mp4 in %d frames with detail: mean (%+.3f, %+.3f) px; median %.3f px, "
+          "95th percentile %.3f px, largest %.3f px" % (len(good), res["shift_mean_dx"], res["shift_mean_dy"],
+                                                        res["shift_median"], res["shift_95"], res["shift_max"]))
 
 
 def step_ae(out, zoom_csv=ZOOM_DATA, video=None):
@@ -506,7 +637,7 @@ def step_ae(out, zoom_csv=ZOOM_DATA, video=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", nargs="?", default="all", choices=["track", "zoom", "render", "check", "figures", "ae", "all"])
+    ap.add_argument("step", nargs="?", default="all", choices=["track", "zoom", "render", "check", "figures", "ae", "compare", "all"])
     ap.add_argument("--out", default=os.path.join(common.ROOT, "out", "stabilize"))
     ap.add_argument("--video", default=None, help="render, check, ae: another copy of the drone video (for example the grain-free one)")
     ap.add_argument("--tag", default="", help="render, check: a suffix for the output names, for example _cleaned")
@@ -527,6 +658,10 @@ def main():
         step_figures(a.out, a.tag)
     if a.step in ("ae", "all"):
         step_ae(a.out, a.zoom, a.video)
+    if a.step == "compare":
+        if not a.video:
+            sys.exit("compare: give the other render with --video")
+        step_compare(a.out, a.video)
 
 
 if __name__ == "__main__":

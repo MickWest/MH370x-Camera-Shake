@@ -283,6 +283,7 @@ holds the wiggles already.
 | `check`, airliner | 16 windows of 48 frames; up-down correlation of the frame steps with the wiggle: median 0.99 before (0.90 or more in 13), -0.04 after (after: -0.36 to +0.17) |
 | `check`, wide shot | wing edge 0.93 px to 0.08 px (r +0.99 to +0.01); nose edge, mean of the rows, 0.66 px to 0.21 px (r -0.92 to -0.01); nose edge, median of the rows, 0.67 px to 0.10 px (r -0.88 to +0.01) |
 | `ae` | offsets x -59.4 to 58.9 px, y -94.8 to 88.3 px; the same as the render's to 0.001 px |
+| `compare --video` (the After Effects 26.5 render of the `ae` script, 30 November 2026; not included) | 1489 frames; 1485 match the same frame best, 4 a neighbor (811, 813, 935, 973: near-ties); shift in 239 frames with detail: mean (-0.007, -0.002) px, median 0.065 px, 95th percentile 0.148 px, largest 0.520 px |
 
 ## The comparison
 

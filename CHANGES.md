@@ -3,6 +3,18 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-11-30, late: the After Effects script run in After Effects 26.5
+
+- **Why.** The entry "the video stabilized with its own wiggle()" below said that nobody had run the After Effects
+  script. Mick West ran it in After Effects 26.5.
+- **Result ([`docs/STABILIZE.md`](docs/STABILIZE.md)).** The script set the 1,489 keys and read them back to 0.00003 px.
+  Its render matches the Python render: no constant offset (-0.007, -0.002 px), shifts at the measuring limit (median
+  0.065 px), and every frame on its own frame except four near-ties.
+- **Changed: the script** ([`tools/stabilize.py`](tools/stabilize.py), step `ae`) now writes a log line after each step,
+  checks the video and the keys and stops with a message if they are wrong, and can render the comp. The log of the
+  first run had no line breaks (ExtendScript writes old Mac line ends unless told otherwise); fixed.
+- **Added: the step `compare`**, which measures another render against the Python render, frame by frame.
+
 ## 2026-11-30: GitHub's run of the answer failed on one r of the whole-clip check
 
 - **Why.** GitHub's run of commit `195b4f7` failed in the comparison, twice. In window 1080-1199 the whole-clip tool

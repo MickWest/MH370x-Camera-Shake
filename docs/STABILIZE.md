@@ -184,8 +184,19 @@ frames 0-239 (-0.63 and -0.69 over frames 0-1488): alike in parts, but far from 
 from the Python rebuild of the 2014 function, [`tools/ae_wiggle.py`](../tools/ae_wiggle.py), and a script puts them
 into After Effects as Position keys.
 
-**Not yet run in After Effects.** The script below was checked for syntax, and its offsets equal those of the Python
-render to 0.001 px. Nobody has run it in After Effects yet. If you do, please report the result
+**Run in After Effects 26.5 on 30 November 2026** (by Mick West). The script set the 1,489 keys, read them back to
+0.00003 px, and rendered the comp in 20 s. That render matches the Python render (`python3 tools/stabilize.py compare
+--video <the render>`):
+
+| Check | After Effects render against the Python render |
+|---|---|
+| Shift, every 4th frame with detail (239 frames) | mean (-0.007, -0.002) px, so no constant offset; median 0.065 px, 95th percentile 0.15 px, largest 0.52 px |
+| Frame mapping | 1,485 of 1,489 frames match the same frame best; frames 811, 813, 935 and 973 match a neighbor about as well, because the source frames there are almost the same (0.3-0.5 gray levels apart) |
+| `check` on the render: wing edge; airliner, 16 windows | 0.93 px to 0.08 px; correlation with the wiggle median -0.03 after (Python render: -0.04) |
+
+The shifts are at the measuring limit: a control between two Python renders whose offsets differed by up to 0.36 px
+gave the same median and 95th percentile. The two renders differ by interpolation (bicubic in After Effects, Lanczos in
+Python) and encoding. If you run the script with another version of After Effects, please report the result
 ([`CONTRIBUTING.md`](../CONTRIBUTING.md)).
 
 **Step 1: make the offsets and the script.** From this folder:
@@ -209,14 +220,21 @@ writes `stabilize_drone.jsx`, so without `--out` it replaces the first script.
 **Step 2: run the script.** In After Effects 2026, choose File > Scripts > Run Script File… and select
 `out/stabilize/stabilize_drone.jsx`. If the script cannot find the video at the path it holds, it asks for the file. It:
 
-- imports `drone.mp4`;
+- imports `drone.mp4`, and stops with a message if the file is not 1280 × 720 with at least 1489 frames;
 - makes the comp **"drone stabilized"**: 1280 × 720, 24 frames a second, 1489 frames (62.04 s). The video layer gets
   one Position key on each frame, with the value (640 - offset_x, 360 - offset_y). The keys are Hold keys, so each
   frame gets exactly its own value. The layer is set to Best quality with bicubic sampling, for sub-pixel moves;
-- makes the comp **"drone original | stabilized"** (2560 × 720), with the two side by side, and opens it.
+- reads the value back at five frames, and half a frame after each, and stops if it differs by more than 0.002 px;
+- makes the comp **"drone original | stabilized"** (2560 × 720), with the two side by side, and opens it;
+- asks whether to render "drone stabilized" now, to `drone_stabilized_ae.mp4` beside the script (H.264).
 
-**Step 3: check and render.** Play "drone original | stabilized": the airliner and the wing should mostly hold still
-in the right half, and the overlay brackets and the grain should move. Render with Composition > Add to Render Queue.
+It writes `stabilize_drone_log.txt` beside itself, a line after each step. For the log, After Effects must allow
+scripts to write files (Settings > Scripting & Expressions > Allow Scripts to Write Files and Access Network); the
+stabilization works without it.
+
+**Step 3: check.** Play "drone original | stabilized": the airliner and the wing should mostly hold still in the right
+half, and the overlay brackets and the grain should move. To measure the render against the Python render, run
+`python3 tools/stabilize.py render` once, then `python3 tools/stabilize.py compare --video out/stabilize/drone_stabilized_ae.mp4`.
 
 ## Run it
 
@@ -229,7 +247,8 @@ python3 tools/stabilize.py all          # about 4 minutes on a recent laptop -> 
 
 The steps one by one: `track` (the airliner in every frame), `zoom` (the zoom curve and the offsets; it says whether
 the curve is the same as [`data/zoom_curve.csv`](../data/zoom_curve.csv)), `render` (`stabilized.mp4`,
-`comparison.mp4`), `check`, `figures`, `ae`. Our numbers are in [`EXPECTED.md`](EXPECTED.md). The tools gave the same
+`comparison.mp4`), `check`, `figures`, `ae`, and `compare` (another render against `stabilized.mp4`). Our numbers are
+in [`EXPECTED.md`](EXPECTED.md). The tools gave the same
 numbers in a fresh Python environment made only from `requirements.txt`.
 
 For the grain-free version, first make `cleaned.mp4` with the grain repository (`python3 tools/clean_drone.py fit`,
@@ -248,7 +267,8 @@ them again from `videos/drone.mp4`.
 
 This page and [`tools/stabilize.py`](../tools/stabilize.py) were made on 30 November 2026 by Claude (Anthropic's AI
 model, in the Claude Code tool), directed by Mick West, who asked for the stabilization, the version without the
-grain, and the After Effects how-to. Claude measured the zoom, wrote the code, ran it, made the videos and figures,
-and wrote this page. Two more Claude agents, in the role of readers new to the work, reviewed the page; their points
+grain, and the After Effects how-to, and ran the script in After Effects 26.5. Claude measured the zoom, wrote the
+code, ran it, compared the After Effects render with the Python render, made the videos and figures, and wrote this
+page. Two more Claude agents, in the role of readers new to the work, reviewed the page; their points
 were corrected (among them: the check was presented as a test, and the sizes came from a fit with another clock). No
 person outside the work has checked it.
