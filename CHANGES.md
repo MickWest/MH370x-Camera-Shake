@@ -3,6 +3,18 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-01: "How strong is this?" says the strength first
+
+- **Rewritten: the README section "How strong is this?".** Mick West asked for a section that says at the start how
+  strong the match is, and is shorter after that. It now starts with the numbers of
+  [`docs/INFORMATION.md`](docs/INFORMATION.md): luck would need about 10<sup>60</sup> tries up-down and
+  10<sup>35</sup> left-right, where all our searches tried about 10<sup>11</sup>; after paying for those tries, the
+  chance of the match by luck is at most about 1 in 10<sup>47</sup> and 1 in 10<sup>23</sup>. It shows the figure
+  `docs/figures/information_chance.png` and gives the other numbers in shorter points. No number changed. Detail
+  that left the README (the two Jerusalem videos, the count of series, the planted control's first trial, what the
+  power check does not test) is in [`docs/METHOD.md`](docs/METHOD.md), [`docs/RESPONSES.md`](docs/RESPONSES.md) and
+  the entries below.
+
 ## 2026-11-30, late: what 3D graphics After Effects could make in 2014
 
 - **Why.** Mick West asked what 3D graphics After Effects could make in 2014, and asked for the answer in this

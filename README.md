@@ -106,49 +106,65 @@ both wiggles, with the noise table of the 2014 version and with that of the 2026
 
 ## How strong is this?
 
-- **Against chance.** With all settings fixed, start frame 36 is the best of the first 8,183 start frames up-down
-  and of the first 7,554 left-right (one cycle of the noise; each wiggle alone, at 0.98 and 0.91); of the start
-  frames more than 2 frames from 36, the best scores 0.33 and 0.29 (frame 37 scores about 0.41). It is also the best
-  in each half of the clip taken alone. This is not every possible start: at 23.976 frames a second the sampled
-  frames do not repeat exactly after one cycle, and a start 68 minutes further along the wiggle's timeline (start
-  frame 98,242; the whole video file is 137 seconds long) fits nearly as well (0.974 and 0.907). At exactly 24 frames a
-  second the two wiggles repeat together after 98,304 frames, so start frame 98,340 gives the same shake as 36. The grain separates them: its counter fits at offset 36 (0.12) and not at
-  those far starts (about 0.02; audit).
-- **Against other settings.** One setting changed at a time: 12.1 Hz for 12.0 Hz drops the fit from 0.98 to 0.36;
-  seed 2 for seed 1 to 0.34; 25 frames a second to 0.02. The neighbor numbers of the property, 9 and 11, give 0.95
-  and 0.93. Seeds and property numbers also have exact mathematical twins (for example seeds larger by 40,960,000
-  give the same numbers), so they describe a stretch of the noise more securely than they name layers. The full
-  search had 150,000 candidates: 6 properties, 200 seeds, 25 frequencies and 5 frame rates, each at every start
-  frame of one noise cycle. Of these, only the two settings and their near relatives stand above 0.50. A relative
-  is the same stretch of the noise seen through a neighbor property, seed or frame rate. Each candidate gives two
-  series, one for its x part and one for its y part, so there are 300,000 series; 100,000 of them are the unused
-  second part of a property with one number. The audit also searched the third parts and found at most 0.48 and
-  0.47. It also ran the full search on 15 randomized copies of the measurement (the same spectra, scrambled
-  phases): the best reached 0.51, so 0.50 is not a ceiling of chance, and 0.98 and 0.91 stay far above it.
-- **A hold-out.** A search that sees only frames 0-119 finds the same two settings; with them fixed, frames
-  120-239 fit at 0.96 and 0.95.
-- **A control that must be found.** A known wiggle of another kind, hidden in unrelated motion of the same
-  strength, is found by a search of the same kind (5,000 Position candidates, which include the planted
-  setting) in 9 of 10 random trials. With three times as much unrelated motion as
-  wiggle it is found in 2 of 10 (audit; our first text gave one trial and called it the limit of the search).
-- **Other videos.** The same test, with the same settings, on 46 windows of 19 other videos (two of them are two
-  different videos of one claimed sighting in Jerusalem in 2011, posted by two accounts as views from two places,
-  not two copies of one file). They are real hand-held, dashcam and military sensor videos, among them a
-  real MQ-9 Reaper video, and made-up or disputed UFO videos, three of them made with After Effects by their makers'
-  own account. We took them from the author's case files and an earlier collection, not as a random sample. In 29
-  of the windows a power check (the drone's wiggles added to the video) shows that the test would have found the
-  wiggles. There the best of all start frames is at most 0.28, against 0.93 and 0.83 for the drone video with the
-  same measure. With a stricter power check (the added wiggles found at r 0.8 or more on both axes), 20 windows of
-  10 videos remain, and their best is still 0.28. In the 17 windows without power the best is 0.32; none of the 4
-  windows of the three After Effects hoaxes has power. The free search of 7,500 settings, with the same rough
-  measure, reaches 0.64 and 0.67 on other videos, against 0.93 and 0.83 on the drone video: a smaller gap. The power
-  check tests the fixed settings only, not the free search. Anyone can run the test on any video, and a critic can
-  name a set of videos in a Challenge issue ([`docs/RESPONSES.md`](docs/RESPONSES.md)).
-- **What is left.** Up-down, the two expressions explain 98 % of the variance of the shake, and 0.14 px of 0.94 px
-  is left. Left-right 88 % (95 % without the measurement fault), with 0.23 px of 0.66 px left.
+**Astronomically strong. No search could find a match like this by luck.** A search only picks the best of the
+settings that it tries, so the question is how many tries luck would need. The answer:
 
-Nothing here is a probability that the video is fake. The method, each control and the weak points:
-[`docs/METHOD.md`](docs/METHOD.md).
+- **About 10<sup>60</sup> tries for the up-down shake, and 10<sup>35</sup> for the left-right shake.** All our
+  searches together tried about 10<sup>11</sup>. If every person on Earth had tested a million settings a second
+  since the Big Bang, that would be about 10<sup>33</sup> tries: not enough for the left-right match, and far too
+  few for the up-down match.
+- **After paying for every try we made,** the chance that the match is luck is at most about **1 in
+  10<sup>47</sup>** up-down and **1 in 10<sup>23</sup>** left-right. Later frames of the video, which no search
+  saw, add their own **1 in 10<sup>39</sup>**.
+- **One start frame of about 8,000 fits, and it is 36,** the start that the grain of the video had already given
+  (the other repository).
+
+![Random wiggles against the match](docs/figures/information_chance.png)
+
+*Gray: 4,000 random wiggles, compared with the measured shake as the searches compare it. Dashed red: the highest
+value that luck can give to all our searches together, about 10<sup>11</sup> tries (0.68). Red triangle: the best
+unrelated setting that the searches really found. Blue: the match, 0.98 up-down and 0.91 left-right. The random
+wiggles here have the rhythm with the widest spread, the case most favorable to luck.*
+
+**Details:**
+
+- **How the odds are counted.** Agreement is counted in bits; each bit halves the chance. The match holds about 200
+  bits in each direction, and luck can give all our searches about 41. The count is generous to luck: it counts
+  every candidate at the fewest independent samples of any rhythm (about 90 of the 240 frames), and it pays for the
+  choices of the analysis. Far out in the tail the formula is assumed, not tested, so the odds give the size of the
+  margin, not exact probabilities. They are the chance of a match by luck, not a probability that the video is fake
+  ([`docs/INFORMATION.md`](docs/INFORMATION.md)).
+- **Other start frames.** Start frame 36 is the best of the first 8,183 start frames up-down and 7,554 left-right
+  (one noise cycle), at 0.98 and 0.91 for each wiggle alone. More than 2 frames from 36, the best scores 0.33 and
+  0.29. It is also the best in each half of the clip. Beyond one cycle, start frame 98,242 (68 minutes along the
+  wiggle's timeline; the whole video is 137 seconds) fits nearly as well, 0.974 and 0.907, and at exactly 24 frames
+  a second start frame 98,340 gives the same shake as 36. The grain separates them: its counter fits at 36 (0.12),
+  not at those far starts (about 0.02; audit).
+- **Other settings.** One setting changed at a time: 12.1 Hz for 12.0 Hz drops the fit from 0.98 to 0.36, seed 2
+  for seed 1 to 0.34, 25 frames a second to 0.02. Neighbor property numbers (9 and 11) give 0.95 and 0.93, and seeds
+  and property numbers have exact twins (seeds larger by 40,960,000 give the same numbers). So the settings name a
+  stretch of the noise more securely than they name layers. Of the 150,000 candidates of the full search, each at
+  every start frame of one cycle, only the two settings and their near relatives (the same stretch of noise through
+  a neighbor property, seed or frame rate) stand above 0.50. The audit's search of the third parts reached 0.48 and
+  0.47, and the full search on 15 scrambled copies of the measurement reached 0.51.
+- **A hold-out.** A search that sees only frames 0-119 finds the same two settings. With them fixed, frames 120-239
+  fit at 0.96 and 0.95.
+- **A control that must be found.** A planted wiggle of another kind, in unrelated motion of the same strength, is
+  found by a search of the same kind in 9 of 10 random trials, and in 2 of 10 with three times as much unrelated
+  motion (audit).
+- **Other videos.** The fixed settings on 46 windows of 19 other videos (real hand-held, dashcam and military sensor
+  videos, among them a real MQ-9 Reaper video, and made-up or disputed UFO videos, three made with After Effects by
+  their makers' own account; from the author's case files and an earlier collection, not a random sample). In the 29
+  windows where a power check shows that the test would find the drone's wiggles, the best of all start frames is
+  0.28 at most, against 0.93 and 0.83 for the drone video with the same measure (20 windows of 10 videos pass a
+  stricter check, best still 0.28). In the 17 windows without power the best is 0.32; the 4 windows of the three
+  After Effects hoaxes have no power. The free search of 7,500 settings reaches 0.64 and 0.67 on other videos, a
+  smaller gap. Anyone can run the test on any video, and a critic can name videos in a Challenge issue
+  ([`docs/RESPONSES.md`](docs/RESPONSES.md)).
+- **What is left.** The two expressions explain 98 % of the up-down shake (0.14 px of 0.94 px is left) and 88 % of
+  the left-right shake (95 % without the measurement fault; 0.23 px of 0.66 px is left).
+
+The method, each control and the weak points: [`docs/METHOD.md`](docs/METHOD.md).
 
 ## What this shows, and what it does not show
 
