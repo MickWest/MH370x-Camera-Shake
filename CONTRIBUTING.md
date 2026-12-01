@@ -44,8 +44,13 @@ Tell us what you ran, on what, and what you got.
 - Your system (operating system, processor) and the versions of Python, NumPy and FFmpeg (and of After Effects, if you
   used it).
 - Whether you used our tools, your own code, or both. If your own code: which parts, and did you read
-  [`docs/EXPECTED.md`](docs/EXPECTED.md) before you ran it?
+  [`docs/EXPECTED.md`](docs/EXPECTED.md) before you ran it? (Code written without our numbers in view is a blind
+  check: [`docs/EXPECTED.md`](docs/EXPECTED.md) asks those who want to work blind to read it only after their own
+  run.)
 - The commands, and the table that `python3 tools/compare_expected.py out/` prints (after `bash tools/run.sh ...`).
+  If you used our tools: `bash tools/run.sh quick` runs the main steps (about 2 minutes) and saves their output in
+  the folder `out/`. Then `python3 tools/compare_expected.py out/` prints a table that puts each result beside ours,
+  with PASS, FAIL or NOT RUN for each check.
 - Every difference from [`docs/EXPECTED.md`](docs/EXPECTED.md), however small, and what you think causes it.
 
 A report that finds a different result is as welcome as one that confirms. Independent code from a reading of
@@ -58,11 +63,15 @@ Before a large change, open an issue so that we can agree on it first. Then:
 
 - **One change for each pull request.** A new test, a fix, a text change: separately.
 - **Keep every result reproducible.** If your change moves any number, update [`docs/EXPECTED.md`](docs/EXPECTED.md) in the same pull request
-  and say why the number moved. The GitHub check (`verify`) must still pass; run `bash tools/run.sh quick` and
-  `python3 tools/compare_expected.py out/` before you push.
-- **A new test needs controls.** Score wrong settings on the same frames with the same freedom as the claim. Do not fit on
-  the frames that you then test. Say which values are fitted and where they come from (add them to the table in
-  [`docs/METHOD.md`](docs/METHOD.md)). Write the expected result in the pull request before you report the actual one.
+  and say why the number moved. The GitHub check (`verify`: GitHub's machines run the quick steps again at every
+  push) must still pass; run `bash tools/run.sh quick` and `python3 tools/compare_expected.py out/` before you push.
+- **A new test needs controls.** A control is a run whose right answer you know in advance: a run with wrong settings
+  must lose the match, and a run with a planted wiggle must find it. Score wrong settings (another seed, another
+  frequency) on the same frames with the same freedom as the claim: let them be fitted as freely as the claimed
+  setting. If they score as well, the test shows nothing. Do not fit on the frames that you then test: for example,
+  fit on frames 0-119 and test on frames 120-239, as the hold-out of the [`README.md`](README.md) does. Say which values
+  are fitted and where they come from (add them to the table in [`docs/METHOD.md`](docs/METHOD.md)). Write the expected
+  result in the pull request before you report the actual one.
 - **Report numbers the way the documents do:** correlations (r) with two or three decimals; counts as "n of m"; no
   probability unless it is computed and its assumptions are stated.
 - **Figures** come from a script in [`tools/`](tools/) (see [`tools/make_figures.py`](tools/make_figures.py)), not from hand-edited images.

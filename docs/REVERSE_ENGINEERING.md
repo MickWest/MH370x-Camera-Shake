@@ -18,6 +18,24 @@ at the settings found in the video: the 2014 noise follows the shake, today's do
 (`tools/fit_wiggle.py`): two sizes and a slow drift, fitted for each version on its own. r = 0.99 and 0.94 with the
 2014 noise, 0.57 and 0.70 with today's. Drawn by [`tools/make_versions_figure.py`](../tools/make_versions_figure.py).*
 
+**How to read this document.** You do not need sections 1 to 3 to follow the result. They are the record for
+experts: which Adobe files were read (section 1), how the machine code was read (section 2), and the code itself
+(section 3). The evidence that the reading is right is in sections 4 and 6:
+
+- **Section 4:** After Effects 26.5 computed its own `wiggle()` values. After four corrections of how the inputs were
+  read, made from that dump, the Python agrees with all 78 lines. This tests the reading on the 2026 program, not on
+  the 2014 one.
+- **Section 6.3:** Adobe's own 2014 noise routine, run in an emulator, gave exactly the Python's numbers at all 4,576
+  test points.
+- **Section 6.6:** the settings were found with the 2026 noise. Then the 2014 noise, as the bytes give it, with
+  nothing else changed, raised the fit from 0.57 and 0.70 to 0.99 and 0.94.
+- **Section 6.9:** what is not shown, and the tests that are still open.
+
+Section 5 lists the differences between the 2014 and the 2026 code. Only one of them, (a), matters for the video.
+Section 5.4 quotes Adobe's own blog post of 1 April 2014: the old noise had a long-standing bug, fixed in the next
+major version. A SHA-256, used below to name each file, is a fingerprint of a file: a code computed from every
+byte of the file, which changes if any byte changes.
+
 **Who did what.** Claude (Anthropic's AI model, in Claude Code) read the machine code and wrote the Python on
 29 November 2026; Mick West ran a dump script in After Effects 26.5 that day (section 4); Codex (OpenAI's AI coding
 agent) did the second AI audit ([`audit/Audit.md`](../audit/Audit.md)). Claude wrote this document on 30 November
@@ -51,6 +69,13 @@ to this version.
 
 ### 1.1 What was read
 
+**What this table is for.** It names each Adobe file that was read, with its size and its SHA-256 fingerprint. With
+these, anyone can check that they have the identical file. The file that matters is `BEE.dylib`, the expression
+library of After Effects: the part of the program that computes expressions such as `wiggle()`. "Mach-O" is the
+format of program files on a Mac, and "PE" the format on Windows. x86-64 and arm64 are two kinds of processor: the
+2014 library is built for x86-64, and the 2025 and 2026 libraries for arm64. A "universal" file is a container that
+can hold builds for several processors; these two hold only an arm64 build.
+
 | Product and version | File | Architecture | Bytes | SHA-256 |
 |---|---|---|---|---|
 | After Effects CC 12.2.1 update for Mac (the installer) | `AfterEffects_CC_12_2_1_ftr.dmg` | (disk image) | 415,375,792 | `76c48c74860f853c3400c272f7beb7187ed6b6e92d53ea5ee45cb670d6b69ef9` |
@@ -69,7 +94,8 @@ The audit also read two files that Claude did not read
 | After Effects CC 2014.2 (13.2) for Mac, `BEE.dylib` (installer `AfterEffects_CC_13_2_ftr.dmg`, 528,691,637 bytes, SHA-256 `c4b9f82f1a4b5b52ac41108620ede1636c3d5a17fd05e77d5736541258536dc7`) | Mach-O x86-64 | 8,144,000 | `f34bac58d0ad58a37aed35f8394118aa04e1cb16f171456c147acf6ad96efa0a` |
 
 Version data of the 2014 library (`plutil -p` of `Info.plist`, `otool -l`; read): `CFBundleVersion` 12.2, "Adobe
-Product Build" 5, "12.2, © 1992–2014 Adobe Systems Incorporated"; `LC_UUID` B1CEB2D6-3EEF-3A3A-96AE-8E6C8D28A8E3;
+Product Build" 5, "12.2, © 1992–2014 Adobe Systems Incorporated"; `LC_UUID` (an identity code that the build tools
+write into the file) B1CEB2D6-3EEF-3A3A-96AE-8E6C8D28A8E3;
 minimum macOS 10.6, SDK 10.7. The installer names the update "Adobe After Effects CC (12.2.1) update".
 
 **Times in the 2014 files, each with its source (read):**
@@ -109,6 +135,15 @@ So this document says: **signed by Adobe on 29 January 2014 at 05:27 GMT (28 Jan
 
 ### 1.3 Are the bytes Adobe's? The code signature
 
+**In short.** The 2014 library carries Adobe's digital signature: signed by Adobe on 29 January 2014 at 05:27 GMT
+(28 January in California), by the signer's own clock. Apple's tool verifies it, and so does an independent check at
+the signing time (Adobe's certificate has since expired). A signature of this kind works like a wax seal stamped over
+every page of a letter: anyone can see whether each seal is intact, a change to any page breaks its seal, and only
+the owner of the stamp (here Adobe's signing key) can make a new one. Here the "pages" are 1,937 blocks of 4,096
+bytes, which cover everything before the signature, all the code included. So the bytes that were read are the bytes
+that Adobe signed (inferred from the cryptography; "What this shows", at the end of this section). The details below
+are for experts.
+
 The 2014 library carries an embedded Apple code signature (read with the commands of section 7, step 3):
 
 - **Signer:** "Developer ID Application: Adobe Systems, Inc." (team JQ525L2MZD), issued by Apple's "Developer ID
@@ -140,13 +175,30 @@ user ran this build.
 
 ## 2. The method
 
+This section tells how the machine code was read: the tools, how the functions were found by their names, how an
+address in the code leads to a place in the file, how the constants were decoded, and what the table set-up, the noise
+function and the expression function do. Machine code is the program as the processor reads it: a list of
+instructions, each stored as a few bytes at a numbered address. The section is a record for experts who want to
+repeat the reading. What was found is in section 3, and the tests of it are in sections 4 and 6.
+
 ### 2.1 Tools
+
+These programs print what is inside a program file without running it: `nm` lists the names of the functions,
+`otool` and `objdump` print the machine code as instructions (and `otool` also the layout of the file), `xxd` prints
+the raw bytes, `codesign` and OpenSSL check the signature, and p7zip opens the installer.
 
 macOS 27.2.1 on Apple silicon. `nm` (llvm-nm), `otool` (cctools-1040), `objdump` (Apple LLVM 21.0.0), `xxd`
 (2025-08-24), `codesign`, OpenSSL 3.1.0, p7zip 16.02, Python 3.11.13 with NumPy 2.4.6. Nothing of Adobe was run.
 Claude only read the bytes.
 
 ### 2.2 Find the functions
+
+**In short.** The 2014 library still holds the names of its functions, so a search by name finds the noise function
+and `wiggle()`. In the listing, a name such as `__Z11BEEp_Noise3PdS_` is the form that the compiler stores: it adds
+the types of the arguments to the name. "Demangled" means turned back into the readable form, here
+`BEEp_Noise3(double*, double*)`. The hexadecimal number in front of each name (base 16; the text writes such numbers
+with 0x in front) is its address, the place of the function in the program. You only need to know that these names
+exist.
 
 The 2014 library keeps its symbol names. One `nm` call finds every function of `wiggle()`:
 
@@ -179,7 +231,16 @@ and `BEE_LayerIndex` (global, `T`) at 0x2a6578.
 
 ### 2.3 From an address to a place in the file
 
-`otool -l` gives the segments (read):
+**What this section shows.** The code names each table, constant and instruction by its address. To read the bytes
+there, you need the matching place in the file, its "offset" (how many bytes from the start of the file). This
+section gives the rule for each file. It is bookkeeping, and the answer is short:
+
+- **2014:** the file offset is the address.
+- **2026:** the file offset is 0x4000 (16,384) plus the address, because the arm64 build starts 16,384 bytes into the
+  universal file (section 1.1). For example, the instruction at address 0xa3460 is at file offset 0xa7460 (section
+  5.1).
+
+Details (`otool -l` gives the segments, the parts of the file; read):
 
 - 2014: `__TEXT` has address 0 and file offset 0. `__DATA` has address 0x53f000 and file offset 5,500,928
   (= 0x53f000). So in this file **the file offset is the address**. The tables (0x5ead80 and on) lie in
@@ -191,10 +252,21 @@ and `BEE_LayerIndex` (global, `T`) at 0x2a6578.
 **Reading the code.** 2014: `objdump -d --start-address=A --stop-address=B "<2014 BEE.dylib>"` prints the bytes of
 each instruction beside it. 2026: `objdump` of Apple LLVM 21.0.0 ignores `--start-address` and `--stop-address` for a
 universal file and prints the whole library (measured), so use `otool -arch arm64 -tvj -p <symbol>` and cut the
-lines you need. `-j` prints each 32-bit instruction word; the file holds it in little-endian order (word `1e42d109`
-is stored as `09 d1 42 1e`).
+lines you need. `-j` prints each 32-bit instruction word; the file holds it in little-endian order, the lowest byte
+first (word `1e42d109` is stored as `09 d1 42 1e`).
 
 ### 2.4 The constants
+
+**What this section shows.** The fixed numbers of the noise and of `wiggle()`, such as 0.5123, are stored in the
+program as "doubles": the computer's standard form for a number with a decimal point (IEEE 754), a pattern of 8 bytes.
+This section says how each pattern was found and turned into a decimal number. Two examples, both from section 5.3:
+
+- **2014** keeps the patterns in a block of constants. At address 0x374008 the file holds the bytes
+  `a2b4 37f8 c264 e03f`. Read lowest byte first, they are the pattern 0x3fe064c2f837b4a2, which is the double 0.5123.
+- **2026** builds most patterns inside the code, 16 bits at a time. For 7.3923, four instructions put together the
+  parts 0xe219, 0x1758, 0x91b7 and 0x401d, which make the pattern 0x401d91b71758e219, the double 7.3923.
+
+Details:
 
 - 2014: the code loads each double from a constant pool with a RIP-relative `movsd`. The address of the constant
   is the address of the next instruction plus the displacement; `objdump` prints it after `##`. The constants lie
@@ -206,6 +278,21 @@ is stored as `09 d1 42 1e`).
 
 ### 2.5 The table set-up
 
+**What this section shows.** How the program builds the two tables that the noise uses. The recipe is the same in
+2014 and 2026:
+
+1. Start from the fixed number 0x496347cd, which is stored in the file.
+2. Make each new number from the one before: state x 1103515245 + 12345, keeping only the last 32 bits (section
+   3.1). This is a simple random-number generator. The same start gives the same series on every computer.
+3. For each of 4,096 gradients (arrows in 3-D), take three numbers from the generator. Make each one a number from
+   -4096 to 4095, divide it by 4096, then scale the arrow to length 1.
+4. Shuffle the list 0, 1, 2, ..., 4095 with the same generator. This is the permutation table.
+5. Copy both tables once more after their end, so that a lookup can run past the end.
+
+The 2014 bug is in step 3: there, a negative number becomes a very large positive one (section 3.1).
+
+Details (where each step is in the code):
+
 - 2014 (read): `BEEp_Noise3` first tests a byte at 0x5ead70. If it is 0, the function makes the tables and sets the
   byte to 1 (at 0xcf250). The generator state is a 32-bit number at 0x563840 in `__DATA,__data`. Its value in the
   file is 0x496347cd. The gradient loop (0xcf0f0 to 0xcf1ae) makes three draws for each of 4,096 gradients,
@@ -215,11 +302,29 @@ is stored as `09 d1 42 1e`).
   gradient loop. Python: `tools/ae_wiggle.py` lines 37-57.
 - 2026 (read): the start-up function `__GLOBAL__sub_I_BEE_Eval.cpp` makes the same tables when the library loads.
   Its generator state is a 32-bit number at 0xb6c07c, which also holds 0x496347cd in the file. Each draw is an
-  atomic compare-and-swap (`ldar`, `casal`, a retry through `dvacore::threads::Backoff`). The multiplier and the
-  increment are set at 0xa3394, 0xa3398 and 0xa33e0; the shuffle is at 0xa3564 to 0xa357c; the copies of the
+  atomic compare-and-swap, a safe way to change the state when two threads (parts of the program that run at the
+  same time) might change it at once (`ldar`, `casal`, a retry through `dvacore::threads::Backoff`). The multiplier
+  and the increment are set at 0xa3394, 0xa3398 and 0xa33e0; the shuffle is at 0xa3564 to 0xa357c; the copies of the
   gradients and the permutation start at 0xa34e4 (0x1002 entries) and 0xa35b4.
 
 ### 2.6 The noise function
+
+**What this section shows.** The noise function has the structure of a well-known kind of noise, Ken Perlin's. It
+gives a random-looking value for each point in 3-D space, and points close together get close values. Along a line,
+the values rise and fall smoothly, like the height of a path over gently rolling hills. `wiggle()` reads the noise at
+a point that moves with time (section 3.3), so its value rises and falls as time goes on. The steps:
+
+1. Find the cell of the grid (one unit between grid lines) that holds the point, and the place of the point inside
+   the cell.
+2. Take the gradient (an arrow) of each of the cell's 8 corners from the table (section 2.5).
+3. For each corner, compare its arrow with the direction from the corner to the point (a dot product).
+4. Blend the 8 values smoothly, by the place of the point in the cell.
+5. Multiply by a constant: 3.0 in 2014, 2.4 in 2026 (section 3.2).
+
+The main differences between 2014 and 2026 are the table of arrows (section 3.1) and the constant (section 3.2);
+section 5.3 lists all of them.
+
+Details:
 
 `BEEp_Noise3` has the structure of Ken Perlin's reference `noise3`, with a table size of 4,096 (the identification
 is inferred from the structure; the steps are read). For each coordinate it adds 65536.0 (2014: the constant at
@@ -246,6 +351,20 @@ s(t) = t²(3 - 2t), multiplies by a constant, and writes the result (section 3.2
 lines 60-88.
 
 ### 2.7 The expression function
+
+**What this section shows.** What goes into `wiggle()`, and where the code reads each input. The user gives up to
+five values: `freq` (how often it wiggles, per second), `amp` (how large), `octaves` (default 1), `amp_mult` (default
+0.5) and `t` (default `time`). The program adds three values of its own:
+
+- **P, the number of the property.** For example, X Rotation is 10 and Y Rotation is 11.
+- **S, the seed:** the place of the layer in the layer list, counted from 0 (section 3.4), unless `seedRandom()` sets
+  another seed.
+- **t, the time** in seconds, clamped to ±10,800 s and rounded to the layer's time scale.
+
+From these the program makes a point (a, b, c) and reads the noise there (section 3.3). The table and the list below
+give the place of each step in the code, for experts.
+
+Details:
 
 `BEEp_CPropertyDispatcher::wiggle` (0xeb050 to 0xec07b, 2014) reads its arguments in order; before each read it
 passes the argument's number in `%r8d` (read, `objdump -d --start-address=0xeb050 --stop-address=0xebae0`):
@@ -291,15 +410,21 @@ inputs:
 
 ### 2.8 Who else uses the generator state and the tables?
 
+**In short.** The search found no other code that uses the generator or writes the tables. So the tables are the same
+every time: they depend only on the start value 0x496347cd and the code (inferred from the search). The search also
+found that five other functions (six calls) use the same noise, so it does not show that the video used `wiggle()`.
+What points to `wiggle()` is section 6.5: the video fits best where `wiggle()`'s constants put the noise point.
+
 If other code used the generator state before the first noise call, or wrote the tables, the tables would depend
 on what ran first. Claude searched both libraries (30 November 2026; measured):
 
 - **Direct references, 2014.** In the whole disassembly (`objdump -d --no-show-raw-insn`), 11 instructions refer to
   the state (0x563840), the flag (0x5ead70) or the two tables (0x5ead80 to 0x622dc0), and all 11 are in
   `BEEp_Noise3`.
-- **Stored pointers, 2014.** None of the addresses 0x563840, 0x5ead70, 0x5ead80, 0x5f2d90 occurs as an 8-byte value
-  anywhere in the file; no aligned 8-byte word of `__DATA` points at the state or into the flag and the tables; and
-  none of the library's 53,616 rebase fixups (`dyld_info -fixups`) points there.
+- **Stored pointers, 2014.** (A pointer is a stored address, which other code could use to reach the state or the
+  tables.) None of the addresses 0x563840, 0x5ead70, 0x5ead80, 0x5f2d90 occurs as an 8-byte value anywhere in the
+  file; no aligned 8-byte word of `__DATA` points at the state or into the flag and the tables; and none of the
+  library's 53,616 rebase fixups (`dyld_info -fixups`) points there.
 - **2026.** Every `adrp` of page 0xb6c000 followed within three instructions by an operand of exactly `#0x7c` (the
   state): one hit, in `__GLOBAL__sub_I_BEE_Eval.cpp` at 0xa33e8/0xa33ec. An AI reviewer's search found only the
   start-up code and `BEEp_Noise3` referring to the 2026 state or tables (not repeated by Claude).
@@ -320,7 +445,20 @@ them.
 
 ## 3. Worked examples
 
+This section shows the 2014 machine code at the four places that decide the numbers: the table set-up, where the
+2014 bug is (3.1); the last multiplication of the noise (3.2); the constants of `wiggle()` (3.3); and the seed (3.4).
+Each part gives the bytes, the instructions, an equivalent in C++ and the matching lines of the Python. A reader who
+does not read machine code can read the plain lead of each part and skip the listings.
+
 ### 3.1 The 2014 table set-up: three draws for one gradient
+
+**What this section shows: the 2014 bug.** Each gradient number starts as a number from -4096 to 4095 (section
+2.5). The 2014 code converts that number to a double as if it could not be negative, so -1 becomes 4,294,967,295
+(the odometer of the start of this document). Such a huge number swamps the others when the arrow is scaled to
+length 1. The result, at the end of this section: only 530 of the 4,096 gradients are the same as in 2026; every
+other one points close to an axis or a diagonal, and no gradient has a negative part. The key is one byte, the prefix
+`48` in the instruction `f2 48 0f 2a d1`: it makes the conversion read 64 bits, whose upper half is zero. The listings
+below show it.
 
 Hex dump (command `xxd -s 0xcf0f0 -l 0x3c "<2014 BEE.dylib>"`):
 
@@ -439,6 +577,12 @@ negative, and the mean gradient is (0.429, 0.451, 0.436).
 
 ### 3.2 The 2014 noise function: the last multiplication
 
+**What this section shows.** At its end, the 2014 noise function multiplies its result by 3.0; the 2026 function
+multiplies by 2.4 (section 5.2). The factor alone makes the 2026 values 0.8 times as large (2.4 / 3.0 = 0.8). It
+changes the size of the noise, not its shape, so it has no effect on the video: the fit gives each wiggle a free size
+(section 5.2). A detail for experts: the 2014 code keeps the 3.0 in one register and uses it twice, as the final
+factor and as the "3" of the smoothing curve s(t) = t²(3 - 2t) (the compiler's choice, inferred).
+
 Disassembly (command `objdump -d --start-address=0xcf54e --stop-address=0xcf57d "<2014 BEE.dylib>"`; the six
 `popq` before the `retq` are cut):
 
@@ -524,7 +668,30 @@ return 0;
 
 ### 3.3 The constants of `wiggle()` (2014)
 
-The seven constants in the constant pool (command `xxd -s 0x374008 -l 0x38 "<2014 BEE.dylib>"`):
+**What this section shows.** Seven fixed numbers decide where in the noise each `wiggle()` reads. From the property
+number P, the seed S, the dimension i (0 for the first number of a property, 1 for the second, 2 for the third) and
+the time t in seconds, the program makes three numbers:
+
+- a = P / 7.3923 + 0.17312
+- b = i / 2.5271 + S x 0.3373 + 0.47512
+- c = freq x (t + 0.761234) + S x 0.5123
+
+a and b stay fixed for each dimension of a property of a layer; only c changes with time, by `freq` units each
+second. So with one octave, as in the video, `wiggle()` reads the noise along a straight line. The program then puts
+the three numbers in an order that depends on i (the swap in the listing below) and reads the noise at that point.
+
+**Worked example: the video's up-down shake**, `wiggle(12)` on X Rotation (P = 10) of the layer with seed S = 1, and
+i = 0:
+
+- a = 10 / 7.3923 + 0.17312 = 1.52588
+- b = 0 / 2.5271 + 1 x 0.3373 + 0.47512 = 0.81242
+- c = 12 x (t + 0.761234) + 0.5123, which grows by 12 units each second, about half a unit each frame at 23.976
+  frames a second.
+
+(1.52588, 0.81242) is the "read point" of section 6.5, and the video's best fit lies close to it.
+
+The details, for experts. The seven constants in the constant pool (command
+`xxd -s 0x374008 -l 0x38 "<2014 BEE.dylib>"`):
 
 ```
 00374008: a2b4 37f8 c264 e03f 1136 3cbd 5296 d53f  ..7..d.?.6<.R..?
@@ -623,6 +790,11 @@ The Python takes t in seconds and does not round it to a time scale (section 6.9
 
 ### 3.4 The seed: the place of the layer, counted from 0
 
+**What this section shows.** The seed of a layer is its place in the layer list, counted from 0: layer 1 of the
+timeline has seed 0, layer 2 has seed 1, and so on (that index 0 is the top layer is measured in 2026 only). This
+matters because the seed moves the noise point (b and c of section 3.3), so a wrong seed reads the noise at another
+place. The first reading of this code was off by one; After Effects 26.5 corrected it (section 4).
+
 The end of `BEE_LayerIndex` (command `objdump -d --start-address=0x158061 --stop-address=0x15807a "<2014 BEE.dylib>"`):
 
 ```
@@ -655,22 +827,20 @@ it is the layer number minus 1 (section 4). That index 0 is the top layer is mea
 
 ## 4. The check against After Effects 26.5
 
+**In short.** This section tests the reading against After Effects itself, but against the 2026 program (version
+26.5), not the 2014 one. A script in After Effects 26.5 wrote the program's own `wiggle()` values for 39 expressions.
+The first comparison matched only 2 of 78 lines: the program's values showed four wrong readings of the inputs, which
+were then corrected from the dump (the list below). After that, the Python, in its 2026 version, agrees with all 78
+lines to within 5.0e-10, the rounding of the 9 decimals in the file (inferred). The 2014 noise cannot be tested this
+way, because After Effects 26.5 does not have it.
+
 On 29 November 2026 at 11:24:51 (GMT-0800, the time in the file's header), Mick West ran a dump script in After
 Effects 26.5x89. The script makes a new project, sets one `wiggle()` expression on each tested property, and writes
 `property.valueAtTime(t, false)` at t = n x `comp.frameDuration`: 48 frames, or 300 frames in the "rig" comp. It
-renders nothing. It does this once for each of the two expression engines ("extendscript" and "javascript-1.0").
-The result is [`aftereffects/wiggle_dump.txt`](../aftereffects/wiggle_dump.txt): 78 lines (39 expressions x 2
-engines), 190,803 bytes, SHA-256 `619846105e3c470df4b18c18c914a0ec61fb4defe37270bfd1dfdc29f698e8ee`, values with
-9 decimals.
-
-**Which script made the file.** Not the published [`aftereffects/dump_wiggle.jsx`](../aftereffects/dump_wiggle.jsx)
-(10,706 bytes, SHA-256 `1569341e6be9c23aee3660ebfc6a94c05db9b9aa92a15b0fd7facff1be6f3ede`, unchanged since the first
-public commit `a175630` of 29 November 2026, 12:01 Pacific). Its "rig" comp has four layers (`rig_top`, `rig_tilt`,
-`rig_pan`, `rig_cam`); the file has three (`rig_tilt` as layer 1, `rig_pan` 2, `rig_cam` 3) (measured). **The
-published script has never been run.** The file came from an earlier version of the script, `ae_wiggle_dump.jsx`
-(10,291 bytes, SHA-256 `a060ca78d0b2b13831c19a5ebaecef919e2d350b92baa0bf2c8c04475eaec5f3`, last changed 29 November
-2026, 10:21:47 Pacific; stored with our analysis records, not in this repository). Its rig and its header line match the
-file (measured); that the run used exactly these bytes is not recorded (inferred).
+renders nothing. It does this once for each of the two expression engines ("extendscript" and "javascript-1.0"),
+the two parts of After Effects that can compute an expression. The result is
+[`aftereffects/wiggle_dump.txt`](../aftereffects/wiggle_dump.txt): 78 lines (39 expressions x 2 engines), 190,803
+bytes, SHA-256 `619846105e3c470df4b18c18c914a0ec61fb4defe37270bfd1dfdc29f698e8ee`, values with 9 decimals.
 
 [`tools/check_after_effects.py`](../tools/check_after_effects.py) predicts each line with the 2026 version of
 `tools/ae_wiggle.py`. **Result (measured): 78 of 78 lines agree; the largest difference of each line is 4.7e-10
@@ -696,6 +866,15 @@ order for i = 0, 1, 2; the octave loop (`wiggle(12, 100, 3, 0.5)`); `time * 2`; 
 Point (a sum over its names); three effect parameters (639 + 128 x effect from 0 + parameter from 1); a camera; 23.976,
 24, 25, 29.97, 30 and 60 frames a second; a layer that starts at 2 s (t is the comp time); both engines.
 
+**Which script made the file.** Not the published [`aftereffects/dump_wiggle.jsx`](../aftereffects/dump_wiggle.jsx)
+(10,706 bytes, SHA-256 `1569341e6be9c23aee3660ebfc6a94c05db9b9aa92a15b0fd7facff1be6f3ede`, unchanged since the first
+public commit `a175630` of 29 November 2026, 12:01 Pacific). Its "rig" comp has four layers (`rig_top`, `rig_tilt`,
+`rig_pan`, `rig_cam`); the file has three (`rig_tilt` as layer 1, `rig_pan` 2, `rig_cam` 3) (measured). **The
+published script has never been run.** The file came from an earlier version of the script, `ae_wiggle_dump.jsx`
+(10,291 bytes, SHA-256 `a060ca78d0b2b13831c19a5ebaecef919e2d350b92baa0bf2c8c04475eaec5f3`, last changed 29 November
+2026, 10:21:47 Pacific; stored with our analysis records, not in this repository). Its rig and its header line match the
+file (measured); that the run used exactly these bytes is not recorded (inferred).
+
 **What it does not cover.**
 
 - The 2014 noise. After Effects 26.5 does not have it (section 5).
@@ -715,7 +894,16 @@ see the first agent's code. It got the same numbers to six decimals (README; mea
 
 ## 5. The differences between 2014 and 2026
 
+Nine differences were found between the 2014 and the 2026 code (the table of section 5.3). Only one of them changes
+the shape of the video's noise, and so the fit: (a), the conversion of the gradient numbers (5.1). (b), the last
+factor, changes only the size (5.2). The table gives, for each of the others, why it does not matter for the
+video. Section 5.4 is Adobe's own notice of 1 April 2014 about a bug in the old noise.
+
 ### 5.1 (a) The conversion of the gradient numbers
+
+**In short.** 2014 converts each gradient number as unsigned, a number that cannot be negative, so no gradient number
+is negative (section 3.1). 2026 converts it as signed, so the numbers lie from -1 to 1, as Perlin's noise intends.
+The instructions below show this for experts.
 
 2014, x86-64 (lines of section 3.1):
 
@@ -763,6 +951,10 @@ permutation table is the same in both (the shuffle uses only the generator).
 
 ### 5.2 (b) The last multiplication of the noise function
 
+**In short.** 2014 multiplies the noise by 3.0 at the end, 2026 by 2.4. The 2026 code builds 2.4 from a bit pattern,
+and the listings below show how that pattern was decoded. What it changes is at the end of this section: the size
+of the values, not their shape.
+
 2014 (section 3.2): `cf567: f2 41 0f 59 c8  mulsd %xmm8, %xmm1` with `%xmm8` = 3.0.
 
 2026 (command `otool -arch arm64 -tvj -p __Z11BEEp_Noise3PdS_ "<2026 BEE.dylib>"`, lines 0x79c88 to 0x79ca8):
@@ -798,6 +990,23 @@ from the gradients (section 5.1).
 
 ### 5.3 All differences found
 
+**What this section shows.** Every difference found between the 2014 and the 2026 code, and whether it matters for
+the video. Only (a) does. In short:
+
+| # | The difference | Does it matter for the video? |
+|---|---|---|
+| a | The three gradient numbers: unsigned in 2014, signed in 2026 | **Yes.** Another gradient table, so another noise. |
+| b | The last factor: 3.0 in 2014, 2.4 in 2026 | No: it changes only the size, and the fit's free size absorbs it (inferred). |
+| c | Where the division by 4096 is done | No: both ways are exact (inferred). |
+| d | When the tables are made | No, unless two threads made the first 2014 call at the same time (inferred). |
+| e | Separate multiply and add (2014) or fused multiply-add, the two in one step (2026) | No: the length of a gradient is exact either way (inferred), and a model of the 2026 order differs from the Python by at most 5.6e-16. |
+| f | The number of Anchor Point | Only for a wiggle on Anchor Point. The video's wiggles are on X and Y Rotation. |
+| g | How the dimension i is converted | No, for i = 0, 1, 2 (inferred). |
+| h | How i mod 3 is computed | No, for i of 0 or more (inferred). |
+| i | Coordinates beyond the 32-bit range | No: the video's points (c from 27 to 161 in frames 0-239, below 1,810 even at the last frame) do not reach that range. |
+
+The full table, with the instructions and their addresses, for experts:
+
 | # | What | 2014 (12.2.1, x86-64) | 2026 (26.5, arm64) | Effect on the numbers |
 |---|---|---|---|---|
 | a | Conversion of the three gradient numbers | `cvtsi2sd %rcx` of a zero-extended 32-bit value: unsigned (0xcf123, 0xcf161, 0xcf178) | `scvtf ..., #0xc`: signed (0xa3400, 0xa346c, 0xa34a8) | The main difference: another gradient table, another noise (measured) |
@@ -808,7 +1017,7 @@ from the gradients (section 5.1).
 | f | Number of Anchor Point | 2, in the fixed map (section 2.7) | Not in the fixed map: the numbers in `MakeDowngradeMap` run 3, 4, 5, ..., in the same order as 2014 after Anchor Point (read with `otool -tV -p __ZN12_GLOBAL__N_116MakeDowngradeMapEv`); Anchor Point gets a sum over its names (measured, section 4) | Only for a wiggle on Anchor Point |
 | g | Conversion of i (dimension) | `cvtsi2sd %eax` (signed) | `ucvtf d1, w21` (unsigned) | None for i = 0, 1, 2 (inferred) |
 | h | i mod 3 | signed division (multiplier 0x55555556, 0xebe8b) | unsigned division (multiplier 0xaaaaaaab, 0x170e70 and 0x170e74) | None for i ≥ 0 (inferred) |
-| i | A coordinate + 65536 beyond the 32-bit range | `cvttsd2si` gives 0x80000000 | `fcvtzs` saturates | The two programs differ from each other and from the Python, which uses 64-bit integers. At x = 3e9 a reviewer's machine-order models give 1.5e39 (2014) and 1.1e36 (2026), the Python 0.207 and -0.064 (measured). A large `seedRandom()` value or freq x t can reach this range; the video's points (c from 27 to 161) do not |
+| i | A coordinate + 65536 beyond the 32-bit range | `cvttsd2si` gives 0x80000000 | `fcvtzs` saturates | The two programs differ from each other and from the Python, which uses 64-bit integers. At x = 3e9 a reviewer's machine-order models give 1.5e39 (2014) and 1.1e36 (2026), the Python 0.207 and -0.064 (measured). A large `seedRandom()` value or freq x t can reach this range; the video's points (c from 27 to 161 in frames 0-239, below 1,810 even at the last frame) do not |
 
 Equal in both (read): the start value 0x496347cd; the generator 1103515245, 12345; the masks 0x1fff and 0xfff; the
 shuffle; 65536.0; the table size 4,096; the gradient lookup `p[p[i] + j] + k`; s(t); the seven constants of
@@ -873,14 +1082,33 @@ How this relates to the bytes:
 
 ## 6. What shows that the Python gives the 2014 numbers
 
+**In short.** Why trust a reading of machine code by AI agents? Three tests check the reading against something
+outside it:
+
+- **The noise routine was run (6.3).** Adobe's own 2014 noise routine, run in an emulator, gave exactly the Python's
+  numbers at all 4,576 test points.
+- **The video fits where the code says (6.5).** With the two fixed coordinates of the noise point set free, the
+  video's best fit lies close to the values that the read constants give. The peak is wide, so this checks those
+  constants only to about its width.
+- **The fit rose with nothing else changed (6.6).** The settings were found with the 2026 noise. The 2014 noise, with
+  only the table and the factor changed as the bytes give them, raised the fit from 0.57 and 0.70 to 0.99 and 0.94.
+
+The limits: the part around the noise routine was only read, not run (6.1), and every reader was an AI agent that had
+seen the claim (6.2). Section 6.9 lists what is not shown.
+
 Each line of evidence is given apart, with its source and its limit.
 
 ### 6.1 What was executed and what was read
 
-- **Executed: only the noise routine** (`BEEp_Noise3`, with its table set-up), in a CPU emulator, called directly with
-  points that Python computed (section 6.3). The AI audit made one run of each library. The result files record the
-  library's SHA-256 but no environment and no hash of the Python they compared with; `audit/Audit.md` names Unicorn
-  2.1.4 under Linux.
+**In short.** Only the 2014 noise routine was run. The part around it, which turns a property, a layer and a time
+into a noise point (here called the "wrapper"), was only read. The same kind of reading got four inputs wrong in the
+2026 code until After Effects 26.5 corrected them (section 4).
+
+- **Executed: only the noise routine** (`BEEp_Noise3`, with its table set-up), in a CPU emulator (a program that
+  imitates a processor, so that the machine code can run without After Effects), called directly with points that
+  Python computed (section 6.3). The AI audit made one run of each library. The result files record the library's
+  SHA-256 but no environment and no hash of the Python they compared with; `audit/Audit.md` names Unicorn 2.1.4 under
+  Linux.
 - **Read, not executed: the wrapper**, that is the step from a property, a layer and a time to the noise point (the
   property number, the seed, the time rounding, the seven constants, the point order, the octave loop). The same
   reading method, applied to 2026, got four inputs wrong until After Effects 26.5 corrected them (section 4). For
@@ -889,6 +1117,12 @@ Each line of evidence is given apart, with its source and its limit.
 - **The video itself** tests the wrapper's fixed coordinates (section 6.5), not its time constants.
 
 ### 6.2 The reading of the 2014 code
+
+**In short.** Claude read the 2014 code twice, and the audit read it once on its own; all three readings found the
+same, on the points that each reports. An independent AI reviewer rebuilt the tables and the noise from its own
+reading and got exactly the Python's table, and the Python's noise at 3,800 points (largest difference 0.0). But
+every one of them had seen the claim first, so these are repeats, not blind tests. No person outside the work has
+repeated the reading (section 6.9).
 
 Claude read the 2014 library on 29 November 2026 and wrote `tools/ae_wiggle.py`. For this document Claude read it
 again (30 November 2026) and found the same: the unsigned conversions, 3.0, the start value, the generator, the
@@ -903,6 +1137,12 @@ shake paths), largest difference 0.0 (measured; Claude repeated the run). All ha
 replications, not blind tests.
 
 ### 6.3 The noise routines, run in an emulator
+
+**In short.** Adobe's own 2014 noise routine was run in an emulator, and at all 4,576 test points it gave exactly the
+numbers of the Python (largest difference 0.0). The "Control" column of the table shows that the test can fail: the
+noise of the other version, put through the same test, misses by an RMS of about 0.74 (RMS, root-mean-square: a
+typical size of the differences). So at these points the routine in the 2014 file computes the Python's 2014 noise,
+not its 2026 noise.
 
 The audit ran Adobe's own noise routine in the CPU emulator Unicorn 2.1.4, in a Linux container (the native macOS
 arm64 build of Unicorn crashed). No Adobe application was run. Each run loaded the library into a fresh memory
@@ -926,7 +1166,19 @@ the `sqrtsd` instruction (measured by the audit). The Windows and 13.2 runs comp
 
 ### 6.4 Bit for bit, and where not
 
-"Bit for bit" means: `noise3` of the Python and the emulated Mac 12.2.1 routine gave equal numbers at all 4,576
+**In short.** For the 2014 noise, the Python and Adobe's routine give exactly the same numbers, down to the last
+binary digit ("bit for bit"), at all 4,576 test points. The Python writes some steps in another form, but in the
+computer's number format (IEEE 754) each form gives exactly the same result (inferred; consistent with the 0.0).
+Three limits remain:
+
+- **More than one octave.** The Python starts its octave sum from 0, the program from the property's value, so the
+  last bit of a result can differ (inferred). The video uses one octave.
+- **The 2026 program** does some multiplications and additions as one step (fused multiply-add, row (e) of section
+  5.3), so the Python is not bit for bit equal to it. The 26.5 dump cannot show differences below 5e-10.
+- **Coordinates beyond the 32-bit range** (row (i) of section 5.3). There the Python differs from both programs. The
+  video's points do not reach that range.
+
+Details: "Bit for bit" means: `noise3` of the Python and the emulated Mac 12.2.1 routine gave equal numbers at all 4,576
 points (measured). The Python's operations are equal in effect to the machine's, not equal in form. It writes
 `r0 - 1.0` where the machine adds -1.0, `3 - 2r` where the machine computes -2r + 3, and the length without the
 machine's `0 +`. Each of these is an exact identity of IEEE 754 arithmetic, so the results are the same (inferred
@@ -937,6 +1189,18 @@ equal to it (row (e) of section 5.3), and the 26.5 dump cannot show differences 
 range of row (i) the Python differs from both programs.
 
 ### 6.5 The video confirms the wrapper's fixed coordinates
+
+**What this section shows.** The video itself checks constants read from the code. They fix a and b, the two
+coordinates of the noise point that do not change with time (section 3.3). Here a and b were set free and moved in
+small steps, to find where the video fits best. The best point lies within 0.02 of the "read point" that the code
+gives, in a and in b, for frames 0-239 and for each half of them. But the peak is wide: the fit stays nearly as good
+up to about 0.1 to 0.2 away. A neighbor property number moves a by only 0.135, so the video confirms the constants
+only to about the width of the peak, and neighbor property numbers fit nearly as well. This points to `wiggle()`:
+another user of the same noise would need the same constants. It does not test the time constants of c.
+
+How to read the table: "Read point" is (a, b) from the code (section 3.3 works it out for the up-down shake). "Best
+free point" is how far the best (a, b) lies from the read point. |r| is the size of the correlation, where 1 would be
+a perfect match, at the read point and at the best point.
 
 With the 2014 noise, the clock as fitted (23.976 frames a second, start frame 36), and a and b scanned as free real
 numbers in steps of 0.005 over ±0.30 around the values that the read constants give, the best point of the video
@@ -960,6 +1224,12 @@ and without the shake, is consistent with them (inferred).
 
 ### 6.6 The prediction: the fit rose with nothing changed
 
+**In short.** The settings of the video were found first, with the 2026 noise, where the fit was only 0.57 and 0.70.
+Then the 2014 code was read. Only the noise table and the last factor changed, as the bytes fix them: the reading had
+no free value that could be fitted to the video. With the same settings, the fit rose to 0.99 and 0.94. The order of
+the work rests on file times and on the authors' account, which are not independent proof. The stronger point is that
+anyone can repeat the 2026 search and get the same settings.
+
 The settings of the video came from a search with the **2026** noise: 150,000 candidates, each at every start frame;
 two hits at start frame 36 of a 23.976 comp: `wiggle(12)` on X Rotation with seed 1 (r -0.558 against the up-down
 shake) and `wiggle(13)` on Y Rotation with seed 2 (r +0.672 against the left-right shake) (measured; README). The
@@ -969,12 +1239,14 @@ search is deterministic: `bash tools/run.sh search-2026` repeats it and gives th
 Then the 2014 library was read. The only change was the noise table and the factor, as the bytes give them. With
 the same settings, the 2014 noise gives r +0.976 and -0.912 for each wiggle alone, and 0.989 and 0.940 with both
 (measured; [`audit/results/GeneratorResults.json`](../audit/results/GeneratorResults.json) repeats 0.98856 and
-0.93952 with the audit's code). Start frame 36 is first of 8,183 start frames up-down and of 7,554 left-right
-(measured). The search again with the 2014 noise finds the same two hits first (measured). The reading had no free
-value that could be fitted to the video: the bytes fix the conversion and the factor, and the emulator confirms both.
+0.93952 with the audit's code). Start frame 36 is first, that is the best fit, of the first 8,183 start frames
+up-down and of the first 7,554 left-right (measured). The search again with the 2014 noise finds the same two hits
+first (measured). The reading had no free value that could be fitted to the video: the bytes fix the conversion and
+the factor, and the emulator confirms both.
 
 **The order of work.** Our search logs of 29 November (not in this repository) hold the 2026-table searches. Their
-file times (macOS birth and last change, Pacific time; measured with `stat`):
+file times (macOS birth and last change, that is when each file was made and when it was last changed; Pacific time;
+measured with `stat`):
 
 | Log | Bytes | SHA-256 | Made | Last changed |
 |---|---|---|---|---|
@@ -992,24 +1264,40 @@ same settings whatever order the work was done in.
 
 ### 6.7 Why r is negative, and why its sign changes between the versions
 
-r is the correlation of the measured shift with the wiggle. Its sign says only which way the picture moves for a
-positive value of the property, and that depends on the rig (which layer carries the rotation, and the property's
-own direction). The fit takes the size and the sign of each wiggle as free, so |r| is what counts. The sign changes
-between the versions because the two noises are negatively correlated with each other: -0.632 at 100,000 random
-points, -0.568 on the up-down path and -0.722 on the left-right path of the video (measured with
+**In short.** Only the size of r counts here, not its sign. A correlation of -0.98 is as strong a match as +0.98: it
+only means that one series goes down where the other goes up. The sign depends on how the camera rig is set up, so
+the fit takes the sign of each wiggle as free. The r = 0.99 and 0.94 at the start of this document are for the fit
+with both wiggles; the values with a sign are for one wiggle alone:
+
+| Noise | Up-down shake, `wiggle(12)` alone | Left-right shake, `wiggle(13)` alone | Both wiggles in one fit: up-down, left-right |
+|---|---|---|---|
+| 2026 | -0.558 | +0.672 | 0.569, 0.702 |
+| 2014 | +0.976 | -0.912 | 0.989, 0.940 |
+
+The signs swap between the versions because the two noises are negatively correlated with each other on these paths:
+where the 2014 noise goes up, the 2026 noise tends to go down.
+
+Details: r is the correlation of the measured shift with the wiggle. Its sign says only which way the picture moves
+for a positive value of the property, and that depends on the rig (which layer carries the rotation, and the
+property's own direction). The fit takes the size and the sign of each wiggle as free, so |r| is what counts. The
+sign changes between the versions because the two noises are negatively correlated with each other: -0.632 at
+100,000 random points, -0.568 on the up-down path and -0.722 on the left-right path of the video (measured with
 `tools/ae_wiggle.py`). That is also why the 2026 noise found the settings at all: on these paths it is in part a
 mirror image of the 2014 noise (inferred).
 
 ### 6.8 Two consistency checks, not proof
 
+**In short.** Two more things agree with the reading of the 2014 code. Neither is a separate test: the first comes
+from the same wiggles as the fit of section 6.6, and the limits of the second were chosen after its result was known.
+
 - **The odd-even step.** In the video, odd frames sit 0.58 px lower than even frames (up-down; measured). At 12 Hz
-  in a 23.976 comp, one frame is about half of one unit of the noise grid. Odd and even frames then sit at two fixed
-  places of a grid cell, and the 2014 gradients do not average to zero (section 3.1), so the two places have
-  different means (inferred). The 2014 wiggles of the fit give a step of 0.61 px, the 2026 wiggles 0.01 px (measured;
-  README). With the 2014 sizes held fixed, the audit found +0.607 px (2014 noise) and -0.026 px (2026 noise) at start
-  frame 36. Over the first 8,183 start frames, the 2026 noise never gives more than 0.115 px, and the 2014 noise gives
-  0.583 px or more at 748 of them (measured by the audit; Claude repeated the run). The step comes with the fit of
-  section 6.6, so it is not a separate test.
+  in a 23.976 comp, one frame is about half of one unit of the noise grid (c grows by 12 / 23.976 = 0.5005 units
+  each frame; section 3.3). Odd and even frames then sit at two fixed places of a grid cell, and the 2014 gradients
+  do not average to zero (section 3.1), so the two places have different means (inferred). The 2014 wiggles of the
+  fit give a step of 0.61 px, the 2026 wiggles 0.01 px (measured; README). With the 2014 sizes held fixed, the audit
+  found +0.607 px (2014 noise) and -0.026 px (2026 noise) at start frame 36. Over the first 8,183 start frames, the
+  2026 noise never gives more than 0.115 px, and the 2014 noise gives 0.583 px or more at 748 of them (measured by
+  the audit; Claude repeated the run). The step comes with the fit of section 6.6, so it is not a separate test.
 - **Adobe's negative bias.** Mean of the rebuilt `wiggle()` over 2 minutes at 24 frames a second, seeds 0 to 9, at
   2, 5 and 12 Hz (measured with `tools/ae_wiggle.py`; an AI reviewer's table first):
 
@@ -1021,8 +1309,9 @@ mirror image of the 2014 noise (inferred).
 
   The scale is one unit of noise for `wiggle(f, 1)`; the noise's standard deviation along these paths is 0.372 (2014)
   and 0.442 (2026) (`docs/ALGORITHM.md`). The sign of the 2014 mean depends on where a target's fixed coordinate
-  falls in its noise cell, because the 2014 gradients have no negative part (inferred). The PASS limits of
-  `tools/check_adobe_notice.py` were set after its run (its docstring says so). So the notice and the rebuilt function
+  falls in its noise cell, because the 2014 gradients have no negative part (inferred); the first part of Anchor
+  Point is a target with a positive mean (+0.048). The PASS limits of `tools/check_adobe_notice.py` were set after
+  its run, that is after its result was known (its docstring says so). So the notice and the rebuilt function
   agree on the transform properties; that is consistent with the reading, not a test of it.
 
 ### 6.9 What is not shown, and the open tests
@@ -1056,6 +1345,11 @@ mirror image of the 2014 noise (inferred).
 ---
 
 ## 7. Check it yourself
+
+**The easy path is step 6:** four commands in this repository, with Python and the packages of `requirements.txt`.
+They need no Adobe file and no After Effects. Steps 1 to 5 get Adobe's files and read them, and need a terminal and
+the tools of section 2.1 (step 5 reads the library of an installed After Effects 2026). Step 7 runs the 2014 noise
+routine in an emulator. The comments in the commands say what each step checks.
 
 Replace `<...>` with your own paths. Claude ran these steps on 30 November 2026, with three differences. Step 1: the
 installer was Mick West's download of 29 November from the same URL (its SHA-256 is the one shown; `curl -sI` gave
@@ -1144,6 +1438,10 @@ python3 -B audit/LegacyNoiseCheck.py BEE_2014.dylib    # expect max_abs_error 0.
 
 ## 8. Points that this reading corrects or could not confirm
 
+This list names each point where this document corrects an earlier text (its own first draft or other texts of the
+repository), and each point that it could not confirm. The last point says what was checked and found to
+agree.
+
 - **Where the 2014 installer came from.** The first draft of this document misstated it. It was downloaded from
   Adobe on 29 November 2026 (section 1.2).
 - **The date.** The repository's other texts first said "built 28 January 2014", then "built 29 January 2014". No
@@ -1161,3 +1459,7 @@ python3 -B audit/LegacyNoiseCheck.py BEE_2014.dylib    # expect max_abs_error 0.
   read it in the 2014 code.
 - **Nothing found that disagrees with the bytes** in `docs/ALGORITHM.md` sections 1 to 5, `tools/ae_wiggle.py` or the
   audit's results, apart from the points above.
+
+**None of these points changes the result.** They concern where files came from, how a date is worded and how
+checks were run. The video's wiggles (on X and Y Rotation) do not use the effect-parameter rule, and the time clamp
+leaves whole frames of usual frame rates unchanged (inferred, above).

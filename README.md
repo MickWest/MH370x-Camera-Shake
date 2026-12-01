@@ -1,10 +1,15 @@
 # The camera shake in the 2014 MH370 "drone" video is After Effects' wiggle()
 
+A camera shake is the small, fast jitter that makes a picture look as if it came from a vibrating camera. This
+repository shows that the shake in one of the 2014 MH370 "UFO" videos is the output of `wiggle()`, a function of the
+video-editing program Adobe After Effects, and it finds the settings that reproduce the shake frame by frame. Words
+used here are explained in the [Glossary](#glossary).
+
 **Author:** Mick West, Metabunk (https://www.metabunk.org). **Status:** draft. No person outside the work has checked
 it. **Who did the work:** AI agents, directed by the author. Claude (Anthropic's AI) measured the shake, rebuilt the
-function, wrote the code and wrote the texts. Codex (OpenAI's AI) audited the work after the first publication: a
-second AI, not a person. The author ran After Effects 2026 for the check of the rebuilt function and made the
-decisions. Details: [Status](#status-who-made-this-and-who-checked-it) below.
+function, wrote the code and wrote the texts. Codex (OpenAI's AI) audited the work after the first version of this
+repository was published: a second AI, not a person. The author ran After Effects 2026 for the check of the rebuilt
+function and made the decisions. Details: [Status](#status-who-made-this-and-who-checked-it) below.
 
 > **In memory of the 239 people aboard Malaysia Airlines Flight 370**, 227 passengers and 12 crew, lost on 8 March 2014
 > on their way from Kuala Lumpur to Beijing. Their families have waited more than twelve years for a full answer, and
@@ -21,12 +26,14 @@ decisions. Details: [Status](#status-who-made-this-and-who-checked-it) below.
 1. In 2014 an anonymous YouTube user posted a "drone" video that claimed to show MH370 being taken by three orbs; in
    its first 10 seconds the picture shakes by about one pixel.
 2. That shake follows two `wiggle()` expressions of Adobe After Effects frame by frame: r = 0.99 up-down and 0.94
-   left-right over frames 0-239 (1 = the same shape), where no unrelated setting of a search of 150,000 came above
-   about 0.5.
-3. `wiggle()` looks random, but it takes its numbers from a fixed table inside the program, and only the table of the
+   left-right over frames 0-239 (1 = the same shape), where a search tried 150,000 settings of `wiggle()` (its
+   frequency, the property that it moves, its seed and the frame rate) and no unrelated setting came above about 0.5.
+3. `wiggle()` looks random, but it takes its numbers from a fixed table of random directions that is built into the
+   program; in June 2014 Adobe fixed a bug in the way the program builds that table, and only the table of the
    versions before June 2014 gives the match.
-4. The firm result covers frames 0-239; with the clock that fits best, the same wiggles are found in later windows up
-   to frame 1319, which includes the frames where the airliner vanishes.
+4. The firm result covers frames 0-239; with the clock that fits best (24 frames a second, with the wiggle read a
+   quarter of a frame late), the same wiggles are found in later windows of 120 frames up to frame 1319, which
+   includes the frames where the airliner vanishes.
 5. Earlier work showed that the video is a composite, and this shows that its camera shake, which makes the picture
    look like a real sensor, is software too; who made the video, and what the picture under the shake was, stay open.
 
@@ -44,10 +51,19 @@ same settings give the same numbers on every computer.
 
 We measured how far the picture moves in each of the first 240 frames and rebuilt `wiggle()` from the program's
 machine code. Then we searched 150,000 possible settings, each at every start frame of one cycle of the noise. Two
-expressions fit. (A **start frame** is a place in the wiggle's noise, not a frame of the video. The noise runs on a
-fixed timeline and repeats only after one cycle, about 8,000 frames at 12 Hz. The start frame is the frame of that
-timeline that lines up with the video's first frame. "Start frame 36" means that the video's first frame shows the
-wiggle's value at timeline frame 36. The video's own frames are always compared from its first frame on.)
+expressions fit.
+
+A **start frame** is a place in the wiggle's noise, not a frame of the video. Think of the noise of one setting as a
+very long tape of numbers, the same on every computer, marked in frames of the After Effects timeline. The tape
+repeats only after one cycle, about 8,000 frames at 12 Hz. The start frame is the mark on the tape that lines up with
+the video's first frame. "Start frame 36" means that the video's first frame shows the wiggle's value at timeline
+frame 36, its second frame the value at frame 37, and so on. The video's own frames are always compared from its
+first frame on.
+
+Each expression has a few settings. The **property** is the value that the expression moves, here a rotation; the
+table names the property that fits best, and neighboring property numbers fit nearly as well. The **seed** picks
+which stretch of the noise the expression uses: it is the number of the expression's layer minus 1, or a number
+that the expression sets itself.
 
 | Direction of the shake | Expression | Best-fitting property (neighbors fit nearly as well) | Seed | Fit (r) |
 |---|---|---|---|---|
@@ -62,8 +78,9 @@ a second, with the wiggle sampled a quarter of a frame late, fits a little bette
 three times better ("Which frame rate?" below). The "..." stands for the amplitude, which the video does not give.
 
 The rebuilt 2026 version gives the same numbers as After Effects 2026 itself in 78 of 78 tested cases. No After
-Effects of 2014 was run. A second AI audit (by Codex) ran the 2014 program's own noise routine in a CPU emulator,
-and it agrees with our rebuilt 2014 noise.
+Effects of 2014 was run. A second AI audit (by Codex) ran the 2014 program's own noise routine in a CPU emulator (a
+program that runs another program's machine code without the application), and it agrees with our rebuilt 2014
+noise. So the 2014 noise was checked against Adobe's own code, not only against our reading of it.
 
 Two more things come with it:
 
@@ -107,43 +124,69 @@ both wiggles, with the noise table of the 2014 version and with that of the 2026
 ## How strong is this?
 
 **Astronomically strong. No search could find a match like this by luck.** A search only picks the best of the
-settings that it tries, so the question is how many tries luck would need. The answer:
+settings that it tries, so the question is how many tries luck would need. To answer it, each correlation is turned
+into **bits**. A correlation holds more bits when it is higher, and when it rests on more independent samples. Each
+bit roughly halves the chance that luck gets that far, so reaching a number of bits by luck is roughly as unlikely as
+a fair coin landing heads that many times in a row (this is a model of chance; Details says how far it was tested).
+Counted in the way most generous to luck, the match holds 198 bits up-down and 118 left-right, and all our tries
+together could give luck about 41 (Details: how a correlation becomes bits). The answer:
 
-- **About 10<sup>60</sup> tries for the up-down shake, and 10<sup>35</sup> for the left-right shake.** All our
-  searches together tried about 10<sup>11</sup>. If every person on Earth had tested a million settings a second
-  since the Big Bang, that would be about 10<sup>33</sup> tries: not enough for the left-right match, and far too
-  few for the up-down match.
-- **After paying for every try we made,** the chance that the match is luck is at most about **1 in
-  10<sup>47</sup>** up-down and **1 in 10<sup>23</sup>** left-right. Later frames of the video, which no search
-  saw, add their own **1 in 10<sup>39</sup>**.
+- **About 10<sup>60</sup> tries for the up-down shake, and 10<sup>35</sup> for the left-right shake**
+  (2<sup>198</sup> and 2<sup>118</sup>). All our searches together tried at most about 10<sup>11</sup>. If every
+  person on Earth had tested a million settings a second since the Big Bang, that would be about 10<sup>33</sup>
+  tries: not enough for the left-right match, and far too few for the up-down match.
+- **After paying for every try we made,** about 157 bits are left up-down and 78 left-right. So the chance that the
+  match is luck is at most about **1 in 10<sup>47</sup>** up-down (roughly as unlikely as 157 heads in a row) and **1 in
+  10<sup>23</sup>** left-right. Later frames of the video, which no search saw, add their own **1 in
+  10<sup>39</sup>** (131 bits).
 - **One start frame of about 8,000 fits, and it is 36,** the start that the grain of the video had already given
   (the other repository).
+
+Here each wiggle is compared alone, with nothing fitted: r = 0.98 up-down and 0.91 left-right. The headline 0.99 and
+0.94 also fit two sizes and a slow drift for each direction.
 
 ![Random wiggles against the match](docs/figures/information_chance.png)
 
 *Gray: 4,000 random wiggles, compared with the measured shake as the searches compare it. Dashed red: the highest
-value that luck can give to all our searches together, about 10<sup>11</sup> tries (0.68). Red triangle: the best
-unrelated setting that the searches really found. Blue: the match, 0.98 up-down and 0.91 left-right. The random
+correlation that luck can give to all our searches together, about 10<sup>11</sup> tries (0.68). Red triangle: the
+best unrelated setting that the searches really found. Blue: the match, 0.98 up-down and 0.91 left-right. The random
 wiggles here have the rhythm with the widest spread, the case most favorable to luck.*
 
 **Details:**
 
-- **How the odds are counted.** Agreement is counted in bits; each bit halves the chance. The match holds about 200
-  bits in each direction, and luck can give all our searches about 41. The count is generous to luck: it counts
-  every candidate at the fewest independent samples of any rhythm (about 90 of the 240 frames), and it pays for the
-  choices of the analysis. Far out in the tail the formula is assumed, not tested, so the odds give the size of the
-  margin, not exact probabilities. They are the chance of a match by luck, not a probability that the video is fake
-  ([`docs/INFORMATION.md`](docs/INFORMATION.md)).
+- **How a correlation becomes bits, worked through.** With a correlation r, each independent sample holds
+  -1/2 log2(1 - r<sup>2</sup>) bits: about 2.3 bits at r = 0.98, only 0.21 bits at r = 0.5. The 240 frames are
+  not 240 independent samples, because neighboring frames are tied together: they count as about 90 to 280,
+  depending on the rhythm of the candidate. At each wiggle's own rhythm the match holds about 200 bits in each
+  direction (199 up-down; 201 left-right, which has 156 independent samples there). To be generous to luck, the
+  count gives every candidate the fewest independent samples of any rhythm, about 90. Then up-down (r = 0.976) holds
+  about 2.2 bits for each of about 90 samples, 198 bits in all, and left-right (r = 0.912) about 1.3 bits for each
+  of 92 samples, 118 bits in all.
+- **How the search is paid for.** If the shake had nothing to do with the candidates, the best of N candidates
+  would reach a given number of bits by chance about as often as the luckiest of N people, each tossing a coin until
+  it lands tails, gets that many heads in a row. All our searches together tried about 10<sup>11</sup> candidates,
+  and 2<sup>36.5</sup> is about 10<sup>11</sup>, so the searches buy luck 36.5 bits. 4 bits more pay for the free
+  sign of r and the choices of the analysis: 40.5 bits, about 41. On this shake, 41 bits is a correlation of about
+  0.68. The searches' best unrelated settings reached about 0.5.
+- **What the odds mean.** The rule "each bit halves the chance" was checked on random wiggles out to about 19 bits
+  (a chance of about 1 in 500,000), and there it gives luck more than luck took. The match lies far beyond that. Far
+  out in the tail the formula is assumed, not tested, so the odds give the size of the margin, not exact
+  probabilities. The hold-out and the later frames do not use this formula. The odds are the chance of a match by
+  luck, not a probability that the video is fake ([`docs/INFORMATION.md`](docs/INFORMATION.md)).
 - **Other start frames.** Start frame 36 is the best of the first 8,183 start frames up-down and 7,554 left-right
   (one noise cycle), at 0.98 and 0.91 for each wiggle alone. More than 2 frames from 36, the best scores 0.33 and
   0.29. It is also the best in each half of the clip. Beyond one cycle, start frame 98,242 (68 minutes along the
   wiggle's timeline; the whole video is 137 seconds) fits nearly as well, 0.974 and 0.907, and at exactly 24 frames
-  a second start frame 98,340 gives the same shake as 36. The grain separates them: its counter fits at 36 (0.12),
-  not at those far starts (about 0.02; audit).
+  a second start frame 98,340 gives the same shake as 36. This is not a different match: both far starts lie 4,096
+  seconds of the timeline after start frame 36, and after 4,096 seconds both wiggles repeat (the 12 Hz wiggle has
+  made 12 cycles of 341 seconds, the 13 Hz wiggle 13 cycles of 315 seconds). The grain separates them: its counter
+  fits at 36 (0.12), not at those far starts (about 0.02; audit).
 - **Other settings.** One setting changed at a time: 12.1 Hz for 12.0 Hz drops the fit from 0.98 to 0.36, seed 2
-  for seed 1 to 0.34, 25 frames a second to 0.02. Neighbor property numbers (9 and 11) give 0.95 and 0.93, and seeds
-  and property numbers have exact twins (seeds larger by 40,960,000 give the same numbers). So the settings name a
-  stretch of the noise more securely than they name layers. Of the 150,000 candidates of the full search, each at
+  for seed 1 to 0.34, 25 frames a second to 0.02. Neighbor property numbers (9 and 11) give 0.95 and 0.93. Seeds
+  have exact twins (seeds larger by 40,960,000 give the same numbers), and property numbers have near twins
+  (property number 30,289 gives 0.975 where 10 gives 0.976; audit): a twin is not a rival explanation, but another
+  name for nearly the same numbers. So the settings name a stretch of the noise more
+  securely than they name layers. Of the 150,000 candidates of the full search, each at
   every start frame of one cycle, only the two settings and their near relatives (the same stretch of noise through
   a neighbor property, seed or frame rate) stand above 0.50. The audit's search of the third parts reached 0.48 and
   0.47, and the full search on 15 scrambled copies of the measurement reached 0.51.
@@ -168,6 +211,9 @@ The method, each control and the weak points: [`docs/METHOD.md`](docs/METHOD.md)
 
 ## What this shows, and what it does not show
 
+In short: the shake is the output of `wiggle()`, with the noise of a version of After Effects before CC 2014, firmly in
+frames 0-239. Who made the video, and what the picture under the shake was, stay open.
+
 It shows:
 
 - **The algorithm of `wiggle()`** in After Effects CC 12.2.1 (2014) and in After Effects 2025 and 2026, and the one
@@ -179,13 +225,17 @@ It shows:
   programs carry the same engine library (Premiere Pro and Media Encoder 2025, checked by the audit) and can render
   After Effects compositions, so it does not name the program that rendered the file. (The grain alone could not
   name the engine: the same grain generator exists in other programs.)
-- **Later frames:** with the clock of 24 frames a second, sampled a quarter of a frame late (fitted on frames 0-119
-  only), the general measure of [`tools/whole_clip.py`](tools/whole_clip.py) puts start frame 36 first of 8,192
-  starts up-down in nine of the 14 windows of 120 frames: 0-239, 360-959 and 1080-1319 (r 0.56 to 0.98; 0.71 in
-  1200-1319). Left-right it is first of 7,562 in seven windows (0-239, 360-479, 600-959, 1080-1199), with r 0.19 to
-  0.93. The airliner vanishes in frames 1278-1280, inside the window 1200-1319. Steps that the phase correlation got
-  wrong (more than 6 robust SDs from the median of the window) are left out, in the same way for every start frame;
-  without that, one wrong step decided some windows, and which ones changed with the computer.
+- **Later frames:** the wing and the nose leave the picture after frame 239, so a general measure takes over: the
+  step of the whole picture from one frame to the next. [`tools/whole_clip.py`](tools/whole_clip.py) splits frames
+  0-1679 into 14 windows of 120 frames, uses the clock of 24 frames a second, sampled a quarter of a frame late
+  (fitted on frames 0-119 only), and asks in each window which start frame fits best. Up-down, start frame 36 comes
+  first of 8,192 starts in nine of the 14 windows: 0-239, 360-959 and 1080-1319 (r 0.56 to 0.98; 0.71 in 1200-1319).
+  Left-right it is first of 7,562 in seven windows (0-239, 360-479, 600-959, 1080-1199), with r 0.19 to 0.93. The
+  airliner vanishes in frames 1278-1280, inside the window 1200-1319. The measure finds each step with phase
+  correlation (see the Glossary), which sometimes gives a wrong step. Steps that the phase correlation got wrong
+  (more than 6 robust SDs from the median of the window; a robust SD is a standard deviation that a few wild values
+  do not inflate) are left out, in the same way for every start frame; without that, one wrong step decided some
+  windows, and which ones changed with the computer.
 - **The 2014 noise, run:** the second AI audit ran the noise routines of the Mac and the Windows build of CC 12.2.1
   in a CPU emulator, on 4,096 random points and on the 480 points of the two shake series. Both agree with the
   rebuilt 2014 noise: the Mac run with [`tools/ae_wiggle.py`](tools/ae_wiggle.py) directly, the Windows run with the
@@ -209,8 +259,9 @@ It does not show:
   fit; the zoom of the scene apart from the shake, which could separate them, was not measured
   ([`docs/AFTER_EFFECTS_3D_2014.md`](docs/AFTER_EFFECTS_3D_2014.md), section 3).
 - **A date.** The old noise was the default until CC 2014 (18 June 2014). After Effects CC 2014.2 (13.2, December
-  2014) still contains it behind a debug setting (`UseBuggyWiggleMath`, off by default; audit). So the noise is
-  consistent with the date of the video and does not prove it.
+  2014) still contains it behind a debug setting (`UseBuggyWiggleMath`, a hidden switch, off by default; audit). So
+  the old noise was still inside the program after June 2014, and the noise is consistent with the date of the
+  video and does not prove it.
 - **Frames after 1319, and three gaps.** The measurement of the wing and the nose ends at frame 239. After that,
   the general measure of [`tools/whole_clip.py`](tools/whole_clip.py) finds nothing in frames 240-359, 960-1079 and
   1320-1679 (start frame 36 ranks 9th to 5,656th up-down there), where the picture cuts or barely moves, or the measure fails. The audit's measure on the clouds
@@ -227,17 +278,28 @@ It does not show:
 
 ## The video stabilized with its own wiggle()
 
+What this section shows: if the shake is the wiggle, then taking the wiggle out must hold the scene still. In most of
+the clip, it does.
+
 Because the shake is known number for number, it can be taken out again. [`docs/STABILIZE.md`](docs/STABILIZE.md)
 moves each of frames 0-1488 (the first 62 s) back by the wiggle's offset times the camera's zoom, which is measured on
-the airliner. With the wiggle's shape fixed and only a scale fitted, the airliner's up-down frame steps follow it at a
-median correlation of 0.99 in 16 windows of the zoomed views. All the stabilization comes from the 2014 wiggle's
-output: the zoom is one slowly changing number for each frame that only scales it. With the same zoom and no wiggle,
-nothing of the shake is removed; with a wrong wiggle, the shake grows. After stabilization the airliner and the wing
-mostly hold still, and the screen-fixed overlay and grain move instead. The page shows the videos, also a version with the
+the airliner. The zoom is how much the view is magnified: the video zooms in and out, so one unit of the wiggle moves
+a close view by more pixels than a wide one. With the wiggle's shape fixed and only a scale fitted, the airliner's
+up-down frame steps follow it at a median correlation of 0.99 (1 = the same shape) in 16 windows of 48 frames in the
+zoomed views. All the stabilization comes from the 2014 wiggle's output: the zoom is one slowly changing number for
+each frame that only scales it. With the same zoom and no wiggle, nothing of the shake is removed; with a wrong
+wiggle, the shake grows.
+
+What to see in the videos of that page: after stabilization the airliner and the wing mostly hold still, and the
+screen-fixed overlay and grain move instead. They did not shake with the scene, so when the scene is held still,
+they take on the shake. The page shows the original and the stabilized video side by side, also a version with the
 grain removed first (made with the grain repository), and how to do the same in After Effects 2026 with
 [`tools/stabilize.py`](tools/stabilize.py).
 
 ## What 3D graphics After Effects could make in 2014
+
+Why this section is here: the two properties that carry the shake, X and Y Rotation, belong to a 3D camera or a 3D
+layer. So it matters what a maker could do in 3D with After Effects in 2014.
 
 [`docs/AFTER_EFFECTS_3D_2014.md`](docs/AFTER_EFFECTS_3D_2014.md) lists, from dated and archived sources, the 3D tools
 of After Effects and of the plug-ins sold for it when the videos were posted: 3D layers, cameras and lights, the
@@ -245,9 +307,11 @@ ray-traced renderer and the 3D Camera Tracker of CS6 (2012), CINEMA 4D Lite with
 that render imported models, such as Element 3D (July 2012), whose JetStrike pack (October 2013) held two airliner
 models. After Effects itself could import a model file only from 2023. For the drone video: X and Y Rotation, which
 carry the wiggle, are properties of a 3D camera or a 3D layer, and the wiggle's pixel size grows about 40 times into
-the close views ([`docs/STABILIZE.md`](docs/STABILIZE.md)). That fits a 3D camera that zooms, or a shaken picture that
-is enlarged afterwards; it does not fit a shake added at one pixel size. Whether the airliner is a 3D model was not
-tested; the page names the tests that could decide it.
+the close views ([`docs/STABILIZE.md`](docs/STABILIZE.md)): there, one unit of the wiggle moves the picture about 40
+times as far as in the wide shot. That fits a 3D camera that zooms (the shake is a small turn of the camera, and a
+magnified view shows that turn as more pixels), or a shaken picture that is enlarged afterwards (the enlargement
+makes the shake larger with it); it does not fit a shake added at one pixel size. Whether the airliner is a 3D model
+was not tested; the page names the tests that could decide it.
 
 ## Questions
 
@@ -297,18 +361,21 @@ What has not been done is to run After Effects CC 12.2.1 itself. The dump script
 reading, with short fragments of the machine code (hex, disassembly, C++ and the matching Python):
 [`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md).
 
-**Why does the version matter?** The first comparison used today's After Effects and fitted at 0.57 and 0.70: the
+**Why does the version matter?** Because the same settings give different numbers in the two versions, and only the
+2014 numbers match the video. The first comparison used today's After Effects and fitted at 0.57 and 0.70: the
 right settings, but they explained only a third (up-down) and a half (left-right) of the motion. With the program
 of January 2014 the same settings fit at 0.99 and 0.94. The 2014 program reads one number of its noise table as
-unsigned where today's reads it as signed ([`docs/ALGORITHM.md`](docs/ALGORITHM.md), section 3). So the video
-carries the mark of the older table. Adobe changed it in CC 2014 (June 2014) and said so in advance, on 1 April
-2014, in a post by Todd Kopriva on its After Effects blog: "The implementation of the Perlin noise algorithm used by
-After Effects has had a long-standing bug that caused results to be biased toward negative results, as well as
-causing excessive flat regions in the function's graph. This bug has been fixed." We rebuilt the 2014 function
-before we knew of this notice, so the notice tests it. Over 510 common settings the rebuilt 2014 `wiggle()` has a
-mean of -0.049 (65 % of the settings negative), against -0.002 for the 2026 one; at random points of the noise
-neither is biased. The "flat regions" show only weakly: 1.7 % against 1.5 % of frame steps
-([`tools/check_adobe_notice.py`](tools/check_adobe_notice.py); [`docs/SOURCES.md`](docs/SOURCES.md) links the
+unsigned where today's reads it as signed ([`docs/ALGORITHM.md`](docs/ALGORITHM.md), section 3). Read as unsigned,
+a negative number becomes a very large positive one. That changes most of the table's 4,096 directions (530 stay the
+same), so the same settings give other numbers. So the video carries the mark of the older table. Adobe changed it
+in CC 2014 (June 2014) and said so in advance, on 1 April 2014, in a post by Todd Kopriva on its After Effects blog:
+"The implementation of the Perlin noise algorithm used by After Effects has had a long-standing bug that caused
+results to be biased toward negative results, as well as causing excessive flat regions in the function's graph.
+This bug has been fixed." (Perlin noise is Ken Perlin's noise function of 1985, the noise that `wiggle()` reads.)
+We rebuilt the 2014 function before we knew of this notice, so the notice tests it. Over 510 common settings the
+rebuilt 2014 `wiggle()` has a mean of -0.049 (65 % of the settings negative), against -0.002 for the 2026 one; at
+random points of the noise neither is biased. The "flat regions" show only weakly: 1.7 % against 1.5 % of frame
+steps ([`tools/check_adobe_notice.py`](tools/check_adobe_notice.py); [`docs/SOURCES.md`](docs/SOURCES.md) links the
 archived notice).
 
 **Why 12 and 13, and seeds 1 and 2?** The frequencies are what a person typed; we cannot know why. The seed of a
@@ -317,22 +384,48 @@ on the second and the third layer (for example a camera and the layer that carri
 they called `seedRandom()` with 1 and 2. The video cannot say which. The rule was measured in the 2026 program;
 for the 2014 program it is read from the code, which has the same routine.
 
-**Which frame rate?** Our first search found 23.976 frames a second, with the wiggle sampled at each frame time.
-That was a fault of the search: it held the sampling time fixed. The audit let the sampling time be free for each
-rate, fitted it and the sizes on frames 0-119, and predicted the frame steps of frames 120-239 with nothing more
-fitted. 24.000 frames a second (the rate of the file), sampled 0.25 frame late, predicts them two to three times
-better: 0.07 and 0.11 px against 0.22 and 0.22 px (three times up-down, two times left-right). Over 240 frames,
-23.976 at the frame time imitates 24 with a shift that changes along the clip. So the timeline most likely ran at
-24 frames a second. Step 3 prints this test. A shift of a quarter frame can come from motion blur over the first
-half of each frame, or from another timing setting; the data do not say which. Over the whole clip the difference
-grows: the two clocks drift apart by 0.001 frame for each frame. With the 24 clock the wiggles are found up to frame
-1319; with the 23.976 clock they are lost after about frame 720 ([`tools/whole_clip.py`](tools/whole_clip.py)).
-The tools still compute the settings at 23.976, as the search found them, so that the published numbers stay
-checkable.
+**Which frame rate?** Most likely 24 frames a second, the rate of the file, with the wiggle sampled a quarter of a
+frame late. Our first search found 23.976 frames a second, with the wiggle sampled at each frame time. That was a
+fault of the search: it held the sampling time fixed. The audit let the sampling time be free for each rate, fitted
+it and the sizes on frames 0-119, and predicted the frame steps of frames 120-239 with nothing more fitted. 24.000
+frames a second (the rate of the file), sampled 0.25 frame late, predicts them two to three times better: 0.07 and
+0.11 px against 0.22 and 0.22 px (three times up-down, two times left-right). Why does 23.976 fit nearly as well?
+The two rates differ by only 0.1 %. Over 240 frames, 23.976 at the frame time imitates 24 with a time shift, but
+that shift changes along the clip. So the timeline most likely ran at 24 frames a second. Step 3 prints this test.
+A shift of a quarter frame can come from motion blur over the first half of each frame, or from another timing
+setting; the data do not say which. Over the whole clip the difference grows: the two clocks drift apart by 0.001
+frame for each frame. With the 24 clock the wiggles are found up to frame 1319; with the 23.976 clock they are lost
+after about frame 720 ([`tools/whole_clip.py`](tools/whole_clip.py)). The tools still compute the settings at
+23.976, as the search found them, so that the published numbers stay checkable.
 
 **Why is the fit not exactly 1?** The edge positions are read from a compressed video to a few hundredths of a
 pixel; the left-right edge is harder to read and has one fault; and the tools compute the wiggle at 23.976 frames
 a second at the frame time, where 24 with a quarter-frame shift fits better (0.997 and 0.951).
+
+**Isn't this just classic overfitting?** No. Overfitting happens when a model has so many adjustable numbers
+("knobs") that it bends to follow the random noise of the data it is tuned on. The classic example: a curve with 10
+knobs can pass exactly through any 10 points, but it tells you nothing about an 11th point. An overfit model looks
+better on the data it was tuned on than it really is, and it does worse on new data. Picking the luckiest of many
+tries is a kind of overfitting too. Three facts show that this match is not that:
+
+- **Almost no knobs.** The shape of a wiggle cannot be adjusted: it comes from a fixed table inside After Effects,
+  the same on every computer. In each direction we only chose a few settings from lists (a frequency, a property and
+  which of its two parts, a seed, a frame rate and a start frame). With those, each wiggle alone matches the 240
+  measured frames at 0.98 and 0.91, with no number fitted to it at all. (The headline 0.99 and 0.94 also fit 5
+  numbers in each direction, two sizes and a slow drift, to 240 frames.)
+- **It works on new data.** A search that saw only frames 0-119 found the same two settings. With those settings
+  fixed, frames 120-239, which the search never saw, match at 0.96 and 0.95. Later in the video, with a clock
+  fitted on frames 0-119 and nothing refitted after that, the same settings come out first of about 8,000 start
+  frames in 12 of 24 more tests (12 windows of 120 frames, each direction), up to frame 1319.
+- **The choosing is counted.** Trying many settings is the one way such a match could come by luck. So we counted
+  every try, generously: all our searches together tried at most about 10<sup>11</sup> candidates (a setting at one
+  start frame), the best unrelated setting reached about 0.5, and luck would need about 10<sup>60</sup> tries to
+  match the up-down shake ([How strong is this?](#how-strong-is-this)).
+
+An analogy: overfitting is like filing a blank key while you try it in a lock. In the end it turns, because you
+shaped it to that lock. Here nobody shaped the key. We tried ready-cut keys from a ring (Adobe's table cut them),
+we counted every key on the ring, and one key turned. Then the same key turned more locks, farther along the video,
+that no search had seen.
 
 **The function takes a frequency, a seed, a property and a time. With those as free values, couldn't you get a
 "match" on the shake of almost any video, by trying values until one fits?** We tested that. Every wrong setting
@@ -390,17 +483,21 @@ Criticisms posted in public, quoted and linked, with the answer and the work tha
   and five more military airborne sensor videos: chance values only. In 4 of the 6 windows of the Reaper video,
   the power check shows that the test would have found the drone's wiggles.
 - **"Method Detects Periodic Motion, Not Synthetic Origin"** (WSAdvisor_ on X, 30 November 2026,
-  https://x.com/WSAdvisor_/status/2127372016584114270). The post ran our search on a clip of an airliner and got 0.82
-  and 0.80. We do not dispute the number: measured in our way the clip gives 0.90 and 0.87, which is what chance gives
-  to a search of this size on a slow pan. The post led to three corrections of our texts, and to one thing that we had
-  not said: with the whole-frame measure on positions, the same search gives 0.88 and 0.87 on the drone video too, so
-  the best r of such a search cannot tell the videos apart. A high r alone is not the evidence. The settings that the
-  search finds on frames 0-119 of the clip keep nothing on its second half (-0.21 and -0.13). The drone's two
-  settings, found in the same way with the whole-frame measure, give +0.98 and +0.93 on frames 120-239, at the first of
-  about 8,000 start frames. Vibrations that we made at 12 and 13 Hz give at most 0.41 against the two fixed settings, at no
-  particular start frame. In the post's own segment of the drone video (seconds 44 to 54), the two fixed settings
-  rank first of about 8,000 start frames, with the clock of 24 frames a second that was fixed on the first 10
-  seconds. A new tool repeats each test ([`tools/challenge_tests.py`](tools/challenge_tests.py)).
+  https://x.com/WSAdvisor_/status/2127372016584114270). In short: on a slow motion, a high r by itself can come by
+  chance. One test that tells a match from chance: do the same settings also fit frames that the search did not
+  see? On the drone video they do; on the post's clip they do not. The post ran our search on a clip of an airliner and
+  got 0.82 and 0.80. We do not dispute the number: measured in our way the clip gives 0.90 and 0.87, which is what
+  chance gives to a search of this size on a slow pan. The post led to three corrections of our texts, and to one
+  thing that we had not said: with the whole-frame measure on positions, the same search gives 0.88 and 0.87 on the
+  drone video too, so the best r of such a search cannot tell the videos apart. A high r alone is not the evidence.
+  The settings that the search finds on frames 0-119 of the clip keep nothing on its second half (-0.21 and -0.13).
+  The drone's two settings, found in the same way with the whole-frame measure, give +0.98 and +0.93 on frames
+  120-239, and their start frame comes first of about 8,000 start frames (the places in the noise that the test
+  tries). Vibrations that we made at 12 and 13 Hz (the shake's rhythm, with no wiggle in it) give at most 0.41
+  against the two fixed settings, at no particular start frame: the rhythm alone does not make the match. In the
+  post's own segment of the drone video (seconds 44 to 54), the two fixed settings rank first of about 8,000 start
+  frames, with the clock of 24 frames a second that was fixed on the first 10 seconds. A new tool repeats each test
+  ([`tools/challenge_tests.py`](tools/challenge_tests.py)).
 
 The parts of these posts about the grain are answered in the grain repository,
 https://github.com/MickWest/MH370-Noise-Generator/blob/main/docs/RESPONSES.md.
@@ -416,9 +513,14 @@ GitHub's machines then run every step below (about 10 minutes), compare each res
 
 ## Run it on your computer
 
+You do not need to run anything to follow the result. These steps are for readers who want to check it on their own
+computer. A successful run of `bash tools/run.sh all` ends with the comparison of step 6, which marks each check
+PASS.
+
 You need Python 3.10 or later, FFmpeg 5.1 or later (for step 2 only; the tool uses its option `-fps_mode`), and the
 packages in [`requirements.txt`](requirements.txt), in a fresh Python environment (the headless OpenCV package, which
-only the test for other videos needs, clashes with a normal `opencv-python` in the same environment):
+only the test for other videos needs, clashes with a normal `opencv-python` in the same environment). This command
+makes a separate Python environment in the folder `.venv`, switches to it, and installs the packages:
 `python3 -m venv .venv && . .venv/bin/activate && python3 -m pip install -r requirements.txt`. Run every command
 from this folder. `bash tools/run.sh quick` runs steps 1 to 4 (about 2 minutes), `bash tools/run.sh all` runs
 everything and ends with the comparison of step 6. The Python tools write only into `out/`.
@@ -451,8 +553,8 @@ python3 tools/fit_wiggle.py
 python3 tools/whole_clip.py
 ```
 
-**Step 4. A small search, a hold-out, the planted control and seed 0** (about 1 minute). Each command writes its
-own table in `out/`:
+**Step 4. A small search, a hold-out, the planted control and seed 0** (about 1 minute). Seed 0 is the top layer of
+a timeline, which the other searches leave out. Each command writes its own table in `out/`:
 
 ```bash
 python3 tools/search_wiggle.py                        # 7,500 candidates, each at the start frames of one noise cycle
@@ -570,7 +672,7 @@ searched for earlier descriptions of the noise table of `wiggle()`.
 | Grain | Fine random noise laid over a picture, to make it look like film or a sensor |
 | Machine code | The compiled form of a program, as it is stored in its files. It can be read without running the program |
 | Signed, unsigned | Two ways to read the same stored number: with or without negative values |
-| Variance | The mean squared distance of a series from its mean. "98 % of the variance" = what is left has 2 % of it |
+| Variance | The square of the standard deviation: the mean squared distance of a series from its mean. "98 % of the variance" = what is left has 2 % of it |
 | Noise table | The fixed list of 4,096 directions inside the program from which `wiggle()` takes its numbers |
 | Timeline (composition) | The After Effects sequence in which the video was put together; it has its own frame rate and start |
 | Start frame | A place in the wiggle's noise, not a frame of the video: the frame of the After Effects timeline (and so the place in the noise) that lines up with the video's first frame (36 here). A search tries every start frame of one cycle of the noise |
@@ -578,10 +680,14 @@ searched for earlier descriptions of the noise table of `wiggle()`.
 | Relative | A candidate that runs through the same stretch of the noise as the best one, or its neighbor |
 | Hold-out | A test on frames that the search did not use |
 | Odd-even step | A fixed difference between the mean of the odd frames and the mean of the even frames |
-| Cycle of the noise | The stretch after which a wiggle repeats: 4,096 units of the noise, 4096 / freq seconds (341 s at 12 Hz). One cycle holds about 8,000 start frames at 12 or 13 Hz |
+| Cycle of the noise | The stretch after which a wiggle repeats: 4,096 units of the noise, 4096 / freq seconds (341 s at 12 Hz). The noise is a grid of 4,096 cells, and a wiggle moves through `freq` cells a second. One cycle holds about 8,000 start frames at 12 or 13 Hz |
 | Clock | The frame rate of the timeline and the time inside each frame at which the wiggle is sampled |
 | Chance level | The best value that unrelated settings, or randomized copies of the measurement, reach in the same search |
-| Randomized copy (scrambled phases) | A copy of the measured series with the same spectrum but its Fourier phases made random: it has the same mix of slow and fast motion and no real shape |
+| Randomized copy (scrambled phases) | A copy of the measured series with the same spectrum but its Fourier phases made random: it has the same mix of slow and fast motion and no real shape. In plain words: the same amount of motion at each speed, with the timing of each part shuffled |
+| Bit | One yes-or-no answer. Here, a measure of agreement: each bit halves the chance that luck reaches it, so 10 bits is about 1 in 1,000 ("How strong is this?") |
+| Independent samples | The number of values that count as separate pieces of evidence. Neighboring frames are tied together, so the 240 frames count as about 90 to 280, depending on the rhythm of the candidate |
+| Robust SD | A standard deviation that a few wild values do not inflate (here 1.4826 times the median absolute deviation) |
+| Perlin noise | Ken Perlin's noise function of 1985, the noise that `wiggle()` reads |
 | Power check | A test of the test: the drone's wiggles are added to another video, and the test must then find them. A control without power says little |
 | Phase correlation | A standard way to find how far one picture is shifted against another, from their Fourier transforms |
 | CPU emulator | A program that executes the machine code of another processor, here to run one routine of After Effects without the application |

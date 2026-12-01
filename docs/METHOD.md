@@ -23,16 +23,29 @@ picture shakes ([`audit/Audit.md`](../audit/Audit.md), "Grain timing and motion"
 
 ## 2. The search ([`tools/search_wiggle.py`](../tools/search_wiggle.py))
 
-A candidate is a property, a seed, a frequency and a frame rate ([`ALGORITHM.md`](ALGORITHM.md), section 4). The wiggle of a
-candidate repeats after 4096 / frequency seconds, that is 4096 x frame rate / frequency frames. The search computes
-that many frames and lays the measured 240 frames on every start frame of them. (A start frame is a place in the
-wiggle's noise, not a frame of the video: the frame of the wiggle's timeline that lines up with the video's first
-frame.) **This is not every start time.**
-The sampled frames repeat exactly only after a whole number of frames: at 23.976 frames a second, after 8,192,000
-frames at 12 Hz and 98,304,000 at 13 Hz (audit). Starts far beyond the scanned cycle can fit nearly as well: frame
-98,242 gives 0.974 and 0.907. At exactly 24 frames a second the two wiggles repeat
-together after 98,304 frames, so start frame 98,340 gives the same shake as 36. The scan is complete for the first cycle of
-the noise only. The grain of the video rejects those far starts (section 4).
+What this section shows: how the two settings were found. The search tries every candidate at every start frame of
+one cycle of the noise, and keeps the best correlation.
+
+A candidate is a property, a seed, a frequency and a frame rate ([`ALGORITHM.md`](ALGORITHM.md), section 4). A
+property is a value of a layer, such as a rotation; each property has a number inside the program, its property
+number. The seed picks which stretch of the noise a wiggle uses. The wiggle of a candidate repeats after 4096 /
+frequency seconds, that is 4096 x frame rate / frequency frames. The search computes that many frames and lays the
+measured 240 frames on every start frame of them. (A start frame is a place in the wiggle's noise, not a frame of the
+video: the frame of the wiggle's timeline that lines up with the video's first frame.) **This is not every start
+time.**
+
+Why not: one cycle is not a whole number of frames (at 12 Hz and 23.976 frames a second it is 8,183.8 frames). So
+each later cycle is read at slightly different points, and the sampled frames repeat exactly only after a whole
+number of frames: at 23.976 frames a second, after 8,192,000 frames at 12 Hz and 98,304,000 at 13 Hz (audit). Starts
+far beyond the scanned cycle can fit nearly as well: frame 98,242 gives 0.974 and 0.907. At exactly 24 frames a
+second the two wiggles repeat together after 98,304 frames, so start frame 98,340 gives the same shake as 36. The
+scan is complete for the first cycle of the noise only. The grain of the video rejects those far starts (section 4).
+
+What this means: the far starts are the same two wiggles about 68 minutes later on the timeline. Both wiggles come
+back to the same place in their noise after 4,096 seconds (12 cycles at 12 Hz, 13 cycles at 13 Hz). That is the
+98,304 frames above at 24 frames a second (98,340 = 36 + 98,304), and about 98,206 frames at 23.976, so start frame
+98,242 (= 36 + 98,206) reads almost, but not exactly, the same values as 36. The far starts do not change which
+wiggles fit; they leave open only where on the timeline the video starts.
 
 | Searched | Values |
 |---|---|
@@ -66,15 +79,21 @@ and the Position search with the 2014 noise. A search of the rest after the two 
 2 to 32, three parts, seeds 1 to 6, every 0.5 Hz to 30 Hz) found no third wiggle. The free searches on other videos
 use a smaller grid (7,500 settings, 2014 noise only); the full grid was not run on them (section 5).
 
-**Relatives.** A candidate with the same frequency for each frame (12 Hz at 24 fps, 15 Hz at 30 fps, 12.5 Hz at
-25 fps) and the same seed runs through the same stretch of the noise, on any of the neighbor properties (X
-Rotation, Y Rotation and Zoom have the numbers 10, 11 and 12, which are close in the noise). A seed that differs
-by 1 runs through the neighbor stretch. These relatives score high too (up to 0.95). The search output lists them
-apart from all other candidates, whose largest value is the chance level: 0.47 (up-down) and 0.50 (left-right) of
-about 300,000. On 15 randomized copies of the measurement (the same spectra, scrambled phases) the audit's full
-search reached 0.507 at most, so 0.50 is not a ceiling of chance.
+**Relatives.** Some candidates are near copies of the best one: they read the same stretch of the noise, or the
+stretch next to it, by another route. So they are not used for the chance level. In detail: a candidate with the
+same frequency for each frame (12 Hz at 24 fps, 15 Hz at 30 fps, 12.5 Hz at 25 fps: one cycle in two frames) and the
+same seed runs through the same stretch of the noise, on any of the neighbor properties (X Rotation, Y Rotation and
+Zoom have the property numbers 10, 11 and 12, which are close in the noise). A seed that differs by 1 runs through
+the neighbor stretch. These relatives score high too (up to 0.95). The search output lists them apart from all other
+candidates, whose largest value is the chance level: 0.47 (up-down) and 0.50 (left-right) of about 300,000. On 15
+randomized copies of the measurement (the same spectra, scrambled phases) the audit's full search reached 0.507 at
+most, so 0.50 is not a ceiling of chance.
 
 ## 3. The test with fixed settings ([`tools/fit_wiggle.py`](../tools/fit_wiggle.py))
+
+What this section shows: what is chosen and what is fitted. The search chose the settings, and they are then fixed.
+Only five numbers are fitted for each direction: two sizes and a slow drift (a parabola). The shape of the wiggle is
+not fitted.
 
 | Value | Status | Where it comes from |
 |---|---|---|
@@ -89,49 +108,71 @@ So five numbers are fitted for each direction of 240 frames; the shape of the wi
 frame. So the match is frame by frame, with the gains, the drift and the clock fitted; it is not an exact match of
 the program's numbers.
 
-**Why two sizes for each direction?** Each measured edge is slanted, so it also moves a little when the picture
-moves in the other direction. The wing edge has a slope of 0.073; with the fitted left-right size of 1.61 px that
-predicts 0.12 px of the 13 Hz wiggle in the wing's height, and the fit gives 0.15. The nose edge has a slope of
-0.22, which predicts 0.53 px of the 12 Hz wiggle; the fit gives 0.34 (the right sign, two thirds of the size).
+**Two clocks, and the numbers that go with them.** The search held the sampling time at the frame time and found
+23.976 frames a second. With that clock each wiggle alone gives 0.98 and 0.91 (section 2), and the fit of this
+section, with both wiggles in each direction, gives 0.99 and 0.94. A later test found that 24 frames a second,
+sampled a quarter of a frame late, is better (section 4, "The clock"): the fit then gives 0.997 and 0.951. The tools
+keep 23.976 so that the published numbers stay checkable (section 5, "The frame rate").
+
+**Why two sizes for each direction?** Short answer: each measured edge is slanted, so each direction also picks up a
+small share of the other wiggle, and the fit gives that share its own size. In detail: each measured edge is
+slanted, so it also moves a little when the picture moves in the other direction. The wing edge has a slope of
+0.073; with the fitted left-right size of 1.61 px that predicts 0.12 px of the 13 Hz wiggle in the wing's height,
+and the fit gives 0.15. The nose edge has a slope of 0.22, which predicts 0.53 px of the 12 Hz wiggle; the fit gives
+0.34 (the right sign, two thirds of the size).
 
 ## 4. The controls
 
-- **Wrong start frames.** All other start frames of one period, with the same settings: the largest r is 0.33
-  (up-down, of 8,178) and 0.29 (left-right, of 7,549), against 0.98 and 0.91. Start frames 34, 35, 37 and 38 are
-  left out of that count: they are neighbors of the right one and score 0.09 to 0.41. Outside that cycle, frame
-  98,242 fits nearly as well; over three hours of starts frame 36 is seventh on each axis alone and first when
-  both axes need the same start (audit). The grain of the video fits at offset 36 (0.12) and not at those far
-  starts (0.01 to 0.03; audit).
+What this section shows: tests that could have broken the match. Each point names the test, then gives its result.
+
+- **Wrong start frames.** Only start frame 36 fits in one cycle. All other start frames of one period, with the same
+  settings: the largest r is 0.33 (up-down, of 8,178) and 0.29 (left-right, of 7,549), against 0.98 and 0.91. Start
+  frames 34, 35, 37 and 38 are left out of that count: they are neighbors of the right one and score 0.09 to 0.41.
+  Outside that cycle, frame 98,242 fits nearly as well (the same wiggles about 68 minutes later on the timeline;
+  section 2); over three hours of starts frame 36 is seventh on each axis alone and first when both axes need the
+  same start (audit). The grain of the video fits at offset 36 (0.12) and not at those far starts (0.01 to 0.03;
+  audit).
 - **Each half of the clip.** Start frame 36 is first in frames 0-119 and in frames 120-239, in both directions.
 - **A hold-out.** The search on frames 0-119 only finds the same settings; `fit_wiggle.py` then shows r 0.96 and
   0.95 on frames 120-239 with those settings. (With 120 frames the chance level of the search is higher: 0.65.)
-- **Wrong settings.** One setting changed at a time: 12.1 Hz for 12.0 gives 0.36; seed 2 for seed 1 gives 0.34; 25
-  frames a second gives 0.02. The property number is not sharp: 9, 10 and 11 give 0.95, 0.98 and 0.93, for the
+- **Wrong settings.** A small change of the frequency, the seed or the frame rate breaks the fit. One setting
+  changed at a time: 12.1 Hz for 12.0 gives 0.36; seed 2 for seed 1 gives 0.34; 25 frames a second gives 0.02. The
+  property number is not sharp: 9, 10 and 11 give 0.95, 0.98 and 0.93, for the
   reason given under "Relatives". Seeds larger by 40,960,000 give the same numbers exactly, and property number
   30,289 fits nearly as well (audit): the settings describe a stretch of the noise more securely than a layer.
-- **The clock.** `fit_wiggle.py`, section 5. For each frame rate the sampling time (a part of a frame) and the
-  sizes are fitted on the frame steps of frames 0-119, and the steps of frames 120-239 are predicted with nothing
-  more fitted. 24.000 frames a second, 0.25 frame late, predicts them with 0.07 and 0.11 px; 23.976 with 0.22
-  and 0.22 px: two to three times better (three times up-down, two times left-right). So the timeline most likely
-  ran at 24, the rate of the file. The search found 23.976 because it held the sampling time at the frame time.
-  Found by the audit; the tool here repeats it.
-- **Later frames** ([`tools/whole_clip.py`](../tools/whole_clip.py)). The same settings and the clock of 24 frames
-  a second, sampled 0.25 frame late, with nothing fitted, against the general measure of
-  [`tools/test_other_video.py`](../tools/test_other_video.py) over frames 0-1679, in windows of 120 frames. Each
-  window gets every start frame of one noise cycle (8,192 up-down, 7,562 left-right). Steps that the phase
-  correlation got wrong, more than 6 robust SDs (1.4826 times the median absolute deviation) from the window's
-  median, are left out, in the same way for every start frame (0 to 5 steps in the windows with a match). Up-down,
-  start frame 36 is first in nine windows: 0-239, 360-959 and 1080-1319 (r 0.91, 0.98, 0.61, 0.56, 0.77, 0.83,
-  0.90, 0.78, 0.71; the best other start in each window reaches 0.46 to 0.61). Left-right it is first in seven:
-  0-239, 360-479, 600-959 and 1080-1199 (r 0.78, 0.93, 0.19, 0.45, 0.31, 0.47, 0.77). Windows 240-359, 960-1079
-  and 1320-1679 give nothing: the picture cuts or barely moves there, or the measure fails. Other computers give the
-  same windows, and r within about 0.1: in window 1080-1199 two of GitHub's machines gave 0.68 and 0.80 up-down, where
-  ours gives 0.78, because one large step falls on one side or the other of the rule (corrected on 30 November 2026;
-  this point said "r within 0.07"). Without leaving out the wrong steps, one step of tens or hundreds of px decided
-  some windows, and which ones differed between computers: GitHub's run of 30 November failed on window 1200-1319. With the clock of the
-  other tools (23.976 at the frame time) start frame 36 is lost after about frame 720, because the two clocks
-  drift apart by 0.001 frame for each frame. Found by the AgentAshton review (an AI critic); the windows of the
-  PASS line were chosen from our run, so this is a map, not a test set in advance.
+- **The clock.** Result: 24 frames a second, sampled a quarter of a frame late, predicts held-out frames two to
+  three times better than 23.976. `fit_wiggle.py`, section 5. For each frame rate the sampling time (a part of a
+  frame) and the sizes are fitted on the frame steps of frames 0-119, and the steps of frames 120-239 are predicted
+  with nothing more fitted. 24.000 frames a second, 0.25 frame late, predicts them with 0.07 and 0.11 px; 23.976
+  with 0.22 and 0.22 px: two to three times better (three times up-down, two times left-right). So the timeline most
+  likely ran at 24, the rate of the file. The search found 23.976 because it held the sampling time at the frame
+  time. Found by the audit; the tool here repeats it.
+- **Later frames** ([`tools/whole_clip.py`](../tools/whole_clip.py)). Result: with nothing fitted, start frame 36
+  comes first in 9 of the 14 windows of frames 0-1679 up-down and in 7 of 14 left-right; 7 and 5 of them are later
+  windows, after frame 239.
+  The same settings and the clock of 24 frames a second, sampled 0.25 frame late, are tested with nothing fitted,
+  against the general measure of [`tools/test_other_video.py`](../tools/test_other_video.py) over frames 0-1679, in
+  windows of 120 frames. Each window gets every start frame of one noise cycle (8,192 up-down, 7,562 left-right).
+  - **Where 36 is first.** Up-down, start frame 36 is first in nine windows: 0-239, 360-959 and 1080-1319 (r 0.91,
+    0.98, 0.61, 0.56, 0.77, 0.83, 0.90, 0.78, 0.71; the best other start in each window reaches 0.46 to 0.61).
+    Left-right it is first in seven: 0-239, 360-479, 600-959 and 1080-1199 (r 0.78, 0.93, 0.19, 0.45, 0.31, 0.47,
+    0.77). Windows 240-359, 960-1079 and 1320-1679 give nothing: the picture cuts or barely moves there, or the
+    measure fails.
+  - **Wrong steps are left out.** The measure finds each step with phase correlation (a standard way to find how far
+    one picture is shifted against another), and it sometimes gets a step badly wrong. Steps that the phase
+    correlation got wrong, more than 6 robust SDs (1.4826 times the median absolute deviation; one wild step cannot
+    inflate it) from the window's median, are left out, in the same way for every start frame (0 to 5 steps in the
+    windows with a match). Without leaving out the wrong steps, one step of tens or hundreds of px decided some
+    windows, and which ones differed between computers: GitHub's run of 30 November failed on window 1200-1319.
+  - **Other computers.** They give the same windows, and r within about 0.1. In window 1080-1199 two of GitHub's
+    machines gave 0.68 and 0.80 up-down, where ours gives 0.78, because one large step falls on one side or the
+    other of the rule (corrected on 30 November 2026; this point said "r within 0.07"). So on the computers tried,
+    the windows where 36 comes first are the same; only the size of r in a window differs.
+  - **The clock matters.** With the clock of the other tools (23.976 at the frame time) start frame 36 is lost after
+    about frame 720, because the two clocks drift apart by 0.001 frame for each frame.
+  - **Who found it, and what kind of evidence it is.** Found by the AgentAshton review (an AI critic that argues the
+    view that the videos are authentic; not a person; README, "Status"); the windows of the PASS line were chosen
+    from our run, so this is a map, not a test set in advance.
 - **Seed 0.** The searches began at seed 1, because we first read the seed as the layer number (it is the layer
   number minus 1, so the top layer has seed 0). A run with seed 0 on all 8 properties finds only a relative of
   the up-down setting: X Rotation, 12 Hz, start frame 37, r 0.72. (One step of the seed moves a 12 Hz wiggle
@@ -139,11 +180,13 @@ predicts 0.12 px of the 13 Hz wiggle in the wing's height, and the fit gives 0.1
   Left-right, seed 0 gives at most 0.44.
 - **The other version of the program.** The 2026 noise with the same settings: 0.57 and 0.70.
 - **Another property.** Position and Anchor Point, seeds 1 to 300: nothing above 0.55.
-- **A planted wiggle.** The measurement is replaced by a known wiggle of another kind (Position, seed 7, 12 Hz at
-  24 fps, another start frame), mixed with unrelated motion, a drift and noise. With half of the power unrelated
-  the search finds it in both directions (r 0.70 and 0.67) in our trial, and in 9 of 10 random trials of the
-  audit. With three quarters unrelated it finds it in one direction in our trial, and in both in 2 of 10 trials
-  of the audit.
+- **A planted wiggle.** This tests the search itself: can it find a wiggle that it was not told about? Result: in 9
+  of 10 trials when the unrelated motion is as strong as the wiggle, and in both directions in only 2 of 10 when it
+  is three times as strong. The measurement is replaced by a known wiggle of another kind (Position, seed 7, 12 Hz
+  at 24 fps, another start frame), mixed with unrelated motion, a drift and noise. With half of the power unrelated
+  the search finds it in both directions (r 0.70 and 0.67) in our trial, and in 9 of 10 random trials of the audit.
+  With three quarters unrelated it finds it in one direction in our trial, and in both in 2 of 10 trials of the
+  audit.
 - **The same start from another effect.** The first video frame is frame 36 of the timeline here. The grain of
   the same video gives the same 36 (the other repository). That 36 was known before the shake search, and the same
   AI agents did both searches. Within the first cycle of the noise the shake alone picks 36 of about 8,000 starts;
@@ -165,8 +208,9 @@ predicts 0.12 px of the 13 Hz wiggle in the wing's height, and the fit gives 0.1
   camera shake (a tilt and a pan). The neighbor numbers 9 and 12 (Time Remap, Zoom) fit nearly as well, so the
   numbers alone do not exclude them.
 - **Two seeds.** Seed 1 and seed 2 can be the second and the third layer of the timeline (for example a camera
-  and the layer that carries it, under one other layer) or two calls of `seedRandom()`. The video does not say
-  which.
+  and the layer that carries it, under one other layer) or two calls of `seedRandom()`. (A layer is one item of the
+  After Effects timeline; layers are numbered from 1 at the top, and a wiggle's seed is its layer's number minus 1.
+  `seedRandom()` is an expression call that gives the seed directly.) The video does not say which.
 - **The frame rate.** 24 frames a second with a quarter-frame shift is the better model (section 4, "The clock").
   The tools of this repository still compute the settings as the search found them (23.976 at the frame time),
   so that the published numbers stay checkable; only `tools/whole_clip.py` uses 24. Their fits of frames 0-239
@@ -182,7 +226,9 @@ predicts 0.12 px of the 13 Hz wiggle in the wing's height, and the fit gives 0.1
   shape (a few hundredths of a pixel) beyond a plain shift of the picture.
 - **The version.** CC 12.2.1 (Mac) was read for 2014; the audit also ran the noise routines of the Mac and the
   Windows build of CC 12.2.1 in a CPU emulator. CC 2014 (June 2014) changed the noise, and CC 2014.2 (13.2) still
-  has the old noise behind a debug setting, so the noise does not date the file.
+  has the old noise behind a debug setting, so the noise does not date the file. In other words: the match needs the
+  old noise, and a later version still contains the old noise code. Whether a user could turn that setting on is not
+  known, so the noise alone cannot tell when the file was made.
 - **The check against the running program covers the 2026 version only.** The rebuilt 2026 version was written
   twice from the machine code, by two AI agents separately, with the same numbers, and it gives the values of
   After Effects 26.5 itself in 78 of 78 tested cases ([`ALGORITHM.md`](ALGORITHM.md), section 6). For 2014, the
@@ -200,17 +246,19 @@ predicts 0.12 px of the 13 Hz wiggle in the wing's height, and the fit gives 0.1
   reaches 0.64 and 0.67 on other videos, against 0.93 and 0.83 on the drone video. Not done: the full grid (150,000
   settings, both noise tables) on the windows with power, and a planted wiggle with other settings that the free
   search must find there ([`RESPONSES.md`](RESPONSES.md)).
-- **The scene under the shake (a proposed test, not done).** A wiggle on the timeline's own camera moves the
-  picture by an angle; the picture then moves by more pixels when the scene is zoomed in. A shake laid on a
-  finished, flat picture keeps one pixel size. So: measure the zoom of the scene in each window, apart from the
-  shake (for example from the length of the airliner or the scale of the cloud texture), and fit the size of the
-  wiggle against it. One angle for the whole clip would put the shake on the comp's camera, under its zoom; one
-  pixel size across zoom changes would mean that a finished picture was shaken. Amplitudes set by keyframes could
-  imitate either, so the test must also look for steps that do not follow the zoom. A second test: whether the
-  zoomed views hold more detail than a digital zoom of the wide view can. Since done in part: the stabilization
-  ([`STABILIZE.md`](STABILIZE.md)) measured the wiggle's pixel size in each stretch, and it grows about 40 times into
-  the close views, so the shake does not have one pixel size. The zoom of the scene apart from the shake was not
-  measured (the scene measures failed; [`STABILIZE.md`](STABILIZE.md), "What did not work"), so a zooming 3D camera and
-  a shaken picture enlarged afterwards both still fit ([`AFTER_EFFECTS_3D_2014.md`](AFTER_EFFECTS_3D_2014.md),
-  section 3).
+- **The scene under the shake (a proposed test, not done).** The question: was the shake put on the timeline's
+  camera, or on a finished picture? Status: the shake does not have one pixel size, but both answers still fit.
+  - **The idea.** A wiggle on the timeline's own camera moves the picture by an angle; the picture then moves by more
+    pixels when the scene is zoomed in. A shake laid on a finished, flat picture keeps one pixel size.
+  - **The test.** Measure the zoom of the scene in each window, apart from the shake (for example from the length of
+    the airliner or the scale of the cloud texture), and fit the size of the wiggle against it. One angle for the
+    whole clip would put the shake on the comp's camera, under its zoom; one pixel size across zoom changes would
+    mean that a finished picture was shaken. Amplitudes set by keyframes could imitate either, so the test must also
+    look for steps that do not follow the zoom. A second test: whether the zoomed views hold more detail than a
+    digital zoom of the wide view can.
+  - **Since done in part.** The stabilization ([`STABILIZE.md`](STABILIZE.md)) measured the wiggle's pixel size in
+    each stretch, and it grows about 40 times into the close views, so the shake does not have one pixel size. The
+    zoom of the scene apart from the shake was not measured (the scene measures failed;
+    [`STABILIZE.md`](STABILIZE.md), "What did not work"), so a zooming 3D camera and a shaken picture enlarged
+    afterwards both still fit ([`AFTER_EFFECTS_3D_2014.md`](AFTER_EFFECTS_3D_2014.md), section 3).
 - **The two videos.** The satellite video was not tested here, so whether one timeline made both videos is open.

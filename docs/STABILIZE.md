@@ -33,9 +33,17 @@ and nothing else is done to it: no tracking of the picture, no smoothing, no oth
   airliner's steps with the wiggle's steps (section "The zoom"), so they assume the wiggle. But they cannot supply the
   timing or the direction of the shake.
 
-In numbers (`python3 tools/stabilize.py control`): of the offsets' frame-to-frame motion, the changes of the zoom give
-0.25 px RMS out of 16.9 px up-down, and 0.15 px out of 12.0 px left-right (0.02 % of the variance); the rest is the
-wiggle. And with the zoom kept exactly as it is, of the candidates below only the 2014 wiggle removes the shake:
+In numbers (`python3 tools/stabilize.py control`):
+
+- **The zoom adds almost no motion of its own.** Of the offsets' frame-to-frame motion, the changes of the zoom give
+  0.25 px RMS out of 16.9 px up-down, and 0.15 px out of 12.0 px left-right (0.02 % of the variance); the rest is
+  the wiggle.
+- **Only the right wiggle removes the shake.** With the zoom kept exactly as it is, of the candidates below only the
+  2014 wiggle removes the shake: it leaves 18 % of it. Every wrong wiggle in the table leaves more shake than doing
+  nothing.
+
+The measure in the table is how much the airliner still jumps up and down from one frame to the next: for each of 16
+windows of 48 frames, the standard deviation (SD) of its up-down frame steps, and then the median of the 16 windows.
 
 | What is applied (the same zoom and sizes in every row) | The airliner's up-down shake that is left: median SD of its frame steps, 16 windows of 48 frames |
 |---|---:|
@@ -104,17 +112,27 @@ offset_y(f) = zoom(f) x  2.426 px x wiggle(12 Hz, X Rotation, seed 1, 2014 noise
 stabilized frame f = the original frame f moved by (-offset_x, -offset_y)
 ```
 
+For example, frame 100 is in the wide shot, so its zoom is 1. Its time is t = (100 + 36 + 0.25) / 24 = 5.677 s. So
+its up-down offset is 2.426 px times the value of the 12 Hz wiggle at 5.677 s, and the frame is moved back by that.
+
 **One unit of a wiggle** is the value of `wiggle()` with amplitude 1, which stays within about ±1. The two sizes,
 2.426 px and -1.630 px, are how far the wing (up-down) and the nose (left-right) move for one unit of each wiggle in
-the wide shot, frames 0-239. They are in pixels of the 1280 × 720 video. They come from the fit of
-[`tools/fit_wiggle.py`](../tools/fit_wiggle.py) on the measured edges ([`data/measured_shake.csv`](../data/measured_shake.csv)),
-run with the clock above. The README's sizes, 2.406 px and -1.606 px, come from the same fit with the clock of 23.976
-frames a second at the frame time; the clock above fits the edges a little better (r 0.997 and 0.951 against 0.989
-and 0.940). That fit also gives each direction a small share of the other wiggle (0.14 px and -0.35 px). It comes from
-the slant of the measured edges ([`METHOD.md`](METHOD.md), "Why two sizes for each direction?"), not from the motion
-of the picture, so it is left out here. The frame is moved with sub-pixel accuracy (Lanczos interpolation).
+the wide shot, frames 0-239. They are in pixels of the 1280 × 720 video.
+
+- **Where the sizes come from.** The fit of [`tools/fit_wiggle.py`](../tools/fit_wiggle.py) on the measured edges
+  ([`data/measured_shake.csv`](../data/measured_shake.csv)), run with the clock above.
+- **Why the README has other sizes.** The README uses the clock that the search found, so its sizes differ a little.
+  The README's sizes, 2.406 px and -1.606 px, come from the same fit with the clock of 23.976 frames a second at the
+  frame time; the clock above fits the edges a little better (r 0.997 and 0.951 against 0.989 and 0.940).
+- **What is left out.** That fit also gives each direction a small share of the other wiggle (0.14 px and
+  -0.35 px). It comes from the slant of the measured edges ([`METHOD.md`](METHOD.md), "Why two sizes for each
+  direction?"), not from the motion of the picture, so it is left out here.
+- **Sub-pixel moves.** The frame is moved with sub-pixel accuracy (Lanczos interpolation).
 
 ### Is it continuous from frame to frame?
+
+In short: the clock runs on without a break, and the wiggle is a smooth curve. But each frame takes one point of that
+curve, and neighboring points can be far apart, so the shake jumps from frame to frame. The figure below shows it.
 
 **The time is one continuous timeline.** Every frame from 0 to 1488 uses the same clock, t = (f + 36 + 0.25) / 24 s.
 There is no restart, no time shift for any stretch, and no time fitted to any section.
@@ -135,14 +153,19 @@ Dots: the value used for each frame.*
 **The zoom changes in a few steps.** The offset is the zoom times that curve, so where the zoom jumps, the offset jumps
 with it. The zoom changes by a median of 0.14 % from one frame to the next. It changes by more than 5 % at the two
 fitted steps, frame 587 (+32 %; from the zoom alone the offset moves by up to 7.9 px there) and frame 719 (-7 %), and at
-five places inside measured stretches where the measured value moves by 5-10 % (frames 598, 1192, 1212, 1224 and
-1406). These numbers come from `python3 tools/stabilize.py control`.
+five places inside measured stretches where the measured zoom moves by 5-10 % from one frame to the next (frames 598,
+1192, 1212, 1224 and 1406). These numbers come from `python3 tools/stabilize.py control`.
 
 ## The zoom
 
 The camera zooms in and out, and the shake in pixels grows with the zoom. At 18 times the zoom of the wide shot, the
 same wiggle moves the picture 18 times as many pixels. So each frame needs its zoom. No record of the original
-project exists, so the zoom was measured with the airliner:
+project exists, so the zoom was measured with the airliner.
+
+In one sentence: where the airliner can be seen, its up-down jumps from frame to frame are compared with the
+wiggle's; their ratio, divided by the wide shot's ratio (2.426 px), gives the zoom. This uses the wiggle, so the
+numbers "after" in the section "Result" are not an independent test. But the zoom gives only the size of the shake,
+never its timing or its direction (section "What is applied, and nothing else"). How it was done:
 
 - The airliner was tracked in every frame: the largest bright blob in the picture, its brightness-weighted center.
 - In a window of 33 frames around each frame, its up-down frame steps were compared with the steps of the up-down
@@ -190,14 +213,18 @@ repeat them):
 - **A whole-frame motion measure** (phase correlation between frames). The grain is fixed to the screen and does not
   shake, so it pulls the measure toward zero. In the wide shot it read about half the shake that the wing edge gives
   (1.23 px against 2.41 px), and about zero in empty sky.
-- **The zoom from the scene itself.** A Fourier-Mellin scale measure and a brute-force scale search both failed their
-  own tests on this video: the grain dominates the fine detail, and low-contrast cloud matches any scale. The
-  airliner's length cannot serve either: it grows about 15 times from frames 360-432 to frame 1104, while the zoom
-  measured from the shake grows about 7.5 times. Its distance can change, so its length mixes size and zoom.
+- **The zoom from the scene itself.** A Fourier-Mellin scale measure (a method that compares two pictures to find
+  their difference of scale) and a brute-force scale search both failed their own tests on this video: the grain
+  dominates the fine detail, and low-contrast cloud matches any scale. The airliner's length cannot serve either: it
+  grows about 15 times from frames 360-432 to frame 1104, while the zoom measured from the shake grows about 7.5
+  times. Its distance can change, so its length mixes size and zoom.
 - **One fit of both directions together** made some windows worse (correlation after -0.5): the airliner's sideways
   motion inflated the left-right size.
 
 ## Result
+
+**The test is the column "Before". The column "After" is not an independent test.** Why: "What this check shows",
+below the table.
 
 `python3 tools/stabilize.py check` tracks the airliner again in the stabilized video, and measures the wing and nose
 edges of the wide shot with the method of step 2 of the [README](../README.md). "SD" is the standard deviation; "fast
@@ -242,14 +269,18 @@ end of a stretch.*
 
 ## Do it in After Effects 2026
 
+What this section shows: the same stabilization made in After Effects itself. Today's After Effects cannot make the
+2014 wiggle, so a script types in the offsets, one key for each frame. In a run in After Effects 26.5, given the same
+offsets, its render matched the Python render to the limit of the measure.
+
 The script applies exactly the offsets above, zoom(f) x size x the 2014 wiggle, as one Position key on each frame,
 and nothing else: no tracker, no stabilizer effect, no smoothing.
 
 After Effects 2026 cannot make these offsets with its own `wiggle()`. Its noise table changed after CC 12.2.1
 (January 2014) and before 2025. With these settings the 2014 and the 2026 wiggles correlate at -0.57 and -0.72 over
-frames 0-239 (-0.63 and -0.69 over frames 0-1488): alike in parts, but far from the same numbers. So the offsets come
-from the Python rebuild of the 2014 function, [`tools/ae_wiggle.py`](../tools/ae_wiggle.py), and a script puts them
-into After Effects as Position keys.
+frames 0-239 (-0.63 and -0.69 over frames 0-1488): alike in parts (a negative r means partly the same shape, upside
+down), but far from the same numbers. So the offsets come from the Python rebuild of the 2014 function,
+[`tools/ae_wiggle.py`](../tools/ae_wiggle.py), and a script puts them into After Effects as Position keys.
 
 **Run in After Effects 26.5 on 30 November 2026** (by Mick West). The script set the 1,489 keys, read them back to
 0.00003 px, and rendered the comp in 20 s. That render matches the Python render (`python3 tools/stabilize.py compare
@@ -261,9 +292,9 @@ into After Effects as Position keys.
 | Frame mapping | 1,485 of 1,489 frames match the same frame best; frames 811, 813, 935 and 973 match a neighbor about as well, because the source frames there are almost the same (0.3-0.5 gray levels apart) |
 | `check` on the render: wing edge; airliner, 16 windows | 0.93 px to 0.08 px; correlation with the wiggle median -0.03 after (Python render: -0.04) |
 
-The shifts are at the measuring limit: a control between two Python renders whose offsets differed by up to 0.36 px
-gave the same median and 95th percentile. The two renders differ by interpolation (bicubic in After Effects, Lanczos in
-Python) and encoding. If you run the script with another version of After Effects, please report the result
+The shifts are at the measuring limit. A control shows this: two Python renders whose offsets differed by up to
+0.36 px gave the same median and 95th percentile. The two renders differ by interpolation (bicubic in After Effects,
+Lanczos in Python) and encoding. If you run the script with another version of After Effects, please report the result
 ([`CONTRIBUTING.md`](../CONTRIBUTING.md)).
 
 **Step 1: make the offsets and the script.** From this folder:

@@ -6,29 +6,51 @@ and how much agreement the shake of the drone video has with `wiggle()`. Every n
 [`tools/information.py`](../tools/information.py), from [`data/measured_shake.csv`](../data/measured_shake.csv), the
 rebuilt `wiggle()` and the outputs of the repository's searches.
 
-**Corrected on 30 November 2026.** The first version of this page counted every candidate with one pooled number of
-independent samples (about 180). It gave the match 414 bits up-down and 230 left-right, 378 and 194 above chance.
-But the number of independent samples depends on the frequency and frame rate of the candidate, and it can be as
-low as about 90. Counted that way, the match holds about 200 bits in each direction, and 157 and 78 bits more than
-chance can give to all our searches. The conclusion does not change; the numbers do ([`CHANGES.md`](../CHANGES.md)).
+Three words that this page uses often:
+
+- **Candidate:** one guess that a search tries: one setting of `wiggle()` (a property, a seed, a frequency and a
+  frame rate) at one start frame. A start frame is a place in the wiggle's noise, not a frame of the video
+  (section 1).
+- **Bit:** the unit of information. One bit is the answer to one yes-or-no question. Each bit of agreement halves the
+  chance that luck gives it.
+- **Independent samples:** how many separate measurements the 240 measured values are worth. It is measured from
+  chance, and depends on the candidate's rhythm: about 90 to 280. Slow, smooth wiggles count as fewer, because their
+  neighboring values are alike (section 2).
+
+**Corrected on 30 November 2026.** The first version of this page gave every candidate the same number of
+independent samples: one pooled number (about 180). With it, the match held 414 bits up-down and 230 left-right, 378
+and 194 above chance. But the number of independent samples depends on the frequency and frame rate of the
+candidate, and it can be as low as about 90. Fewer samples give fewer bits. Counted that way, the match holds about
+200 bits in each direction, and 157 and 78 bits more than chance can give to all our searches. These smaller numbers
+are the ones to use. The conclusion does not change; the numbers do ([`CHANGES.md`](../CHANGES.md)).
 
 ## In short
+
+**Luck can give all our searches together at most about 41 bits of agreement. The match holds about 200 bits in
+each direction.**
 
 - A search does not make agreement. It only chooses the best of the candidates that it tries.
 - Information is counted in bits. One bit is the answer to one yes-or-no question.
 - If the shake has nothing to do with the candidates, the best of N candidates reaches about log2(N) bits by
-  chance. A much higher value is very unlikely: the chance of I bits is at most about N x 2^-I.
-- Our searches tried at most about 10^11 candidate series in each direction of the shake. With 4 bits more for the
-  free sign of the correlation and the choices of the analysis, chance gives them about 41 bits at most.
+  chance. A much higher value is very unlikely: the chance of I bits is at most about N x 2^-I. In words: each bit
+  above log2(N) halves the chance. For example, the best of 8 candidates is expected near log2(8) = 3 bits, and the
+  chance that it reaches 10 bits is at most 8 x 2^-10, or 1 in 128.
+- Our searches tried at most about 10<sup>11</sup> candidate series in each direction of the shake. With 4 bits
+  more for the free sign of the correlation and the choices of the analysis, chance gives them about 41 bits at most.
+- **An analogy.** Think of each candidate as a person who throws a coin until it shows tails. One person throws I
+  heads in a row with a chance of 2^-I. In a crowd of N people, the longest run is near log2(N) heads. Our searches
+  are a crowd of about 10<sup>11</sup> people, with a longest run near 36.5 heads; we allow 41. The match is like a
+  run of about 200 heads.
 - The agreement between two series of numbers holds bits too. More independent samples and a higher correlation
   give more bits.
-- The 240 measured values of each direction are not independent of each other. How many independent samples they
-  count as depends on the candidate's rate (its frequency and frame rate): from about 90 to about 280. The fewest
-  are, up-down, for wiggles with the shake's own rhythm (one cycle in about two frames), and left-right for slow
-  wiggles.
-- To be generous to chance, we count every candidate with the fewest: about 90. Then the most that chance gives to
-  all our searches is a correlation of about 0.68. In the rotation search, the settings other than the match and
-  its relatives reached 0.47 and 0.50; the other searches reached 0.51 at most.
+- The 240 measured values of each direction are not independent of each other: neighboring values of a smooth motion
+  are alike, so they count as fewer separate measurements. How many independent samples they count as depends on
+  the candidate's rate (its frequency and frame rate): from about 90 to about 280. The fewest are, up-down, for
+  wiggles with the shake's own rhythm (one cycle in about two frames), and left-right for slow wiggles.
+- To be generous to chance, we count every candidate with the fewest: about 90. With 90 independent samples, 41
+  bits correspond to a correlation of about 0.68 (the formula of section 2). So the most that chance gives to all
+  our searches is a correlation of about 0.68. In the rotation search, the settings other than the match and its
+  relatives reached 0.47 and 0.50; the other searches reached 0.51 at most.
 - The match holds about 200 bits in each direction. Counted with the fewest samples, that is 157 bits up-down and
   78 bits left-right more than chance can give to all our searches. The chance of that is at most about 2^-157 and
   2^-78.
@@ -39,11 +61,13 @@ chance can give to all our searches. The conclusion does not change; the numbers
 
 ![Bits against correlation, with the chance level of all the searches](figures/information_curve.png)
 
-*The curve gives the information that a correlation r holds for the fewest independent samples of any candidate
-(log scale): 89 up-down, 92 left-right. The dashed red line is what chance gives to all the searches together in
-one direction, about 41 bits. Where it meets the curve (red diamond) is the most that chance gives to those
-searches, about 0.68. The blue circle is the match with the 2014 noise; the open amber square is the same settings
-with the noise of today's After Effects. At their own rate the match holds more (about 200 bits in each direction).*
+*How to read it: in each panel the blue circle (the match) is far above the dashed red line (the most that chance
+gives to all our searches). The curve gives the information that a correlation r holds for the fewest independent
+samples of any candidate (log scale: each grid line is 10 times the one below): 89 up-down, 92 left-right. The
+dashed red line is what chance gives to all the searches together in one direction, about 41 bits. Where it meets
+the curve (red diamond) is the most that chance gives to those searches, about 0.68. The blue circle is the match
+with the 2014 noise; the open amber square is the same settings with the noise of today's After Effects. At their
+own rate the match holds more (about 200 bits in each direction).*
 
 ## In more depth
 
@@ -53,7 +77,9 @@ A search tries N candidates and keeps the best. Suppose that the shake has nothi
 each candidate reaches I bits of agreement (section 2) by chance with a probability of about 2^-I, and the best of N
 candidates reaches it with a probability of at most about N x 2^-I. So the best of N candidates is expected near
 log2(N) bits, and each bit above that halves the chance. This is the rule of this page. It is a bound on chance,
-not on the data: a candidate that really fits can hold far more bits, and the match does.
+not on the data: a candidate that really fits can hold far more bits, and the match does. For example, the 20,000
+random wiggles of section 2 are a search of 20,000 candidates, so their best is expected near log2(20,000) = 14.3
+bits (section 3 checks this).
 
 The count of N, from the table of [`METHOD.md`](METHOD.md), section 2 (every search that ran before the settings
 were chosen), counted generously:
@@ -67,12 +93,20 @@ were chosen), counted generously:
 
 A start frame is a place in the wiggle's noise, not a frame of the video: the frame of the wiggle's timeline that
 lines up with the video's first frame. The start frames of one cycle of the noise are 4,096 x frame rate /
-frequency. The count takes 98,000 for every
-setting; the largest of the real grid is 61,440 (2 Hz at 30 frames a second), and at 12 Hz it is about 8,200. The
-total is doubled for the repeats with the 2014 noise. So N is at most 9.8 x 10^10 in each direction, and log2(N) =
-36.5 bits. This generous count of start frames covers the x and y parts of each setting (a factor of 2) and about
-2 bits more. It does not cover the free sign of the correlation (1 bit) or the choices of the analysis (which edges,
-which frames, which measure: about 1 bit each). We add 4 bits for those: **the budget is 40.5 bits**.
+frequency.
+
+How N is counted:
+
+- **Start frames.** The count takes 98,000 for every setting. That is more than any real setting has: the largest of
+  the real grid is 61,440 (2 Hz at 30 frames a second), and at 12 Hz it is about 8,200. The larger number gives
+  chance more room.
+- **The repeats.** The total is doubled for the repeats with the 2014 noise (the searches of this repository run the
+  rotation search and the Position search again with it; METHOD, section 2).
+- **The total.** So N is at most 9.8 x 10<sup>10</sup> in each direction, and log2(N) = 36.5 bits.
+- **The x and y parts.** Each setting has an x part and a y part, which doubles the number of series. This generous
+  count of start frames covers the x and y parts of each setting (a factor of 2) and about 2 bits more.
+- **What the count does not cover.** The free sign of the correlation (1 bit) and the choices of the analysis (which
+  edges, which frames, which measure: about 1 bit each). We add 4 bits for those: **the budget is 40.5 bits**.
 
 The measure of this page is the searches' own ([`tools/search_wiggle.py`](../tools/search_wiggle.py)): the measured
 positions of frames 0-239, with a slow parabola taken out, correlated with the values of one wiggle. It has no
@@ -82,17 +116,23 @@ fitted values: a correlation does not change with the size of the wiggle. (The h
 
 ### 2. How many bits a correlation holds
 
-For two series whose values are roughly normal, with correlation r, each pair of values shares
+This section turns a correlation into bits, and finds how many independent samples the 240 values are worth.
+
+For two series whose values are roughly normal (bell-curve shaped), with correlation r, each pair of values shares
 
     I = -1/2 log2(1 - r^2) bits.
 
 For n independent pairs, the information is n times that: **I = -(n/2) log2(1 - r^2)**. At r = 0.5 that is 0.21 bits
-for each pair; at r = 0.98, 2.3 bits.
+for each pair; at r = 0.98, 2.3 bits. In words: at r = 0 a pair holds no bits, and the bits grow fast as r comes
+near 1.
 
-The 240 values are not independent: a wiggle is smooth. The number of independent samples is measured from chance.
-A random wiggle (a random property, seed and start frame) has nothing to do with the shake, so its correlation
-with the measurement is chance. For n independent samples, chance correlations have a spread (standard deviation)
-of 1 / sqrt(n). The tool first draws 20,000 random wiggles at random frequencies from 1 to 30 Hz:
+The 240 values are not independent: a wiggle is smooth. A slow, smooth motion changes little from one value to the
+next, so neighboring values repeat much of the same information. The number of independent samples is measured from
+chance. A random wiggle (a random property, seed and start frame) has nothing to do with the shake, so its
+correlation with the measurement is chance. For n independent samples, chance correlations have a spread (standard
+deviation) of 1 / sqrt(n): the same square-root rule as for the mean of n independent values, so more samples give
+smaller chance correlations. So the measured spread gives n = 1 / spread^2. For example, a spread of 0.073 gives
+n = 1 / 0.073^2, about 188. The tool first draws 20,000 random wiggles at random frequencies from 1 to 30 Hz:
 
 | Direction | Chance correlations: mean, spread | Largest of 20,000 | Independent samples n = 1 / spread^2, pooled |
 |---|---|---|---|
@@ -114,8 +154,10 @@ Slow wiggles change little from frame to frame, so they have fewer independent s
 one cycle in about two frames (12 Hz at 23.976 or 24 frames a second, 12.5 Hz at 25, 15 Hz at 29.97 or 30) have
 fewer still: the measured shake has that rhythm, and a random wiggle with the same rhythm follows it more often by
 chance. So the count includes the case of a real vibration with the shake's own rhythm: its chance correlations
-with a wiggle of that rhythm spread as measured here. (The first version of this page said "about 185 at 12-13 Hz"
-and used the pooled numbers for the match. Up-down at the match's own rate the number is 90.)
+with a wiggle of that rhythm spread as measured here. Fewer independent samples give the match fewer bits, so these
+rates are the hardest case for the match, and the margins of section 4 use the fewest of all. (The first version of
+this page said "about 185 at 12-13 Hz" and used the pooled numbers for the match. Up-down at the match's own rate
+the number is 90.)
 
 ![Chance correlations of random wiggles at the rate where they spread the most, and the match](figures/information_chance.png)
 
@@ -126,29 +168,42 @@ unrelated setting that the rotation search found. The blue line is the match.*
 
 ### 3. Three checks of the rule
 
-The rule must predict the chance level of a search from the size of that same search.
+**The rule errs on the side of chance.** In these checks it gives chance about as much room as chance really took,
+or more. So, as far as these checks reach, it does not understate luck.
+
+What the checks do: the rule must predict the chance level of a search from the size of that same search. Three
+searches whose chance level we can see test that prediction:
 
 - **The pooled random wiggles of section 2.** For 20,000 candidates (14.3 bits) the rule with the pooled count
-  predicts a largest value of 0.32 in each direction. The largest are 0.33 and 0.31.
+  predicts a largest value of 0.32 in each direction. The largest are 0.33 and 0.31: about what the rule predicts.
 - **The rotation search** ([`tools/search_wiggle.py`](../tools/search_wiggle.py) `--seeds 1-200`: 6 properties x
   200 seeds x 25 frequencies x 5 frame rates x 2 parts, each at every start frame of one noise cycle). Its N is
-  4.3 x 10^9 series in each direction (32.0 bits). The search found 0.474 and 0.496 for every candidate with another
-  frequency per frame (the relatives at the same frequency per frame are left out, as in METHOD, section 2).
+  4.3 x 10<sup>9</sup> series in each direction (32.0 bits). The search found 0.474 and 0.496 for every candidate
+  with another frequency per frame (the relatives at the same frequency per frame are left out, as in METHOD,
+  section 2).
   - Counted rate by rate (each candidate with the independent samples of its own rate), the rule predicts 0.58 and
     0.59. That is more than the search found: the rule gives chance about 11 bits more than chance took. One reason:
     neighboring start frames give nearly the same series, so the search made fewer independent tries than N.
-  - With the pooled count the rule predicts 0.46 and 0.47, close to what was found. But that agreement comes from two
-    errors that cancel: the pooled count gives slow candidates too many samples, and N counts too many tries.
-- **The tail.** The 500,000 random wiggles of the counts by rate are a search too. If the rule is right, the largest
-  of them holds about log2(500,000) = 18.9 bits, each counted at its own rate. The largest holds 15.5 bits in each
-  direction. So out to a chance of about 2^-19, the tail of chance is not heavier than the rule; it is lighter.
+  - With the pooled count the rule predicts 0.46 and 0.47, close to what was found. But that agreement is an
+    accident: two errors cancel. The pooled count gives slow candidates too many samples, which lowers the
+    prediction. N counts too many tries, which raises it. This is why the bits of this page do not use the pooled
+    count (section 2).
+- **The tail.** This check asks whether rare chance values are more common than the rule says. The 500,000 random
+  wiggles of the counts by rate are a search too. If the rule is right, the largest of them holds about
+  log2(500,000) = 18.9 bits, each counted at its own rate. The largest holds 15.5 bits in each direction. So out to a
+  chance of about 2^-19 (about 1 in 500,000), the tail of chance is not heavier than the rule; it is lighter.
 
 So near the chance level, and in the tail as far as these checks reach, the rule errs on the side of chance. Far
 beyond that, where the match is, the rule is an estimate (section 7).
 
 ### 4. What the match holds
 
-Each direction against its wiggle, at start frame 36, with nothing fitted:
+This section counts the bits of the match, and shows how much the version of the noise table matters.
+
+Each direction against its wiggle, at start frame 36, with nothing fitted. The columns: "Bits at its own rate" counts
+the independent samples of the match's own rate. "Bits with the fewest samples" counts the fewest of any rate, the
+count most generous to chance. The last column is the bits with the fewest samples, minus the 40.5 bits that chance
+can give to all the searches.
 
 | Direction | Noise table | r | Bits at its own rate | Bits with the fewest samples | Above what all the searches reach by chance (40.5) |
 |---|---|---|---|---|---|
@@ -160,37 +215,50 @@ Each direction against its wiggle, at start frame 36, with nothing fitted:
 (At its own rate up-down has 90 independent samples and left-right 156; the fewest of any rate are 89 and 92. The
 r are the values that the searches report for the two settings.)
 
-Frame step against frame step gives fewer bits, not more. A wiggle with one cycle in two frames alternates from frame
-to frame, and the measured up-down steps alternate too (the odd-even step, section 5). So at the match's own rate
-random wiggles correlate with the up-down steps by chance with a spread of about 0.24, as if there were only 17
-independent samples: the steps' r of 0.982 holds 41 bits. The count uses positions only. (The first version of this
-page said that frame steps give more, 525 and 311 bits. It used the pooled count.)
+So: with the 2014 noise table the match holds about 200 bits in each direction, far above the 40.5 bits that chance
+can give. With the 2026 table the same settings hold only 24 and 68 bits.
+
+Why positions and not frame steps? One could also compare the frame-to-frame steps. Frame step against frame step
+gives fewer bits, not more. A wiggle with one cycle in two frames alternates from frame to frame, and the measured
+up-down steps alternate too (the odd-even step, section 5). So at the match's own rate random wiggles correlate with
+the up-down steps by chance with a spread of about 0.24, as if there were only 17 independent samples: the steps' r
+of 0.982 holds 41 bits. The count uses positions only. (The first version of this page said that frame steps give
+more, 525 and 311 bits. It used the pooled count.)
 
 Two things follow:
 
 - **The match is far outside what chance gives to a search.** If the shake had nothing to do with `wiggle()`, a
-  search would need about 2^198, or 10^60, candidates to reach the match up-down, and about 2^118, or 10^35,
-  left-right, even with every candidate counted at the fewest samples. The real searches had about 10^11.
+  search would need about 2^198, or 10<sup>60</sup>, candidates to reach the match up-down, and about 2^118, or
+  10<sup>35</sup>, left-right, even with every candidate counted at the fewest samples. The real searches had about
+  10<sup>11</sup>.
 - **The version is a separate test.** The searches used the noise of today's After Effects. With it, the right
   settings hold 24 and 68 bits at their own rate: up-down that is below the rotation search's own count of 32 bits,
   left-right above it. The searches still found them, at 0.56 and 0.67, because the unrelated settings reached only
   0.48 (METHOD, section 2; the rule is generous, section 3). Then one choice was made, the noise table of 2014 or of
-  2026: one bit. It added 174 and 133 bits, with nothing else changed.
+  2026. A choice between two is one yes-or-no question, so it costs one bit. It added 174 and 133 bits, with nothing
+  else changed.
 
 ### 5. Bits that no search paid for
 
-Some agreement comes from data that no search or fit saw:
+Some agreement comes from data that no search or fit saw. The later frames give the most: **131 bits**, after a
+payment for the way the windows were chosen. Two more details agree too.
 
 - **Later frames** ([`tools/whole_clip.py`](../tools/whole_clip.py)). The same settings, with the clock that
   `tools/fit_wiggle.py` fits on frames 0-119 only and nothing refitted, rank first among all start frames of one
   noise cycle in 12 of the 24 later windows of 120 frames (7 of 12 up-down, 5 of 12 left-right, in frames 360 to
-  1319). By chance a first rank among S start frames happens with probability 1 / S, so each is worth log2(S) bits,
-  about 13: 155 bits together. But these windows were picked out because start frame 36 ranked first there. Any
-  subset of the 24 windows could have been picked, so the choice costs one bit for each window, 24 bits, and leaves
-  **131 bits**. METHOD calls these windows a map, not a test set chosen in advance; the cost of the choice is what
-  makes their bits fair.
-- **The odd-even step.** The 2014 wiggles predict that odd frames sit 0.61 px lower than even frames; the
-  measurement gives 0.58 px. Today's noise predicts 0.01 px.
+  1319).
+  - By chance a first rank among S start frames happens with probability 1 / S, so each is worth log2(S) bits,
+    about 13: 155 bits together.
+  - But these windows were picked out because start frame 36 ranked first there. To keep only the windows that
+    worked, after seeing the results, makes the evidence look stronger than it is. Without a payment, it would be
+    like drawing the target around a dart after the throw.
+  - The payment: any subset of the 24 windows could have been picked. For each window the choice "keep it or not"
+    is one yes-or-no question, so the choice costs one bit for each window, 24 bits, and leaves **131 bits**.
+  - METHOD calls these windows a map, not a test set chosen in advance (a test set chosen in advance would need no
+    payment); the cost of the choice is what makes their bits fair.
+- **The odd-even step.** This is a detail that the 2014 table predicts and today's table does not. The 2014 wiggles
+  predict that odd frames sit 0.61 px lower than even frames; the measurement gives 0.58 px. Today's noise predicts
+  0.01 px.
 - **The start frame.** Start frame 36 is the same start that the grain of the video gave before the shake search
   (README, 'Why "36" again?').
 
@@ -202,39 +270,50 @@ refitted (after paying for the choice of windows).*
 
 ### 6. "Extract the parameters from any video"
 
-Extracting parameters from a video is a search, and a fit:
+**Extracting parameters from a video is a search, and a fit, and both have a price in bits.** A high r alone says
+little: the same r can hold few bits or many. Compare:
+
+- At 15 independent samples, a correlation of 0.98 holds only about 35 bits. A search of 10<sup>11</sup> can reach
+  that by chance (about 41 bits).
+- At 89 independent samples (the fewest of any rate), the drone's up-down r of 0.976 holds 198 bits (section 4).
+
+Details:
 
 - **The settings** of `wiggle()` (a frequency, a property, a seed, a start frame) are choices from a grid. All of
   them are in the count N above. More kinds of settings only make N larger, and each ten times more candidates adds
   only 3.3 bits to what chance can reach.
-- **Continuous values** (the sizes of the wiggles, a slow drift, a clock) are fitted. Each costs about 4 bits for
-  240 samples (half of log2 of the sample count, the usual cost of a fitted value). The headline fit has five values
-  for each direction and a clock: about 25 bits for each direction. The margins of 157 and 78 bits need no fitted
-  value.
+- **Continuous values** (the sizes of the wiggles, a slow drift, a clock) are fitted. A fitted value moves the model
+  toward the data, so it buys some agreement by itself and must be paid for. Each costs about 4 bits for 240 samples
+  (half of log2 of the sample count, the usual cost of a fitted value; log2(240) is about 7.9). The headline fit has
+  five values for each direction and a clock: about 25 bits for each direction. The margins of 157 and 78 bits need
+  no fitted value.
 - **The chance level of another video** depends on how many independent samples its shake has, not on its length.
-  A slow shake with few independent samples reaches high correlations by chance: at 15 independent samples a
-  correlation of 0.98 holds only about 35 bits, which a search of 10^11 can reach. A post of 30 November 2026 showed
-  this: our search on a slow pan of an aircraft found 0.82 and 0.80, both at 2 Hz ([`CHANGES.md`](../CHANGES.md)).
-  So the right question is not "is r high?" but "how many bits does the match hold, against what the search can
-  reach?", and "does the match hold on frames that the search did not see?". For the drone video the answers are
-  about 200 bits in each direction (at least 118 with the fewest samples) against 41, and yes (section 5).
-- **The other videos.** The free search on 19 other videos was smaller (7,500 settings, 2014 noise) and used the
-  rougher general measure of [`tools/test_other_video.py`](../tools/test_other_video.py). It found 0.64 and 0.67 at
-  most, where the drone video gives 0.93 and 0.83 with the same measure ([`RESPONSES.md`](RESPONSES.md)). The exact
-  edge measure of this page was not run on other videos: they have no wing and nose to measure.
+  A slow shake with few independent samples reaches high correlations by chance (the first example above). A post
+  of 30 November 2026 showed this: our search on a slow pan of an aircraft found 0.82 and 0.80, both at 2 Hz
+  ([`CHANGES.md`](../CHANGES.md)). So the right question is not "is r high?" but "how many bits does the match
+  hold, against what the search can reach?", and "does the match hold on frames that the search did not see?". For
+  the drone video the answers are about 200 bits in each direction (at least 118 with the fewest samples) against
+  41, and yes (section 5).
+- **The other videos.** This comparison is rougher than the rest of this page. The exact edge measure of this page
+  was not run on other videos: they have no wing and nose to measure. The free search on 19 other videos was smaller
+  (7,500 settings, 2014 noise) and used the rougher general measure of
+  [`tools/test_other_video.py`](../tools/test_other_video.py). It found 0.64 and 0.67 at most, where the drone video
+  gives 0.93 and 0.83 with the same measure ([`RESPONSES.md`](RESPONSES.md)).
 - **The function itself is not a parameter.** It was read from Adobe's code and checked against After Effects 2026
   in 78 of 78 cases; its 2014 noise routine was run in a CPU emulator by the second AI audit (README, Questions).
 
 ### 7. Limits
 
-- The formula of section 2 holds for roughly normal and independent samples. The measured spread of chance
-  correlations at each rate takes care of the dependence.
+**The bits give the size of the margin, not exact probabilities.**
+
+- The formula of section 2 holds for roughly normal (bell-curve shaped) and independent samples. The measured spread
+  of chance correlations at each rate takes care of the dependence.
 - The checks of section 3 reach a chance of about 2^-19. There the rule gives chance more than it takes. The
-  margins of 157 and 78 bits lie far beyond that, where the normal form is assumed, not tested. So the bits are a
-  measure of size, not exact probabilities. The tests of section 5 and the hold-out of the README do not use this
-  formula.
+  margins of 157 and 78 bits lie far beyond that, where the normal (bell-curve) form is assumed, not tested. So the
+  bits are a measure of size, not exact probabilities. The tests of section 5 and the hold-out of the README ("How
+  strong is this?") do not use this formula.
 - The count of N is an upper bound, made generous on purpose, and each candidate is counted with the fewest
-  independent samples of any rate. Smaller counts make the chance level lower and the margins larger.
+  independent samples of any rate. If the true N is smaller, the chance level is lower and the margins are larger.
 - The bits show that the shake follows this function. They do not show who made the video or what the picture under
   the shake was (README, "It does not show").
 

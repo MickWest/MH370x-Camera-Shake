@@ -3,6 +3,44 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-01, later: every page rewritten for a reader new to the subject, and a question on overfitting
+
+- **Why.** Mick West asked for pages that a high-school reader can follow: a reader who knows algebra and a first
+  class in statistics, but no programming. He also asked for an answer to "Isn't this just classic overfitting?".
+- **How.** A Claude agent in that role read every section of the README, `CONTRIBUTING.md` and `docs/` (not
+  `docs/EXPECTED.md`, which `tools/compare_expected.py` reads, and not the audit's own record in `audit/`) and said
+  which sections were clear, partly clear or confusing. Claude agents rewrote each confusing section to start with a
+  plain explanation, the key number and, where it helps, an analogy or a worked example, with the details after it;
+  partly clear sections got only the fixes that the reader asked for. In
+  [`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md) each section got a plain lead in front of its unchanged
+  machine code, and the top got a reading guide. Every number, claim and caveat was kept. The same reader then read
+  the new text, and no section was confusing. Other Claude agents, and then Codex, checked the rewrite against the
+  sources and the tools; they found errors that the rewrite had made (dropped "inferred" labels, claims made
+  stronger, a description of the 78-line check as a prediction), and those are corrected.
+- **Added: the README question "Isn't this just classic overfitting?"**, with the hold-out, the later windows and
+  the count of every try. Two of its first facts were wrong before publication (four settings where the search also
+  chose the frame rate; 10<sup>11</sup> "settings" where it counts candidates) and were corrected.
+- **Corrected: errors that were in the text before this rewrite.**
+  - [`docs/ALGORITHM.md`](docs/ALGORITHM.md), section 4: it said that the property numbers are the same in 2014 and
+    2026. Anchor Point differs, and the rule for effect parameters was measured in 2026 only. The video is not
+    affected: its wiggles are on X and Y Rotation, 10 and 11 in both versions.
+  - [`docs/ALGORITHM.md`](docs/ALGORITHM.md), section 3: it said that every step but the gradients is the same. The
+    last factor differs too (3.0 against 2.4), which changes only the size of the noise. The same section said that
+    the 530 unchanged gradients have "three positive numbers"; they have no negative number (a 0 is possible).
+  - [`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md), section 5.3, difference i: "c from 27 to 161" is
+    for frames 0-239. At the last frame of the video c is below 1,810, still far below the 32-bit range.
+  - README, "Other settings": seeds have exact twins, but property numbers only near twins (30,289 gives 0.975
+    where 10 gives 0.976, audit). It said that both have exact twins.
+- **Added: [`docs/RESPONSES.md`](docs/RESPONSES.md), entry 2, says what Gorgon Stare is** (a multi-camera drone
+  surveillance system), as the other repository now does.
+- **Updated: [`docs/RESPONSES.md`](docs/RESPONSES.md), entry 3 (b).** It said that the shake of seconds 44 to 54 is
+  20 to 28 times larger "and we do not know why". The zoom that [`docs/STABILIZE.md`](docs/STABILIZE.md) measured
+  later (34 to 42, then down to about 15, in frames 1056-1295) explains the size. The zoom is measured with the
+  wiggle, so this agrees with the size but does not test it. The part of the steps that does not follow the wiggle
+  stays open.
+- **Added: [`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md), section 8, says that none of its points
+  changes the result**, and why. A reader had asked.
+
 ## 2026-12-01: "How strong is this?" says the strength first
 
 - **Rewritten: the README section "How strong is this?".** Mick West asked for a section that says at the start how

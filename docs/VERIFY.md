@@ -4,6 +4,24 @@ The strongest check is one that does not use our tools. The claims, one by one. 
 wiggle's noise, not a frame of the video: the frame of the wiggle's timeline that lines up with the video's first
 frame.)
 
+The six claims in plain words:
+
+- **S1:** The video really shakes. In its first 240 frames, the drone's wing and nose move by about a pixel from frame
+  to frame.
+- **S2:** `wiggle()` computes its numbers as [`ALGORITHM.md`](ALGORITHM.md) says, and its noise differs between the
+  2014 version and today's.
+- **S3:** Two `wiggle()` expressions follow that shake: r 0.99 up-down and 0.94 left-right, where 1 is the same
+  shape. These are the headline numbers: they use the clock that the search found and that the tools compute. A clock
+  of 24 frames a second, sampled a quarter of a frame late, fits a little better (0.997 and 0.951) and predicts frames
+  that it did not fit two to three times better.
+- **S4:** Nothing else fits as well. No other start frame of one cycle of the noise does, and of the 150,000 settings
+  searched, only these two and their near relatives score above 0.50. Far later start frames that fit nearly as well
+  are ruled out by the grain.
+- **S5:** Only the 2014 noise fits. The noise of the 2025 and 2026 programs fits at 0.57 and 0.70 only, and it does
+  not make the odd-even step.
+- **S6:** The shake's start frame, 36, is the same as the frame offset of the video's grain, which the other
+  repository found.
+
 | Claim | What it says | A check with our tools | A check without them |
 |---|---|---|---|
 | **S1** The shake | In frames 0-239 of the drone video the edges of the drone's wing and nose move from frame to frame: standard deviation 0.94 px up-down and 0.66 px left-right, and in up-down the odd frames sit 0.58 px lower than the even frames | `python3 tools/measure_shake.py` | Measure the place of the wing edge and of the nose edge in each frame with your own method (an edge fit, a template match, an image registration) |
@@ -23,7 +41,8 @@ do not know whether it runs in a version of 2014. The installer of CC 12.2.1 is 
 audit ([`ALGORITHM.md`](ALGORITHM.md), section 6), but not the application.
 
 **The next best:** a person's own code, written from [`ALGORITHM.md`](ALGORITHM.md) alone, that gives the eight
-values of [`EXPECTED.md`](EXPECTED.md), step 1, and then the fit of S3 with that person's own measurement of S1.
+values of [`EXPECTED.md`](EXPECTED.md), step 1 (the values of `wiggle(12, 1)` on X Rotation with seed 1 at frames 36
+to 43 of a 23.976 fps timeline, for each version), and then the fit of S3 with that person's own measurement of S1.
 Every check so far was made by AI agents.
 
 ## Report form

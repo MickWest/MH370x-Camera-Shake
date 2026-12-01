@@ -8,10 +8,11 @@ each is cited. Inferences are marked as such. The pictures are 12 archived image
 ([`tools/make_3d_figures.py`](../tools/make_3d_figures.py)).
 
 - **After Effects itself (CS6 2012, CC 12.0-12.2.1 2013-2014)** had real 3D: 3D layers, cameras with zoom and depth of
-  field, lights and shadows, a ray-traced renderer that extrudes and bevels text and shapes and bends footage, a 3D
-  camera tracker, and, from June 2013, CINEMA 4D Lite with CINEWARE, which renders a whole CINEMA 4D scene inside an
-  After Effects comp. It could **not** import a 3D model file (OBJ, FBX, 3DS) by itself; that came only in After Effects
-  24.1 (2023).
+  field, lights and shadows, a ray-traced renderer (it makes the picture by following rays of light) that extrudes
+  text and shapes (gives flat letters and shapes depth, as solid blocks), bevels them (slants their edges) and bends
+  footage, a 3D camera tracker, and, from June 2013, CINEMA 4D Lite with CINEWARE, which renders a whole CINEMA 4D
+  scene inside an After Effects comp (a composition: one timeline of the program). It could **not** import a 3D model
+  file (OBJ, FBX, 3DS) by itself; that came only in After Effects 24.1 (2023).
 - **Plug-ins filled that gap.** Video Copilot's Element 3D (July 2012) rendered imported OBJ and C4D models on the
   graphics card inside After Effects. Its **JetStrike** pack (8 October 2013) held about ten rigged jets, two of them
   commercial: "Airliner" (a twin-engine wide-body jet) and "Jumbo Jet" (a 747). Its Flight Kit (same day) added a heat
@@ -19,16 +20,22 @@ each is cited. Inferences are marked as such. The pictures are 12 archived image
   sale on TurboSquid from February-March 2013.
 - **For the drone video.** Its camera shake is `wiggle()` on X and Y Rotation with the noise of the versions before
   CC 2014 (13.0), which came out on 18 June 2014, six days after the video (the [README](../README.md)). A wiggle on a
-  3D camera's rotation moves the picture by more pixels when the camera zooms in, and the shake's pixel size in the
+  3D camera's rotation moves the picture by more pixels when the camera zooms in (a small turn moves the picture by
+  about Zoom x angle; section 1.2, and the first figure of section 3.1 draws it), and the shake's pixel size in the
   drone video grows about 40 times between the wide shot and the close views ([`STABILIZE.md`](STABILIZE.md)). That
   fits a 3D camera that zooms, or a shaken picture enlarged afterwards; it does not fit a shake added at one pixel
-  size. Whether the airliner itself is a 3D model was not tested here.
+  size, which would have the same size in every shot. Whether the airliner itself is a 3D model was not tested here.
 
 ![Timeline of After Effects versions and 3D tools, 2011-2014, with the dates of the two videos](figures/ae3d_timeline.png)
 
 ## 1. What After Effects could do by itself
 
 ### 1.1 Versions and dates
+
+Two rows matter most for the drone video: CC 12.2.1, the version whose `wiggle()` was rebuilt
+([`ALGORITHM.md`](ALGORITHM.md)), and CC 2014 (13.0), the first version with the fixed noise, released six days after
+the video. CINEWARE is explained in section 1.5. OptiX and CUDA are the NVIDIA graphics-card software that the
+ray-traced renderer uses (section 1.3).
 
 | Version | Date | 3D features added | Source |
 |---|---|---|---|
@@ -51,20 +58,29 @@ Adobe announced the update on 13 February 2014, and its installer carries the da
 Any layer can be made 3D: it then has a position in depth, X, Y and Z Rotation and Orientation, and can cast and take
 shadows. A comp can have cameras (one-node or two-node, with Zoom, Angle of View, Focal Length and depth of field) and
 lights (spot, point, parallel, ambient). Layers stay flat cards in space: a picture of an airliner on a 3D layer is
-still a flat picture.
+still a flat picture. This matters for section 3: a flat picture keeps the one perspective in which it was made
+(section 3.3).
 
 ![Adobe help: a camera, its point of interest and frame](archived/adobe_help_camera_2014.png)
 
 *Adobe help, captured August 2014: a camera (C), its point of interest (A) and its frame (B), looking at a layer.*
 
-**A camera's Zoom.** Adobe's help defines Zoom as "the distance from the lens to the image plane"; a layer at that
-distance "appears at its full size", and the expression `cameraLayer.zoom` "returns the zoom values of a camera in
-pixels" ([help, captured 29 March 2014](https://web.archive.org/web/20140329114129/http://helpx.adobe.com/after-effects/using/cameras-lights-points-interest.html);
+**A camera's Zoom.** In short: the higher the Zoom, the more pixels a small turn of the camera moves the picture. With
+the default 50 mm camera in a 1280-px-wide comp, 1° moves it about 31 px.
+
+Think of the picture as a screen at a distance Zoom (counted in pixels) in front of the camera. When the camera turns
+by a small angle, the picture slides across that screen by about Zoom x angle. The farther the screen, the farther the
+picture slides, as the dot of a laser pointer moves farther on a far wall than on a near one for the same turn of the
+hand.
+
+Adobe's help defines Zoom as "the distance from the lens to the image plane"; a layer at that distance "appears at its
+full size", and the expression `cameraLayer.zoom` "returns the zoom values of a camera in pixels"
+([help, captured 29 March 2014](https://web.archive.org/web/20140329114129/http://helpx.adobe.com/after-effects/using/cameras-lights-points-interest.html);
 [expression reference, captured 19 November 2013](https://web.archive.org/web/20131119192249/http://helpx.adobe.com/after-effects/using/expression-language-reference.html)).
 So a point at an angle θ from the camera's axis lands at Zoom x tan θ pixels from the center of the frame, and a small
 turn of the camera by an angle a moves the picture by about Zoom x a (a in radians). The default 50 mm camera in a
-1280-px-wide comp has a Zoom of 1280 x 50 / 36 = 1,778 px, so 1° moves the picture about 31 px. (Our calculation from
-Adobe's definition.)
+1280-px-wide comp has a Zoom of 1280 x 50 / 36 = 1,778 px, so 1° moves the picture about 31 px (1° is 0.01745
+radians, and 1,778 x 0.01745 = 31). (Our calculation from Adobe's definition.)
 
 ### 1.3 The Ray-traced 3D renderer (CS6, 2012)
 
@@ -100,17 +116,21 @@ can be placed into a real shot.
 
 ### 1.5 CINEMA 4D Lite and CINEWARE (CC 12.0, June 2013)
 
+**In short: yes, a bought 3D model could reach After Effects in 2014 this way.** CINEMA 4D is a separate 3D program,
+made by Maxon.
+
 After Effects CC came with CINEMA 4D Lite R14 ("comparable to CINEMA 4D Prime R14"). A .c4d scene can be footage in an
 After Effects comp; the CINEWARE plug-in renders it there, and can use the After Effects camera or extract the
 CINEMA 4D cameras, lights and object positions into After Effects. Per Maxon's FAQ
 ([captured July 2014](https://web.archive.org/web/20140720034951/http://www.maxon.net/products/cineware-cinema-4d-lite/faq.html)):
 
 - Lite has no polygon modeling, no particles and no character tools, and only some deformers and shaders.
-- Lite can import Alembic, FBX, COLLADA and OBJ models, so **a bought model could reach After Effects through Lite**,
-  saved as a .c4d scene.
+- Lite can import Alembic, FBX, COLLADA and OBJ models (common file formats of 3D models), so **a bought model could
+  reach After Effects through Lite**, saved as a .c4d scene.
 - Renders inside Lite are limited to 800 x 600 and cannot be saved; renders through CINEWARE in After Effects have no
   such limit. CINEWARE renders neither the Physical renderer nor Sketch and Toon.
-- In After Effects the scene is a 2D footage layer: the 3D happens inside CINEMA 4D's renderer.
+- In After Effects the scene is a 2D footage layer: the 3D happens inside CINEMA 4D's renderer. After Effects gets
+  the finished picture, as it gets a video clip.
 
 ![Maxon CINEWARE: a lighthouse model in After Effects CC](archived/maxon_cineware_ae_2013.png)
 ![Maxon CINEWARE: the same model in CINEMA 4D](archived/maxon_cineware_c4d_2013.png)
@@ -120,6 +140,10 @@ CINEMA 4D cameras, lights and object positions into After Effects. Per Maxon's F
 ## 2. Plug-ins and models
 
 ### 2.1 What existed by 12 June 2014
+
+For an airliner, the rows that matter most are Element 3D, which renders imported 3D models inside After Effects, and
+its JetStrike pack, which held two airliner models (section 2.2). Plexus, Trapcode Form and 3D Invigorator Pro also
+import model files. ("No cast shadows" means that the models threw no shadows on other things.)
 
 | Tool | Version and date | What it did in 3D | Source |
 |---|---|---|---|
@@ -189,8 +213,8 @@ Malaysia Airlines 777 models are on sale today; their upload dates were not foun
 The shake of the drone video is `wiggle(12, ...)` on X Rotation and `wiggle(13, ...)` on Y Rotation (the
 [README](../README.md)). X and Y Rotation are properties of 3D layers and cameras. On a camera they tilt and pan it, so
 the picture moves by about Zoom x angle (section 1.2). The stabilization ([`STABILIZE.md`](STABILIZE.md)) measured the
-pixel size of the same wiggle in every stretch of the video: it grows from 1 in the wide shot to about 40 in the close
-views of the airliner.
+pixel size of the same wiggle in every stretch of the video. Counted relative to the wide shot, it grows from 1 there
+to about 40 in the close views of the airliner.
 
 ![Camera rotation geometry, and the measured pixel size of the shake through the video](figures/ae3d_camera_zoom_shake.png)
 
@@ -203,15 +227,17 @@ times that of the wide shot.*
 
 1. **A 3D camera that zooms.** The wiggle is on the camera's rotation, and the camera's Zoom grows about 40 times in
    the close views. Illustration only, because the wide shot's Zoom is not known: with the default 50 mm camera (Zoom
-   1,778 px in a 1280-px comp) the wide shot's 2.43 px is a wiggle of about 0.08°, and 40 times the zoom is a 2,000 mm
-   lens.
-2. **A shaken picture that is enlarged afterwards.** The shake is made on a wide picture (for example a pre-comp), and
-   that picture is then scaled up for the close views: the shake is scaled up with it.
+   1,778 px in a 1280-px comp) the wide shot's 2.43 px (how far the picture moves up-down for one unit of the wiggle;
+   [`STABILIZE.md`](STABILIZE.md)) is a wiggle of about 0.08°, and 40 times the zoom is a 2,000 mm lens.
+2. **A shaken picture that is enlarged afterwards.** The shake is made on a wide picture (for example a pre-comp: a
+   composition that is used as one layer of another), and that picture is then scaled up for the close views: the
+   shake is scaled up with it.
 
-A shake added to the finished picture at one pixel size does not fit the measurement, unless its amplitude was
-changed by hand for each stretch; amplitudes set by hand could imitate either set-up. The shake's noise is that of the
-versions before CC 2014 (13.0, 18 June 2014, six days after the video), and CC 2014.2 still holds the old noise
-behind a debug setting (the [README](../README.md), "What this shows, and what it does not show").
+A shake added to the finished picture at one pixel size would have the same size in pixels in every stretch, so it
+does not fit the measurement. It could fit only if its amplitude was changed by hand for each stretch; amplitudes set
+by hand could imitate either set-up. The shake's noise is that of the versions before CC 2014 (13.0, 18 June 2014, six
+days after the video), and CC 2014.2 still holds the old noise behind a debug setting (the [README](../README.md),
+"What this shows, and what it does not show").
 
 ### 3.2 An airliner in 3D was possible, but not shown
 
@@ -225,6 +251,8 @@ element as the portal of the drone video, and an airliner pasted from frame 1132
 
 ### 3.3 Tests that could decide
 
+Three tests could show whether the airliner is a 3D render. None of them has been run here (section 3.2).
+
 - **Compare the airliner's outline with the models.** The drone video's close views (frames 1055-1200) show the
   airliner large. Render JetStrike's "Airliner" and a 2013 TurboSquid 777 at the same view and compare outlines,
   engine positions and wing shape. This needs the models (bought) and a person to render them.
@@ -233,8 +261,10 @@ element as the portal of the drone video, and an airliner pasted from frame 1132
 - **Fit the camera.** If a 3D camera zooms, the airliner's size, its position and the shake's pixel size are tied by
   one camera Zoom per frame. The airliner's length grows about 15 times from frames 360-432 to frame 1104, while the
   shake grows about 7.5 times ([`STABILIZE.md`](STABILIZE.md), "What did not work"), so the airliner also comes nearer
-  to the camera, or is scaled apart from it. A 3D scene with one camera would make these numbers consistent with a path
-  of the airliner.
+  to the camera, or is scaled apart from it. (The shake's 7.5 is smaller than the 40 of section 3.1 because it starts
+  at frames 360-432, where the shake is already about 5 times its size in the wide shot; at frame 1104 it is about 37
+  times, [`data/zoom_curve.csv`](../data/zoom_curve.csv).) Inference: a 3D scene with one camera would make these
+  numbers consistent with a path of the airliner.
 
 ## Sources
 

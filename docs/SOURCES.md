@@ -19,13 +19,22 @@ and of the nose edge in frames 0 to 239. The tool makes it again in a few second
 ## The values that After Effects computed
 
 [`aftereffects/wiggle_dump.txt`](../aftereffects/wiggle_dump.txt): the values of 39 properties with a `wiggle()` expression, at 48 or 300 frames,
-from each of the two expression engines of After Effects 26.5x89 (2026). The author made the file on 29 November
+from each of the two expression engines of After Effects 26.5x89 (version 26.5, build 89; 2026). The two engines are
+named "extendscript" and "javascript-1.0", and they give the same values ([`ALGORITHM.md`](ALGORITHM.md), section 6).
+The author made the file on 29 November
 2026 with an earlier version of [`aftereffects/dump_wiggle.jsx`](../aftereffects/dump_wiggle.jsx) (the published script has not
 been run yet; [`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md), section 4). It holds numbers only, no part of the program. 190,803 bytes,
 SHA-256 `619846105e3c470df4b18c18c914a0ec61fb4defe37270bfd1dfdc29f698e8ee`. The rig lines of that
 file come from the first version of the script, which had the tilt on layer 1; the script now puts it on layer 2.
+(The "rig" comp of the script is the one meant to carry the video's two wiggles. So the file has no line for the
+video's own up-down setting, `wiggle(12, 1)` on X Rotation of layer 2; it has the left-right setting, on Y Rotation of
+layer 3: [`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md), section 4.)
 
 ## The After Effects files that were read (not in this repository)
+
+You need this section only if you want to check the machine code yourself. It names the program files that were
+read, with the SHA-256 of each (a fingerprint of a file: any change to the file changes it), and it says where to get
+the 2014 installer.
 
 | Version | File | Size (bytes) | SHA-256 |
 |---|---|---|---|
@@ -34,9 +43,10 @@ file come from the first version of the script, which had the tilt on layer 1; t
 | After Effects 2025 (25.6.6), Mac | `BEE.dylib` | 31,373,056 | `92e77ab5a1409a9c2247bcc19b3900c608749f1487a3441d0a6e99d065e5b49c` |
 | After Effects 2026 (26.5.0), Mac | `BEE.dylib` | 23,027,952 | `8c9cdd16b98e4626bbd61b4f0fca825277a7733b9cc9f732f0fe00c32e1cf9a1` |
 
-We read the files with standard tools (a list of the function names, and a disassembly), and we ran nothing of
-them. After the first publication, the second AI audit (Codex) ran the noise routines of the 2014 Mac and Windows
-builds and of 13.2 in a CPU emulator, in a Linux container; no Adobe application was run
+We read the files with standard tools (a list of the function names, and a disassembly: the machine code written out
+as a list of the processor's instructions, which a person can read), and we ran nothing of them. After the first
+publication, the second AI audit (Codex) ran the noise routines of the 2014 Mac and Windows builds and of 13.2 in a
+CPU emulator, in a Linux container; no Adobe application was run
 ([`ALGORITHM.md`](ALGORITHM.md), section 6). The files are not in this repository. [`ALGORITHM.md`](ALGORITHM.md)
 describes what the code does and where to look in your own copy, and
 [`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md) quotes short fragments of the machine code (hex dumps and their
@@ -46,7 +56,8 @@ disassembly) to show how the Python was derived; it is not a full disassembly.
 for Mac: https://download.adobe.com/pub/adobe/aftereffects/mac/12.x/AfterEffects_CC_12_2_1_ftr.dmg. The server
 gives it 415,375,792 bytes and the date 12 February 2014. The audit compared four samples of 4,096 bytes of that
 file with the copy read here, and all four matched
-([`audit/results/AdobeDownloadSamples.json`](../audit/results/AdobeDownloadSamples.json)). The copy read here was
+([`audit/results/AdobeDownloadSamples.json`](../audit/results/AdobeDownloadSamples.json)): a spot check that the
+server gives the same file. The copy read here was
 downloaded by the author on 29 November 2026 from that URL, by the link on MacUpdate's list below (the file's
 download record), and has the SHA-256 above; compare the SHA-256 of your download. Its expression library carries
 Adobe's code signature ([`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md), section 1). MacUpdate's list of old versions of
@@ -75,8 +86,9 @@ After Effects." We read the capture on 29 November 2026. The rebuilt 2014 functi
 ## The second AI audit (Codex)
 
 [`audit/`](../audit/): the report of an audit by Codex (OpenAI's AI coding agent; a second AI, not a person) of the
-first published revision (`a175630`), with its tools and results. It names the other files it used: a second encode
-of the video from the case collection (not in this repository) and the program libraries of After Effects CC
+first published revision (`a175630`, the name that git gives to that saved state of this repository), with its tools
+and results. It names the other files it used: a second encode of the video (another copy of the same video,
+compressed separately) from the case collection (not in this repository) and the program libraries of After Effects CC
 12.2.1 and 13.2 (Mac) and 12.2.1 (Windows), which its emulator tests read from the reader's own copy.
 
 ## The other videos

@@ -24,23 +24,30 @@ gives no match:
 
 - The same frequencies and the same settings with the noise table of today's After Effects fit at 0.57 and 0.70.
   The 2014 table, in the same fit, gives 0.99 and 0.94. Only the 2014 table gives the match.
-- The same frequencies and settings at the other ~8,000 start frames of one noise cycle (places in the wiggle's
-  noise, not frames of the video: a start frame is the frame of the wiggle's timeline that lines up with the video's
-  first frame) give at most 0.33 and 0.29 (each wiggle alone; 0.98 and 0.91 at start frame 36, apart from its two
-  neighbors on each side). Within that
-  cycle only start frame 36 gives the match. Far beyond it some starts fit nearly as well, and the grain of the same
-  video decides: its frame offset, found first and by a different method in the other repository
+- The same frequencies and settings at the other ~8,000 start frames of one noise cycle give at most 0.33 and 0.29,
+  against 0.98 and 0.91 at start frame 36 (each wiggle alone). A start frame is a place in the wiggle's noise, not a
+  frame of the video: it is the frame of the wiggle's timeline that lines up with the video's first frame. In plain
+  words, `wiggle()` reads its numbers from a fixed list in the program, and the start frame is the place in that list
+  where the video begins. The two start frames on each side of 36 are left out of that count: they give the same
+  wiggle shifted by one or two frames, so they are not independent rivals (they reach 0.41 at most; entry 3, (c)).
+  Within that cycle only start frame 36 gives the match. Far beyond it some starts fit nearly as well, and the grain
+  of the same video decides: its frame offset, found first and by a different method in the other repository
   (https://github.com/MickWest/MH370-Noise-Generator), is 36, and it does not fit those far starts.
 - 12.1 Hz in place of 12 Hz gives 0.36.
 
 Nothing about the shape of the wiggle is fitted: it comes from a fixed table in Adobe's program code. For each
-direction only two sizes and a slow drift are fitted, and the clock is chosen ([`METHOD.md`](METHOD.md), section 3). The settings come from a
-search of 150,000 candidates, and a search on frames 0-119 alone finds the same settings, which then predict frames
-120-239 (0.96 and 0.95). The rebuilt 2026 version of the function gives the values of After Effects 2026 itself in
-78 of 78 tested cases. The 2014 version, which gives the match, was not run as an application. Its tests are the
-video itself, the second AI audit's emulator runs of the 2014 noise routine ([`ALGORITHM.md`](ALGORITHM.md), section 6),
-and Adobe's notice of 1 April 2014, which describes a negative bias that the rebuilt 2014 function has
-([`ALGORITHM.md`](ALGORITHM.md), section 3).
+direction only two sizes and a slow drift are fitted, and the clock is chosen ([`METHOD.md`](METHOD.md), section 3).
+The settings come from a search of 150,000 candidates, and a search on frames 0-119 alone finds the same settings,
+which then predict frames 120-239 (0.96 and 0.95). The rebuilt 2026 version of the function gives the values of
+After Effects 2026 itself in 78 of 78 tested cases. The 2014 version, which gives the match, was not run as an
+application. Its tests are these:
+
+- the video itself;
+- the second AI audit's emulator runs of the 2014 noise routine ([`ALGORITHM.md`](ALGORITHM.md), section 6);
+- Adobe's notice of 1 April 2014. It says that a bug made the old noise biased toward negative values (its values
+  leaned below zero), and that the bug was fixed. The rebuilt 2014 function has that negative bias
+  ([`ALGORITHM.md`](ALGORITHM.md), section 3). We rebuilt the 2014 version before we knew of the notice, so the
+  notice tests the rebuild.
 
 AI agents wrote the code and the text, and the author directed them. The numbers come from running that code,
 which is deterministic. GitHub's machines run it on every change, and anyone can run it ([`../README.md`](../README.md),
@@ -54,17 +61,18 @@ correlation over 90 % of the frame). It compares that motion with the two wiggle
 settings, at every start frame of one noise cycle, and it runs the quick search of 7,500 candidate settings. The
 check: on the drone video itself, this general measure finds the wiggles at start frame 36, the best of all start
 frames (0.93 and 0.83; the edge measure of the main test gives 0.98 and 0.91). With `--plant` it also runs the
-power check below.
+power check below. In plain words, the power check adds the drone's shake to the other video and checks that the test
+then finds it. Only then is a low value from that video a real control.
 
 **Corrected on 29 November 2026.** The first version of this page (commit `1983ab6`) gave numbers from a fault in
-our tool. The tool passed each frame to OpenCV's phase correlation twice, as the second picture of one pair and then
-as the first picture of the next, with no copy. OpenCV 5.0.0 multiplies its input pictures by its window and writes
-the products back into the caller's arrays when the picture size needs no Fourier padding. So with OpenCV 5.0.0, in
-every pair after the first, a picture with the window applied twice was compared with a picture with the window
-applied once. The tool now passes copies, and OpenCV 5.0.0 and 5.1.0 give the same result. Every window was run
-again; the numbers below are from that run. The conclusion stays, but two values move: the drone video gives 0.93 and 0.83 (was 0.87 and
-0.75), and the highest control is 0.32 (was 0.28), in a window that has no power. See
-[`../CHANGES.md`](../CHANGES.md).
+our tool. The tool now passes copies, and every window was run again; the numbers below are from that run. The
+conclusion stays, but two values move: the drone video gives 0.93 and 0.83 (was 0.87 and 0.75), and the highest
+control is 0.32 (was 0.28), in a window that has no power. The fault, for programmers: the tool passed each frame to
+OpenCV's phase correlation twice, as the second picture of one pair and then as the first picture of the next, with
+no copy. OpenCV 5.0.0 multiplies its input pictures by its window and writes the products back into the caller's
+arrays when the picture size needs no Fourier padding. So with OpenCV 5.0.0, in every pair after the first, a
+picture with the window applied twice was compared with a picture with the window applied once. With copies, OpenCV
+5.0.0 and 5.1.0 give the same result. See [`../CHANGES.md`](../CHANGES.md).
 
 **The videos and the windows.** The test used videos with camera motion from the author's other case files,
 leaving out still webcams and videos shorter than 240 frames. It also used six made-up or disputed UFO videos that
@@ -92,6 +100,11 @@ frame 36 but reach r below 0.5 on one axis (for example 0.14 left-right in the J
 strict rule, r 0.8 or more on both axes, 20 windows of 10 real videos remain (third row of the table below). The
 power check plants the drone's own settings, so it measures the power of the test with fixed settings, not of the
 free search.
+
+**In short: where the test could have seen the drone's wiggles, the other videos reach 0.28 at most; the drone video
+reaches 0.93 and 0.83.** How to read the table: "with power" means that the power check found the planted wiggles in
+that window. Of the 46 windows, 29 have power (27 of real videos and 2 of other UFO videos), and 17 do not. The third
+row is a part of the second row.
 
 Results (all rows: [`../data/other_videos_shake.tsv`](../data/other_videos_shake.tsv)):
 
@@ -150,20 +163,21 @@ marklarforever on X, 29 November 2026: https://x.com/marklarforever/status/21271
 
 **Done, and they do not.** DOW-UAP-PR051 is an infrared video from an MQ-9 turret (2021), which the Department of
 War released on 22 May 2026 (https://www.dvidshub.net/video/1007707/dow-uap-pr051-syrian-uap-instant-acceleration).
-We tested 6 windows of 240 frames from it. The drone video's two wiggles give at most
-0.28 at any start frame, and the free search gives at most 0.38. With the same measure, the MH370 drone video gives
-0.93 and 0.83. The power check found the planted wiggles in 4 of those 6 windows, with the overlay held still: 0.98
-and 0.97 to 0.99 and 0.99 in three of them, and 0.72 and 0.24 in the fourth. In the other 2 windows the turret pans,
-so those windows say little. So in this Reaper video the test would have seen the drone's wiggles, and it did not
-see them.
+We tested 6 windows of 240 frames from it. The drone video's two wiggles give at most 0.28 at any start frame, and
+the free search (the search of 7,500 settings of entry 1) gives at most 0.38. With the same measure, the MH370 drone
+video gives 0.93 and 0.83. The power check found the planted wiggles in 4 of those 6 windows, with the overlay (the
+text and symbols on the picture) held still: 0.98 and 0.97 to 0.99 and 0.99 in three of them, and 0.72 and 0.24 in
+the fourth. In the other 2 windows the turret pans, so those windows say little. So in this Reaper video the test
+would have seen the drone's wiggles, and it did not see them.
 
 Five more military airborne sensor videos gave the same chance values: the two AARO "South Asia" videos, a video
 shown at the Senate hearing of 19 April 2023, the Mexican Air Force FLIR video of 2004, and the Navy "Gimbal"
 video. All rows are in the table above. The grain test on the same videos is in the other repository
 (https://github.com/MickWest/MH370-Noise-Generator/blob/main/docs/RESPONSES.md).
 
-**"Gorgon Stare".** We have no public video that is known to come from a Gorgon Stare system. The tools run on any
-video, so anyone who has one can test it in a few minutes and report the result.
+**"Gorgon Stare".** We have no public video that is known to come from a Gorgon Stare system (a multi-camera drone
+surveillance system). The tools run on any video, so anyone who has one can test it in a few minutes and report the
+result.
 
 **"Hallucinating".** AI agents did make errors in this work, and we list them. In the days around the first
 publication, [`../CHANGES.md`](../CHANGES.md) records a wrong formula in a document, a seed read one too high (the
@@ -234,7 +248,8 @@ words, our "edge detection only works on specific drone videos". That is so, and
 video.
 
 AI agents, directed by the author, ran the tests of this entry and wrote it. AI reviewers read it. No person has yet
-repeated the measurements ("Limits", below).
+repeated the measurements ("Limits", below). The terms that this entry uses (start frame, full search, hold-out,
+power check) are explained under "Words used here", just after the summary.
 
 **In short.**
 
@@ -250,8 +265,8 @@ repeated the measurements ("Limits", below).
   12 and 13 Hz do not (+0.51 at most).
 - In the segment that the post tested (seconds 44 to 54), a search finds little, as the post says. The two settings
   of the first 10 seconds, with nothing fitted, fit that segment better than each of about 8,000 other alignments
-  (one cycle of the wiggle's noise). That rests on choices that (b) lists. Over the rest of the video the same test
-  finds the wiggles in about half of the windows.
+  (one cycle of the wiggle's noise). That rests on choices that answer (b), below, lists. Over the rest of the video
+  the same test finds the wiggles in about half of the windows.
 - Our claim: the shake of the first 10 seconds of the drone video follows After Effects' `wiggle()`, and the same
   two wiggles are found in some later parts. That does not say what the picture under the shake was. The author's
   post on X said "proven"; this repository is a draft that no person outside the work has checked.
@@ -270,7 +285,8 @@ repeated the measurements ("Limits", below).
   video. One cycle of the noise has about 8,000 start frames at 12 and 13 Hz, and up to about 61,400 at 2 Hz. The
   result is at start frame 36.
 - **Full search**: try 150,000 settings, each at every start frame, and keep the best r. **Test with fixed
-  settings**: try no other setting, and ask where start frame 36 ranks among all start frames.
+  settings**: try no other setting, and ask where start frame 36 ranks among all start frames. (Entries 1 and 2 call
+  a smaller search of 7,500 settings the free search.)
 - **Positions** and **frame steps**: where the picture is in each frame, and how far it moved since the frame
   before.
 - **Edge measure**: the motion of the drone's own wing and nose, which only the drone video has
@@ -278,7 +294,18 @@ repeated the measurements ("Limits", below).
   ([`tools/test_other_video.py`](../tools/test_other_video.py)). Its px are px of a frame 640 px wide.
 - **Hold-out**: find the settings on frames 0-119, then test them, with their sign, on the second half (frames
   120-239).
+- **Power check**: add the drone's two wiggles to another video, at the size of the drone's shake, and see if the
+  test finds them (entry 1). If the test cannot find them there, that video is a weak control.
 - **Clock**: the frame rate of the After Effects timeline, and the moment in each frame at which the wiggle is read.
+  Together they decide which value of the wiggle each video frame shows.
+
+The table below compares the drone video, the post's clip and vibrations that we made, test by test. The first row
+cannot tell them apart. The second row, the hold-out, can. The idea of the hold-out: if a shake was made with
+`wiggle()`, its numbers come from one place in a fixed list. If the search finds those settings on the first half,
+they go on to fit the second half, because the list goes on. A fit that a search found by chance has no reason to go
+on. It is like a claim that a list of numbers was copied from a page of a book of random numbers: find the page from
+the first half of the list, read on, and the book must also give the second half. A steady rhythm can match part of
+the way, so the test also asks that the start frame rank first.
 
 Values are up-down / left-right. "Not run" means that the test was not run.
 
@@ -311,11 +338,20 @@ Values are up-down / left-right. "Not run" means that the test was not run.
 **The post's claims, and our answers.** (a) "Real Video PASSES Wiggle Test": an authentic clip gets 0.82 and 0.80.
 (b) "Your code shows Drone video is unrelated to AE, r<.50": seconds 44 to 54 get 0.43 and 0.44. (c) "Method Detects
 Periodic Motion, Not Synthetic Origin." (d) "Cherry-picking segments yields high r or low r", and the test is "not a
-scientific proof".
+scientific proof". Each answer below starts with the letter and the words of its claim.
 
-**(a) "Real Video PASSES Wiggle Test".** We do not dispute the number. By the tests below, the value that we get on
-this clip is a chance value, and the drone video gets the same kind of value from the same search. We expect the
-same of the post's value; we could not test the post's own series.
+**(a) "Real Video PASSES Wiggle Test".** We do not dispute the number. **In our measure, the clip's high r comes from
+a slow pan of the camera, and the drone video gets the same kind of value from the same search.** A search with
+hundreds of millions of tries can find a close fit to a slow motion by chance. By the tests below, the value that we
+get on this clip is a chance value. We expect the same of the post's value; we could not test the post's own series.
+
+- **The key numbers.** The full search on whole-frame positions gives 0.90 and 0.87 on the clip, and 0.88 and 0.87
+  on the drone video, so it cannot tell the two apart. The hold-out on frame steps can: on the second half the
+  clip's settings keep -0.21 and -0.13, and the drone's keep +0.98 and +0.93.
+- **An analogy.** If 100 million people each guess 22 coin tosses, about 24 of them get all 22 right by luck. If each
+  guesses 239 tosses (as if every one of 239 frames were an independent sample), the chance that anyone gets all of
+  them right is about 1 in 10<sup>64</sup>. A slow motion is like the short game: its 239 frames hold only about 22 to
+  26 independent samples ("Why a search reaches 0.9 on a slow motion", below).
 
 We could not reproduce the post's number exactly. The report names its measure, but gives neither its code nor its
 series. Our whole-frame measure of the same clip gives a higher value from the same search: 0.90 and 0.87. The two
@@ -330,22 +366,25 @@ In our measure, 80 % and 90 % of the energy of the frame steps is below 3 Hz. Th
 does not give a best fit at 2 Hz; the high r of the clip comes from the pan.
 
 - **Why a search reaches 0.9 on a slow motion.** A high correlation is easy to reach by chance when a series has few
-  values that can change on their own. Against wiggles of 2 Hz, the 239 frames of the clip hold only about 22 and 26
-  independent samples. At 2 Hz the search tries hundreds of millions of series in each direction and keeps the best.
-  For that many tries and that few samples, the rule of [`INFORMATION.md`](INFORMATION.md) predicts a best r of 0.92
-  and 0.89. The search found 0.90 and 0.87. The same search on the same motion run backward gives 0.88 and 0.85; a
-  wiggle run backward is not a sequence of the noise table, so that is a chance value.
+  values that can change on their own (independent samples). A slow motion changes little from one frame to the
+  next, so neighboring frames are not separate samples. Against wiggles of 2 Hz, the 239 frames of the clip hold
+  only about 22 and 26 independent samples. At 2 Hz the search tries hundreds of millions of series in each
+  direction and keeps the best. [`INFORMATION.md`](INFORMATION.md) gives a rule for the best r that chance reaches,
+  from the number of tries and the number of independent samples. For that many tries and that few samples, the rule
+  predicts a best r of 0.92 and 0.89. The search found 0.90 and 0.87. The same search on the same motion run
+  backward gives 0.88 and 0.85. A wiggle run backward is not a sequence of the noise table, so that is a chance
+  value.
 - **The drone video gets the same from this search.** The whole picture of the drone video also drifts slowly (31 px
   in 10 seconds), and that drift is much larger than the shake. A full search on those positions fits the drift, not
   the shake: 0.88 and 0.87 at 2 Hz as filmed, 0.88 and 0.88 backward. The hold-out on those positions fails for the
   drone video too: the search of frames 0-119 finds one 2 Hz setting at 0.96 and 0.95, and on the second half it
   gives +0.07 and +0.42. The search that found the result measured the shake on the edges of the drone's own wing
   and nose, which do not drift with the scene. There the same search leaves the unrelated settings at about 0.5.
-- **Frame steps take the drift out, and then the two videos differ.** With the same whole-frame measure, on the
-  frame steps of frames 0-119, the search finds the result's two settings in the drone video, at start frame 36
-  (0.94 and 0.80), and two settings at 2 Hz in the clip (0.81 and 0.86). The r of that first half does not separate
-  the videos. The second half does. The drone's settings give +0.98 and +0.93 there, and their start frame is the
-  best of all start frames (the best other: +0.54 and +0.44). The clip's settings keep nothing: -0.21 and -0.13, and
+- **Frame steps take the drift out, and then the two videos differ.** The first half does not separate the videos;
+  the second half does. With the same whole-frame measure, on the frame steps of frames 0-119, the search finds the
+  result's two settings in the drone video, at start frame 36 (0.94 and 0.80), and two settings at 2 Hz in the clip
+  (0.81 and 0.86). On the second half, the drone's settings give +0.98 and +0.93, and their start frame is the best
+  of all start frames (the best other: +0.54 and +0.44). The clip's settings keep nothing: -0.21 and -0.13, and
   their start frame ranks 55,514th and 46,487th of about 61,400, which is inside chance.
   [`tools/test_other_video.py`](../tools/test_other_video.py) has used frame steps since 29 November for this
   reason; we chose them for the hold-out after we saw that positions fail.
@@ -357,37 +396,48 @@ does not give a best fit at 2 Hz; the high r of the clip comes from the pan.
   the test finds them at start frame 36, but only at 0.53 and 0.23, because the clip's own frame steps are large. By
   the strict rule of entry 1 (0.8 or more), the test could not have seen the wiggles in this clip.
 
-**(b) "Your code shows Drone video is unrelated to AE, r<.50."** A full search finds little in this segment, as the
-post says. By the chance level that [`METHOD.md`](METHOD.md) gives for the search that found the result (0.47 and
-0.50), a best value of 0.43 and 0.44 reads as "nothing found". That is a fair reading of our text. Until 30 November
-our README also limited the result to the first 10 seconds and said that the wiggle was not found in frames 640-959;
-we changed that about two hours before the post (commit `15b6e98`). What our texts did not say clearly is that the
-test of the later frames is another test, and that test finds both wiggles in this segment.
+**(b) "Your code shows Drone video is unrelated to AE, r<.50."** **A full search finds little in this segment, as the
+post says. But the test with the two fixed settings finds both wiggles there.** That test is not a search. It takes
+the two settings of the first 10 seconds, continues them to the later frames with nothing fitted, and asks where
+start frame 36 ranks among all start frames.
+
+- **The key numbers.** In the post's segment, frames 1056-1295, start frame 36 ranks first of about 8,000 in both
+  directions: r 0.72 and 0.62, where the best other start frame gives 0.45 and 0.27. By chance, a first rank has a
+  probability of 1 in about 8,000 in each direction.
+- **What it rests on.** The clock that fits best and, left-right, a rule that leaves out three large steps. Two
+  things are not explained: why the post's search gives 0.43 up-down where ours gives 0.71, and why the shake is 20
+  to 28 times larger here. The points at the end of this answer give the details.
+
+By the chance level that [`METHOD.md`](METHOD.md) gives for the search that found the result (0.47 and 0.50), a best
+value of 0.43 and 0.44 reads as "nothing found". That is a fair reading of our text. Until 30 November our README
+also limited the result to the first 10 seconds and said that the wiggle was not found in frames 640-959; we changed
+that about two hours before the post (commit `15b6e98`). What our texts did not say clearly is that the test of the
+later frames is another test.
 
 One thing in the post's own report points the same way: in this segment its search chose 12.0 Hz up-down and 13.0 Hz
 left-right, of 25 frequencies. Those are the two frequencies of the result.
 
-The test of the later frames is the two settings, continued to those frames with nothing fitted, against every start
-frame ([`tools/whole_clip.py`](../tools/whole_clip.py); [`METHOD.md`](METHOD.md), section 4). In the post's segment,
-frames 1056-1295, start frame 36 ranks first of about 8,000 in both directions: r 0.72 and 0.62, where the best
-other start frame gives 0.45 and 0.27. By chance, a first rank has a probability of 1 in about 8,000 in each
-direction. These r are from our computer. Where the picture moves fast, the whole-frame measure changes a little
+The test of the later frames is [`tools/whole_clip.py`](../tools/whole_clip.py) ([`METHOD.md`](METHOD.md), section
+4). The r values above are from our computer. Where the picture moves fast, the whole-frame measure changes a little
 with the computer: in window 1080-1199, which is inside this segment, two of GitHub's machines gave 0.68 and 0.80
 where ours gives 0.78, with the first rank on all three. So expect the first rank on another computer, not the same
 r. The conditions, and what does not hold:
 
-- **The clock.** The rank holds with a clock of 24 frames a second, with the wiggle read 0.25 frame late. That clock
-  comes from frames 0-239 only ([`METHOD.md`](METHOD.md), section 4, "The clock"). The search that found the result
-  held the reading time at the frame time, with 23.976 frames a second, and did not try 24 with a shift. Over the
-  first 240 frames the two clocks differ by a quarter of a frame at most, and their fits differ little (0.99 and
-  0.94 against 0.997 and 0.951). In this segment they are about one frame apart (0.84 to 1.08). With the clock of
-  the search, the two wiggles are at start frame 35 in this segment (0.71 and 0.62, both first), and start frame 36
-  ranks 2,447th and 465th. At 24 frames a second, any reading time from 0.25 frame early to 0.5 frame late gives a
-  first rank.
+- **The clock.** The clock decides which value of the wiggle each frame shows. Two clocks fit the first 10 seconds
+  almost equally well, and by this segment they are about one frame apart. So the start frame that ranks first here
+  depends on the clock: 36 with one, 35 with the other. In detail: the rank holds with a clock of 24 frames a second,
+  with the wiggle read 0.25 frame late. That clock comes from frames 0-239 only ([`METHOD.md`](METHOD.md), section 4,
+  "The clock"). The search that found the result held the reading time at the frame time, with 23.976 frames a
+  second, and did not try 24 with a shift. Over the first 240 frames the two clocks differ by a quarter of a frame at
+  most, and their fits differ little (0.99 and 0.94 against 0.997 and 0.951). In this segment they are about one
+  frame apart (0.84 to 1.08). With the clock of the search, the two wiggles are at start frame 35 in this segment
+  (0.71 and 0.62, both first), and start frame 36 ranks 2,447th and 465th. At 24 frames a second, any reading time
+  from 0.25 frame early to 0.5 frame late gives a first rank.
 - **Left-right rests on a rule.** Three steps of 270, 239 and 70 px in one frame are left out by the rule of
-  `tools/whole_clip.py` (more than 6 robust SDs from the median). We made that rule about half an hour before the
-  post (commit `ca44e4f`), after a run failed on a window that overlaps this segment. With every step kept, r is
-  0.31, and start frame 36 is still first (the best other: 0.22).
+  `tools/whole_clip.py` (more than 6 robust SDs from the median; a robust SD is a measure of spread that a few
+  extreme values do not inflate). We made that rule about half an hour before the post, not after it (commit
+  `ca44e4f`), after a run failed on a window that overlaps this segment. Without the rule the first rank holds, at a
+  lower r: with every step kept, r is 0.31, and start frame 36 is still first (the best other: 0.22).
 - **A full search of our own finds one of the two.** On the frame steps of this segment, our full search finds the
   result's up-down setting as its best (0.71; the best setting of another rhythm: 0.42). Left-right it does not find
   the setting (best 0.35, another setting). So left-right we agree with the post: a search finds nothing there, and
@@ -399,13 +449,22 @@ r. The conditions, and what does not hold:
   best, of 7,561 start frames, at start frame 1,092, which is 1056 + 36 (0.51; the best other 0.27). The post gives
   no start frame, so we cannot say that its search was at that place. Its up-down setting (Scale, seed 6, 12 Hz) is
   not a similar setting; on our frame steps it gives 0.43, as in the post.
-- **The shake is 20 to 28 times larger here, and we do not know why.** For one unit of the wiggle, the picture moves
-  23.7 and 17.7 px in this segment, against 0.89 and 0.63 px in frames 0-239 with the same whole-frame measure: 26.5
-  and 27.9 times. Against the edge measure of frames 0-239, which reads that shake larger (2.41 and 1.61 px of the
-  1280-px video for one unit), it is about 20 and 22 times. The part of the frame steps that does not follow the
-  wiggle is as large as the part that does (9.4 and 9.8 px against 9.7 and 7.8 px). We did not test whether that
-  rest is real motion or error of the measure, or what the larger size means ([`METHOD.md`](METHOD.md), section 5,
-  names the test).
+- **The shake is 20 to 28 times larger here, because the camera is zoomed in.** In plain words: for the same value
+  of the wiggle, the picture moves about 20 to 28 times as far here as in the first 10 seconds. For one unit of the
+  wiggle, the picture moves 23.7 and 17.7 px in this segment, against 0.89 and 0.63 px in frames 0-239 with the same
+  whole-frame measure: 26.5 and 27.9 times. Against the edge measure of frames 0-239, which reads that shake larger
+  (2.41 and 1.61 px of the 1280-px video for one unit), it is about 20 and 22 times.
+  - *Why.* [`STABILIZE.md`](STABILIZE.md), section "The zoom", measured the zoom of each frame from the airliner's
+    up-down jumps. In frames 1056-1295 it is 34 to 42 times the wide shot, then falls to about 15 (median 34, range
+    12 to 42; [`../data/zoom_curve.csv`](../data/zoom_curve.csv)). A camera zoomed in N times moves the picture N
+    times as far for the same wiggle. One size fitted over a window whose zoom falls from about 42 to 12 lands in
+    between, as 20 to 28 does. The zoom is measured with the wiggle itself. It fixes only the size of the shake, never
+    its timing, so it agrees with the 20 to 28 times but is not an independent test of it.
+  - *Still open.* The part of the frame steps that does not follow the wiggle is as large as the part that does (9.4
+    and 9.8 px against 9.7 and 7.8 px). We did not test whether that rest is real motion or error of the measure
+    ([`METHOD.md`](METHOD.md), section 5, names the test).
+  - *Updated on 1 December 2026:* this point said "we do not know why" the shake is larger. The zoom measurement of
+    [`STABILIZE.md`](STABILIZE.md) came later.
 
 **(c) "Method Detects Periodic Motion, Not Synthetic Origin."** Part of this is right. The first seconds have a
 rhythm, and on a made rhythm a full search often picks a wiggle of the same frequency. It gets no high r from it.
@@ -415,8 +474,10 @@ The test with fixed settings does not answer to a rhythm: it asks for one sequen
   vibration's own frequency in 5 of 8 cases, at 0.48 to 0.60 (the other three: 0.39 to 0.48). That is near the level
   of unrelated settings on the drone's shake (about 0.5).
 - **`wiggle(12, ...)` is not a 12 Hz tone.** The 12 is the speed at which the function moves through its table of
-  random directions: 12 cells a second ([`ALGORITHM.md`](ALGORITHM.md), section 4). Its output is noise. A match
-  means that the picture follows the numbers of that table, frame by frame, from one place in it.
+  random directions: 12 cells a second ([`ALGORITHM.md`](ALGORITHM.md), section 4). (The table holds 4,096 fixed
+  directions, which the program makes from a fixed starting number, so it is the same on every computer;
+  [`ALGORITHM.md`](ALGORITHM.md), sections 1 and 2.) Its output is noise. A match means that the picture follows the
+  numbers of that table, frame by frame, from one place in it.
 - **The same rhythm with another sequence does not fit.** The second AI audit ran the full search on 15 copies of
   the measured shake with the same spectrum, rhythm included, and scrambled phases. The best reached 0.51
   ([`METHOD.md`](METHOD.md), section 2). This control has no choice of ours in it.
@@ -424,14 +485,16 @@ The test with fixed settings does not answer to a rhythm: it asks for one sequen
   the same frequency and the same spectrum; only the numbers differ. Start frame 36 gives 0.98 and 0.91. Of the
   other start frames of one cycle of the noise (8,178 and 7,549), none gives more than 0.33 and 0.29. (The four
   beside 36 are left out of that count; they reach 0.41.)
-- **The two tables.** With today's table the same two settings are still best at start frame 36, at 0.56 and 0.67
-  (the next best: 0.33 and 0.27; each wiggle alone, where entry 1 gives 0.57 and 0.70 for the fit with both
-  wiggles). The two tables are close relatives: the order of their entries is the same, and 530 of the 4,096
-  directions are the same ([`ALGORITHM.md`](ALGORITHM.md), section 3). The 2014 table raises the fit to 0.98 and
-  0.91. This point alone does not separate a wiggle from a vibration: a made vibration also scores higher with the
-  2014 table (a pure tone: 0.37 and 0.29, against 0.09 and 0.11), because the 2014 wiggle has a steady part at its
-  own frequency (about 5 % of its power) and today's has none. The level does, with the first rank: 0.98 and 0.91 at
-  one start frame, against 0.41 at most at no start frame.
+- **The two tables.** The 2014 table fits better than today's. That alone does not separate a wiggle from a
+  vibration; the level of the fit does. With today's table the same two settings are still best at start frame 36,
+  at 0.56 and 0.67 (the next best: 0.33 and 0.27; each wiggle alone, where entry 1 gives 0.57 and 0.70 for the fit
+  with both wiggles). The two tables are close relatives: the order of their entries is the same, and 530 of the
+  4,096 directions are the same ([`ALGORITHM.md`](ALGORITHM.md), section 3). The 2014 table raises the fit to 0.98
+  and 0.91. A made vibration also scores higher with the 2014 table: a pure tone gets 0.37 and 0.29 with it, against
+  0.09 and 0.11 with today's. The reason: the 2014 wiggle has a steady part at its own frequency, like a faint steady
+  tone inside the noise, and today's has none. That part holds about 5 % of the power of the 2014 wiggle (power here
+  is the strength of a motion, not the power of a test). The level separates them, with the first rank: 0.98 and
+  0.91 at one start frame, against 0.41 at most for the made vibrations, with no start frame first.
 - **Vibrations that we made.** Four kinds at 12 Hz (up-down) and 13 Hz (left-right), 20 random draws of each: a pure
   tone, an engine with a wandering frequency and harmonics, an engine line at 6 and 6.5 Hz, and a mount resonance.
   Against the two settings they reach 0.17 to 0.37 (medians; 0.41 at most), with no start frame first: the best
