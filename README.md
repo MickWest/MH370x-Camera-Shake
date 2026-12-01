@@ -378,6 +378,12 @@ random points of the noise neither is biased. The "flat regions" show only weakl
 steps ([`tools/check_adobe_notice.py`](tools/check_adobe_notice.py); [`docs/SOURCES.md`](docs/SOURCES.md) links the
 archived notice).
 
+**Exactly how were the settings found?** By one rule, after searches that found nothing: in each direction, the
+candidate with the largest |r| among 150,000 settings of the properties that turn or scale a camera. Before that,
+four searches of Position, Anchor Point and effect parameters (about 400,000 settings) gave nothing above 0.51. The
+start frame 36 came out of the search; it was not put in. Every step, in order, with its result and the command
+that repeats it: [`docs/METHOD.md`](docs/METHOD.md#how-the-settings-were-found-step-by-step).
+
 **Why 12 and 13, and seeds 1 and 2?** The frequencies are what a person typed; we cannot know why. The seed of a
 wiggle is the number of its layer in the timeline minus 1 (the top layer has seed 0). So the two expressions were
 on the second and the third layer (for example a camera and the layer that carries it, under one other layer), or

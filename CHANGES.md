@@ -3,6 +3,21 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-01, third: how the settings were found, step by step
+
+- **Why.** A reader asked for the exact steps that gave the settings of the two wiggles. The steps were in four
+  places (the README's "Status" and "Timeline", [`docs/METHOD.md`](docs/METHOD.md) sections 1 to 3, and
+  [`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md)), and some were not written down.
+- **Added: [`docs/METHOD.md`](docs/METHOD.md), "How the settings were found, step by step"**, 16 steps in the order
+  of the record of the work session, each with its result and the command that repeats it, and a README question
+  that links to it. New in it: the rule that picked the two settings (the largest |r| in each direction; the start
+  frame was an output); a first quick search of Position (10,500 candidates, nothing); that the first searches also
+  took out the mean of the even and of the odd frames; and the searches for a second motion after the choice, with
+  the 2026 noise, which found nothing and changed no setting.
+- **Corrected:** [`docs/METHOD.md`](docs/METHOD.md), section 2, gave the result of the first rotation search as 0.56
+  and 0.67. The search gave 0.58 and 0.67; 0.56 is the value of this repository's search and of the test with fixed
+  settings, which do not take out the even and odd means. The section now also lists the 25 frequencies.
+
 ## 2026-12-01, later: every page rewritten for a reader new to the subject, and a question on overfitting
 
 - **Why.** Mick West asked for pages that a high-school reader can follow: a reader who knows algebra and a first

@@ -1,5 +1,96 @@
 # Method: what is measured, what is fitted, the controls and the weak points
 
+## How the settings were found, step by step
+
+This section lists every step in the order in which it was done. The order comes from the record of the work session
+(29 November 2026, unless a step gives another date). Each step says what was done, what came out and, where there is
+one, the command of this repository that repeats it. Sections 1 to 4 give the details.
+
+**Before any search.** No step here compared the shake with a wiggle.
+
+1. **The grain gave the number 36 (28 November).** The other repository had found that the video's grain is After
+   Effects' Add Grain, with its frame counter 36 frames ahead of the video. The search did not use this number (step
+   10 gives the rule that picked the settings).
+2. **The shake was measured** on the wing edge (up-down) and the nose edge (left-right) of frames 0-239 (section 1).
+   With no model: the position in one frame is related to the next by +0.53 (up-down) and +0.45 (left-right), and odd
+   frames sit 0.58 px lower than even frames. Any wiggle at half the frame rate (about 12 Hz at 24 frames a second)
+   gives the same +0.53, so this pointed to about 12 Hz; the searches still covered 2 to 30 Hz (step 4: 1 to 30).
+   Repeat: `python3 tools/measure_shake.py`.
+3. **`wiggle()` was read from After Effects 2026** and written again in Python
+   ([`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md)). The 2014 program was not at hand yet, so steps 4 to 11 use
+   the 2026 noise. Repeat: `python3 tools/ae_wiggle.py --selftest`.
+
+**The searches, with the 2026 noise, in the order in which they ran.** Each search compares each measured direction
+with each candidate at every start frame (the first 3,000 in step 4; one whole noise cycle in steps 5 to 9) and keeps
+the largest |r| of each candidate. |r| is the size of r: the sign is free, because the direction in which a rotation
+moves the picture depends on how the layers are set up. Before the comparison, these first searches took out a slow
+drift (a parabola) and the mean of the even and of the odd frames. The 2026 wiggle makes no odd-even step, so the step
+was then taken to be a separate fault. The 2014 wiggle makes it (step 12), so the search of this repository takes out
+only the drift; for the up-down setting it gives 0.56 where the first search gave 0.58.
+
+4. **A first quick look:** Position, seeds 1-100, 21 frequencies from 1 to 30 Hz, 5 frame rates: 10,500 candidates.
+   Largest |r| 0.43: nothing.
+5. **A planted control** (section 4): a known Position wiggle, seen through the measurement, among 200 candidates.
+   Found at 0.97; with half of the power unrelated 0.71, with three quarters 0.51. So the search can find a wiggle.
+6. **Position, seeds 1-1,000:** 125,000 candidates. Largest 0.51: nothing.
+7. **Effect parameters and Anchor Point, seeds 1-40:** 205,000 candidates. Largest 0.50: nothing.
+8. **Position at any frequency and any start, seeds 1-100:** 551 step sizes, 55,100 cases at 32,768 starts each.
+   Largest 0.48: nothing. (It started before step 9, and its result was read after step 9.)
+9. **The properties that turn or scale a camera:** Orientation, X, Y and Z Rotation, Scale and Zoom, seeds 1-200,
+   the 25 frequencies of section 2 and 5 frame rates: 150,000 candidates. This search gave the two settings.
+
+**How the two settings were picked.**
+
+10. **The rule: in each direction, the candidate with the largest |r|.** Up-down: X Rotation, 12 Hz, seed 1, 23.976
+    frames a second, start frame 36, |r| 0.58. Left-right: Y Rotation, 13 Hz, seed 2, 23.976 frames a second, start
+    frame 36, |r| 0.67. Of all other candidates of steps 4 to 9, the largest was 0.51, apart from near copies of the
+    two settings (the same stretch of the noise by another route; section 2, "Relatives"). The start frame is an
+    output of the search, not an input: that both settings came out at 36, the number of step 1, was seen afterwards.
+    Nothing else was chosen. The search does not give the amplitudes; the fit of section 3 gives the sizes.
+
+**After the choice, still with the 2026 noise (about an hour).** Each wiggle alone explained less than half of its
+direction (0.56 and 0.67 in the test of section 3), so the work looked for a second motion.
+
+11. **Checks of the two settings, and a search for a second motion.** Result: the settings did not change, and no
+    second motion was found.
+    - A fine scan around each setting (10 to 15 Hz in steps of 0.02 Hz, start frames 30 to 42, the neighboring
+      property numbers and seeds) kept exactly 12.00 and 13.00 Hz and start frame 36 at 23.976 frames a second. With
+      the 2026 noise, property number 9 scored a little above 10 (0.61 against 0.58).
+    - What was left after each wiggle, against 270,000 more wiggles at start frame 36 (property numbers 3 to 32,
+      their three parts, seeds 1 to 10, 0.1 to 30 Hz in steps of 0.1 Hz): largest about 0.35.
+    - What was left, against wiggles at any frequency and any start (57,696 cases of one-part properties, 72,120 of
+      Position): largest 0.48. Points of the noise between the property numbers: largest 0.38.
+
+**The 2014 program.**
+
+12. **The author downloaded the After Effects CC 12.2.1 update installer** (January 2014) from Adobe's own server.
+    Its noise differs in one place: it reads the numbers of its table of random directions as unsigned
+    ([`ALGORITHM.md`](ALGORITHM.md), section 3). With the same two settings and nothing changed, each wiggle alone
+    gives 0.98 and 0.91, and the fit with both gives 0.99 and 0.94. The 2014 wiggle also makes the odd-even step of
+    step 2. Repeat: `python3 tools/fit_wiggle.py`.
+13. **The searches again, with the 2014 noise.** The search of step 9 puts the same two settings at the top (with the
+    search of this repository: 0.976 and 0.912; all others at most 0.474 and 0.496). Position and Anchor Point, seeds
+    1-300: nothing above 0.55. The planted control is found again. Repeat: steps 4 and 5 of the README's "Run it on
+    your computer".
+
+**Checks after the result.** These changed what the numbers mean, not the numbers.
+
+14. **After Effects 26.5 itself** (29 November): the program's own values for 39 expressions in its two expression
+    engines, against the rebuilt 2026 function. The first comparison matched 2 of 78 lines. Four readings were
+    corrected, the main one being that the seed is the layer number minus 1. Then 78 of 78 matched. The seeds 1 and 2
+    of step 10 stay; they mean layers 2 and 3, or `seedRandom(1)` and `seedRandom(2)`. Because of the old reading,
+    the searches had begun at seed 1; a new run with seed 0 finds only a relative (section 4). Repeat:
+    `python3 tools/check_after_effects.py` and `python3 tools/search_wiggle.py --seeds 0-0 --props all`.
+15. **The second AI audit (Codex; 29-30 November)** found that 24 frames a second, sampled a quarter of a frame
+    late, predicts held-out frames better than 23.976 (section 4, "The clock"), and that starts beyond one noise
+    cycle can fit nearly as well (section 2). Repeat: `python3 tools/fit_wiggle.py` (its section 5).
+16. **Later frames (30 November).** With the clock of step 15 and nothing fitted, start frame 36 comes first in later
+    windows up to frame 1319 (section 4). A review by AgentAshton (an AI critic; not a person) found this. Repeat:
+    `python3 tools/whole_clip.py`.
+
+**What the search did not give.** The amplitudes (the "..." of each expression) and the slow drift are fitted, not
+searched: two sizes and a parabola for each direction (section 3).
+
 ## 1. The measurement ([`tools/measure_shake.py`](../tools/measure_shake.py))
 
 In the first 10 seconds of the drone video (frames 0 to 239) the drone's own wing and nose are in the picture:
@@ -51,27 +142,29 @@ wiggles fit; they leave open only where on the timeline the video starts.
 |---|---|
 | Property | X Rotation, Y Rotation, Z Rotation, Orientation, Scale, Zoom; in a second run Position and Anchor Point |
 | Seed (the layer number minus 1) | 1 to 200 (Position and Anchor Point: 1 to 300); seed 0, the top layer, in a run of its own |
-| Frequency | 25 values from 2 to 30 Hz |
+| Frequency | 25 values: 2, 2.5, 3, 4, 5, 6, 7, 7.5, 8, 9, 10, 11, 12, 12.5, 13, 14, 15, 16, 17, 18, 20, 22, 24, 25, 30 Hz |
 | Frame rate | 23.976, 24, 25, 29.97, 30 |
 | Part of the property | x and y |
 | Start frame | all (3,273 to 61,440, by candidate) |
 
 Each measured direction is compared with each candidate by a correlation r, after a slow drift (a parabola) is
 taken out of the measured series. The first search (in the order in which the work was done) used the noise of
-After Effects 2026, because the 2014 program was not yet at hand. It found the two settings at r 0.56 and 0.67,
+After Effects 2026, because the 2014 program was not yet at hand. It found the two settings at r 0.58 and 0.67
+(0.56 and 0.67 with the search of this repository, which takes out less; "How the settings were found", above),
 with all unrelated candidates at 0.48 or less. The 2014 noise then raised the same two settings to 0.98 and 0.91.
 
 **Every search that ran before the settings were chosen.** All of them used the noise of After Effects 2026, on
-the measured frames 0-239. Our case notes record these runs (the counts are candidates, each at every start frame
-of one noise cycle):
+the measured frames 0-239. Our case notes and the record of the work session record these runs (the counts are
+candidates, each at every start frame of one noise cycle, except the first):
 
 | Search, 2026 noise | Candidates | Result |
 |---|---|---|
+| A first quick look: Position, seeds 1-100, 21 frequencies, the first 3,000 start frames | 10,500 | nothing (largest 0.43) |
 | A planted control: a known Position wiggle, seen through the measurement | 200 | found (r 0.97; 0.71 with half of the power unrelated, 0.51 with three quarters) |
 | Position, seeds 1-1,000 | 125,000 | nothing (largest 0.51) |
 | Position at any frequency (551 step sizes) and any start, seeds 1-100 | 55,100, each at 32,768 starts | nothing (largest 0.48) |
 | Effect parameters and Anchor Point, seeds 1-40 | 205,000 | nothing (largest 0.50) |
-| Orientation, X, Y and Z Rotation, Scale, Zoom, seeds 1-200 | 150,000 | the two settings, both at start frame 36 (0.56 and 0.67) |
+| Orientation, X, Y and Z Rotation, Scale, Zoom, seeds 1-200 | 150,000 | the two settings, both at start frame 36 (0.58 and 0.67) |
 
 The two settings came from the rotation search. Then the 2014 program was read, and the same two settings
 gave 0.98 and 0.91 with nothing changed. The searches of this repository (steps 4 and 5) repeat the rotation search
