@@ -26,8 +26,8 @@ EXCEPTIONS (not covered by the MIT License)
    scholarship, research, criticism and commentary, so that anyone can repeat the analysis on the exact file that it
    describes. This repository grants no rights in it.
 
-2. Material measured from frames of that video: the table data/measured_shake.csv and the "measured" lines of the
-   figures in docs/figures/. They are included as fair use on the same terms as the video; the rest of each figure
+2. Material measured from frames of that video, and its frames shown in figures: the table data/measured_shake.csv,
+   the "measured" lines of the figures in docs/figures/, and the video frames in docs/figures/ae3d_drone_frames.png. They are included as fair use on the same terms as the video; the rest of each figure
    is covered by the MIT License.
 
 3. Quotations of other people's words (posts, forum messages, manuals, articles), wherever they appear. They belong
@@ -43,3 +43,12 @@ EXCEPTIONS (not covered by the MIT License)
    research; the program itself is not included.
    Adobe, After Effects, YouTube, MacUpdate and the Wayback Machine are names or trademarks of their owners. This
    repository is not affiliated with or endorsed by any of them.
+
+5. The archived images in docs/archived/. They are product pictures and screenshots of 2012-2014 by Adobe, Maxon,
+   Video Copilot, Red Giant, aescripts and Rowbyte, as the Internet Archive's Wayback Machine captured them
+   (docs/archived/README.md gives the source and the SHA-256 of each). Their copyright belongs to their makers. They
+   are included, unchanged, at their archived size and for no commercial purpose, as fair use for scholarship,
+   research and commentary on what software existed when the video was made. This repository grants no rights in
+   them. The names of the programs, plug-ins, models, companies and aircraft in docs/AFTER_EFFECTS_3D_2014.md (for
+   example CINEMA 4D, Element 3D, JetStrike, Trapcode, Plexus, TurboSquid and Boeing) are names or trademarks of their
+   owners, and none of these owners is affiliated with or endorses this repository.

@@ -184,10 +184,14 @@ It does not show:
 - **Who made the video.**
 - **What the picture under the shake was:** a computer-made scene, real footage, or a mix. A wiggle moves whatever
   it is applied to. Other evidence addresses the scene (the stock explosion and the pasted airliner; see the other
-  repository and its Timeline). A test that could decide part of this has not been done: measure the zoom of the
+  repository and its Timeline). A test that could decide part of this was proposed: measure the zoom of the
   scene in each window and compare the size of the wiggle in pixels with it. One angle of wiggle for the whole clip
   would put the shake on the timeline's own camera, under its zoom; one pixel size across zoom changes would mean
-  that a finished picture was shaken ([`docs/METHOD.md`](docs/METHOD.md), section 5).
+  that a finished picture was shaken ([`docs/METHOD.md`](docs/METHOD.md), section 5). Since done in part: the
+  stabilization measured the wiggle's pixel size in each stretch, and it grows about 40 times into the close views, so
+  the shake does not have one pixel size. A 3D camera that zooms and a shaken picture that is enlarged afterwards both
+  fit; the zoom of the scene apart from the shake, which could separate them, was not measured
+  ([`docs/AFTER_EFFECTS_3D_2014.md`](docs/AFTER_EFFECTS_3D_2014.md), section 3).
 - **A date.** The old noise was the default until CC 2014 (18 June 2014). After Effects CC 2014.2 (13.2, December
   2014) still contains it behind a debug setting (`UseBuggyWiggleMath`, off by default; audit). So the noise is
   consistent with the date of the video and does not prove it.
@@ -216,6 +220,18 @@ nothing of the shake is removed; with a wrong wiggle, the shake grows. After sta
 mostly hold still, and the screen-fixed overlay and grain move instead. The page shows the videos, also a version with the
 grain removed first (made with the grain repository), and how to do the same in After Effects 2026 with
 [`tools/stabilize.py`](tools/stabilize.py).
+
+## What 3D graphics After Effects could make in 2014
+
+[`docs/AFTER_EFFECTS_3D_2014.md`](docs/AFTER_EFFECTS_3D_2014.md) lists, from dated and archived sources, the 3D tools
+of After Effects and of the plug-ins sold for it when the videos were posted: 3D layers, cameras and lights, the
+ray-traced renderer and the 3D Camera Tracker of CS6 (2012), CINEMA 4D Lite with CINEWARE (June 2013), and plug-ins
+that render imported models, such as Element 3D (July 2012), whose JetStrike pack (October 2013) held two airliner
+models. After Effects itself could import a model file only from 2023. For the drone video: X and Y Rotation, which
+carry the wiggle, are properties of a 3D camera or a 3D layer, and the wiggle's pixel size grows about 40 times into
+the close views ([`docs/STABILIZE.md`](docs/STABILIZE.md)). That fits a 3D camera that zooms, or a shaken picture that
+is enlarged afterwards; it does not fit a shake added at one pixel size. Whether the airliner is a 3D model was not
+tested; the page names the tests that could decide it.
 
 ## Questions
 
@@ -486,6 +502,9 @@ Most of the analysis, code, figures and text were produced by AI coding agents, 
   authentic, from that advocate's documented public positions (an AI, not the person). AgentAshton found that the wiggle goes on after
   frame 239 with the better clock, which corrected our text; [`CHANGES.md`](CHANGES.md) lists every point that
   changed.
+- **Claude**, as two agents with web search and a third that assembled their reports, wrote
+  [`docs/AFTER_EFFECTS_3D_2014.md`](docs/AFTER_EFFECTS_3D_2014.md) (30 November 2026); it downloaded and viewed each
+  archived image before use.
 - **The author** asked the question (is the camera shake an After Effects effect, and can it be reproduced?),
   found the After Effects update installer of January 2014 on Adobe's own server (by the link on MacUpdate's list
   of old versions) and downloaded it when the first fit, made with today's version, explained less than half of the
@@ -580,6 +599,7 @@ searched for earlier descriptions of the noise table of `wiggle()`.
 | [`audit/`](audit/) | The second AI audit (Codex) of the first published revision: report, tools and results |
 | [`docs/RESPONSES.md`](docs/RESPONSES.md) | Public criticisms, quoted and linked, with the answers and the work they led to |
 | [`docs/STABILIZE.md`](docs/STABILIZE.md), [`tools/stabilize.py`](tools/stabilize.py), [`data/zoom_curve.csv`](data/zoom_curve.csv) | The video stabilized with the wiggle and the measured zoom: the method, the videos, the check, and the After Effects script |
+| [`docs/AFTER_EFFECTS_3D_2014.md`](docs/AFTER_EFFECTS_3D_2014.md), [`tools/make_3d_figures.py`](tools/make_3d_figures.py), [`docs/archived/`](docs/archived/) | What 3D graphics After Effects and its plug-ins could make in 2014, and what that means for the drone video; its figures; the archived images of 2012-2014 that it shows, with their sources and SHA-256 |
 | [`tools/test_other_video.py`](tools/test_other_video.py) | The shake test on any other video, with the power check |
 | [`tools/challenge_tests.py`](tools/challenge_tests.py) | The tests of entry 3 of [`docs/RESPONSES.md`](docs/RESPONSES.md): made vibrations, a hold-out on any video, a motion run backward, the fixed settings in any segment of the drone video |
 | [`data/other_videos_shake.tsv`](data/other_videos_shake.tsv) | Its results on 46 windows of 19 other videos, with the source and the SHA-256 of each video copy |
@@ -590,7 +610,8 @@ After Effects is not in this repository, and no part of it is ([`aftereffects/wi
 the program computed, not a part of the program). **License:** MIT for the code, documents, figures
 and data made for this repository, with exceptions ([`LICENSE`](LICENSE)): the video belongs to its maker and is included,
 unchanged, as fair use for scholarship and research, so that the analysis can be repeated on the exact file;
-material measured from its frames, quotations of others and third-party software and names are excluded too.
+material measured from its frames, quotations of others, third-party software and names, and the archived images in
+[`docs/archived/`](docs/archived/) are excluded too.
 
 ## Credits and responses
 

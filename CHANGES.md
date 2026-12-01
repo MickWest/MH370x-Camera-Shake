@@ -3,6 +3,20 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-11-30, late: what 3D graphics After Effects could make in 2014
+
+- **Why.** Mick West asked what 3D graphics After Effects could make in 2014, and asked for the answer in this
+  repository.
+- **Added: [`docs/AFTER_EFFECTS_3D_2014.md`](docs/AFTER_EFFECTS_3D_2014.md),** with three figures
+  ([`tools/make_3d_figures.py`](tools/make_3d_figures.py)) and 12 archived images of 2012-2014
+  ([`docs/archived/`](docs/archived/), with their sources and SHA-256; [`LICENSE`](LICENSE), exception 5). The README
+  links it in a new section.
+- **Changed: the open test "the scene under the shake"** in the README ("It does not show") and in
+  [`docs/METHOD.md`](docs/METHOD.md), section 5, which said that the test had not been done. The stabilization has
+  since measured the wiggle's pixel size in each stretch: it grows about 40 times into the close views, so the shake
+  does not have one pixel size. The zoom of the scene apart from the shake was not measured, so a zooming 3D camera
+  and a shaken picture enlarged afterwards both still fit.
+
 ## 2026-11-30, late: is the stabilization continuous from frame to frame?
 
 - **Why.** Mick West asked whether the stabilization from the wiggles is continuous from frame to frame.

@@ -207,5 +207,10 @@ predicts 0.12 px of the 13 Hz wiggle in the wing's height, and the fit gives 0.1
   wiggle against it. One angle for the whole clip would put the shake on the comp's camera, under its zoom; one
   pixel size across zoom changes would mean that a finished picture was shaken. Amplitudes set by keyframes could
   imitate either, so the test must also look for steps that do not follow the zoom. A second test: whether the
-  zoomed views hold more detail than a digital zoom of the wide view can.
+  zoomed views hold more detail than a digital zoom of the wide view can. Since done in part: the stabilization
+  ([`STABILIZE.md`](STABILIZE.md)) measured the wiggle's pixel size in each stretch, and it grows about 40 times into
+  the close views, so the shake does not have one pixel size. The zoom of the scene apart from the shake was not
+  measured (the scene measures failed; [`STABILIZE.md`](STABILIZE.md), "What did not work"), so a zooming 3D camera and
+  a shaken picture enlarged afterwards both still fit ([`AFTER_EFFECTS_3D_2014.md`](AFTER_EFFECTS_3D_2014.md),
+  section 3).
 - **The two videos.** The satellite video was not tested here, so whether one timeline made both videos is open.
