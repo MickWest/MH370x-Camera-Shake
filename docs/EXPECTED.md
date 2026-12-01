@@ -272,6 +272,18 @@ random draw, and the predicted r by 0.01):
 `fixed` runs the same test on 200 to 240 frames. The power check of `fixed --drone` has no meaning: the drone video
 holds the wiggles already.
 
+## The stabilized video ([`STABILIZE.md`](STABILIZE.md))
+
+`python3 tools/stabilize.py all` (not part of `tools/run.sh` or the comparison below):
+
+| Step | Result |
+|---|---|
+| `track` | airliner found (40 px or more, not at an edge) in 582 of 1489 frames |
+| `zoom` | sizes 2.426 px (up-down) and -1.630 px (left-right), fitted with the clock of 24 frames a second read 0.25 frame late; one step in gap 554-586 at frame 587 (13.6 to 17.9) and in gap 705-720 at frame 719 (15.6 to 14.5); 240 frames wide shot, 740 airliner, 49 fitted steps, 460 interpolated; offsets x -59.4 to 58.9 px, y -94.8 to 88.3 px; the same as `data/zoom_curve.csv` |
+| `check`, airliner | 16 windows of 48 frames; up-down correlation of the frame steps with the wiggle: median 0.99 before (0.90 or more in 13), -0.04 after (after: -0.36 to +0.17) |
+| `check`, wide shot | wing edge 0.93 px to 0.08 px (r +0.99 to +0.01); nose edge, mean of the rows, 0.66 px to 0.21 px (r -0.92 to -0.01); nose edge, median of the rows, 0.67 px to 0.10 px (r -0.88 to +0.01) |
+| `ae` | offsets x -59.4 to 58.9 px, y -94.8 to 88.3 px; the same as the render's to 0.001 px |
+
 ## The comparison
 
 `python3 tools/compare_expected.py out --all` after `bash tools/run.sh all`: 21 pass, 0 fail, 0 not run, exit

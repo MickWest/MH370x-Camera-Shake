@@ -205,6 +205,16 @@ It does not show:
 - **The satellite video.** It was not tested here, so whether one timeline made both videos is open.
 - **Anything about the fate of MH370.**
 
+## The video stabilized with its own wiggle()
+
+Because the shake is known number for number, it can be taken out again. [`docs/STABILIZE.md`](docs/STABILIZE.md)
+moves each of frames 0-1488 (the first 62 s) back by the wiggle's offset times the camera's zoom, which is measured on
+the airliner. With the wiggle's shape fixed and only a scale fitted, the airliner's up-down frame steps follow it at a
+median correlation of 0.99 in 16 windows of the zoomed views. After stabilization the airliner and the wing mostly
+hold still, and the screen-fixed overlay and grain move instead. The page shows the videos, also a version with the
+grain removed first (made with the grain repository), and how to do the same in After Effects 2026 with
+[`tools/stabilize.py`](tools/stabilize.py).
+
 ## Questions
 
 **Could a real camera on a real drone shake like this?** A real shake has no reason to follow, frame by frame for
@@ -567,6 +577,7 @@ searched for earlier descriptions of the noise table of `wiggle()`.
 | [`.github/workflows/verify.yml`](.github/workflows/verify.yml) | The steps on GitHub's machines |
 | [`audit/`](audit/) | The second AI audit (Codex) of the first published revision: report, tools and results |
 | [`docs/RESPONSES.md`](docs/RESPONSES.md) | Public criticisms, quoted and linked, with the answers and the work they led to |
+| [`docs/STABILIZE.md`](docs/STABILIZE.md), [`tools/stabilize.py`](tools/stabilize.py), [`data/zoom_curve.csv`](data/zoom_curve.csv) | The video stabilized with the wiggle and the measured zoom: the method, the videos, the check, and the After Effects script |
 | [`tools/test_other_video.py`](tools/test_other_video.py) | The shake test on any other video, with the power check |
 | [`tools/challenge_tests.py`](tools/challenge_tests.py) | The tests of entry 3 of [`docs/RESPONSES.md`](docs/RESPONSES.md): made vibrations, a hold-out on any video, a motion run backward, the fixed settings in any segment of the drone video |
 | [`data/other_videos_shake.tsv`](data/other_videos_shake.tsv) | Its results on 46 windows of 19 other videos, with the source and the SHA-256 of each video copy |

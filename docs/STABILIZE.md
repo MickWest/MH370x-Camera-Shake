@@ -1,0 +1,254 @@
+# The drone video stabilized with its own wiggle()
+
+**In short.** The camera shake of the 2014 "drone" video is two After Effects `wiggle()` expressions, number for
+number (the [README](../README.md)). So the shake of every frame can be computed, and taken out again. This page does
+that for the first 62 seconds (frames 0-1488, to 1:02): each frame is moved back by the wiggle's offset for that frame,
+times the zoom of the camera at that frame. The shape of the shake is fixed by the two expressions. Only its size is
+fitted: two sizes on the wide shot, and the zoom of each later frame on the airliner. The airliner and the wing then
+mostly hold still, and the faint overlay brackets and the grain, which are fixed to the screen, move instead.
+
+The same was done to a copy of the video with its Add Grain noise subtracted: the grain was taken out first, then the
+shake. That part is in the grain repository ([MH370-Noise-Generator, `docs/CLEAN.md`](https://github.com/MickWest/MH370-Noise-Generator/blob/main/docs/CLEAN.md)).
+
+The last section is a how-to: make the offsets with the Python `wiggle()` and apply them in After Effects 2026.
+
+## The videos
+
+**Original (left) and stabilized (right).** Below: the x and y offsets that were removed and the zoom, with a red
+cursor at the current frame.
+
+https://github.com/user-attachments/assets/5db4fb83-642e-4e7e-b0a4-1864a9541dae
+
+`out/stabilize/comparison.mp4` of [`tools/stabilize.py`](../tools/stabilize.py) (1920 × 1080, 62 s)
+
+**Grain removed (left), and grain removed and stabilized (right).** With the grain gone, the screen-fixed noise no
+longer crawls across the stabilized picture.
+
+https://github.com/user-attachments/assets/ec78f036-4b52-43f2-8097-5f2f4f596278
+
+`out/stabilize/comparison_cleaned.mp4` (1920 × 1080, 62 s)
+
+**Grain removed and stabilized, full size.**
+
+https://github.com/user-attachments/assets/eca057c2-9ce2-4953-8039-d12d0bc151d1
+
+`out/stabilize/stabilized_cleaned.mp4` (1280 × 720, 62 s)
+
+What to look for:
+
+- **The airliner and the wing mostly hold still in the stabilized picture.** The fast shake is gone in most of the
+  clip. What remains is the slow motion of the scene (the airliner flies across the picture, and the view drifts),
+  and some shake where the zoom is less sure (see Limits).
+- **The overlay brackets and the grain move.** They are fixed to the screen, not to the scene. When the scene is held
+  still, they take on the shake instead. In the version with the grain removed, only the brackets move.
+- **Black edges.** The moved picture leaves black edges, up to about 60 px left-right and 95 px up-down in the close
+  views.
+
+## How each frame is moved
+
+The shake ([README](../README.md), [`ALGORITHM.md`](ALGORITHM.md)):
+
+- `wiggle(12, ...)` on X Rotation (up-down), seed 1;
+- `wiggle(13, ...)` on Y Rotation (left-right), seed 2;
+- both with the noise of After Effects CC 12.2.1 (January 2014);
+- the first video frame is frame 36 of the timeline;
+- the clock runs at 24 frames a second and reads the wiggle a quarter of a frame after each frame time.
+
+`wiggle()` has no random part of its own. The same settings give the same numbers on every computer, so each
+frame's shake can be computed:
+
+```
+time t      = (f + 36 + 0.25) / 24 s
+offset_x(f) = zoom(f) x -1.630 px x wiggle(13 Hz, Y Rotation, seed 2, 2014 noise) at t
+offset_y(f) = zoom(f) x  2.426 px x wiggle(12 Hz, X Rotation, seed 1, 2014 noise) at t
+stabilized frame f = the original frame f moved by (-offset_x, -offset_y)
+```
+
+**One unit of a wiggle** is the value of `wiggle()` with amplitude 1, which stays within about ±1. The two sizes,
+2.426 px and -1.630 px, are how far the wing (up-down) and the nose (left-right) move for one unit of each wiggle in
+the wide shot, frames 0-239. They are in pixels of the 1280 × 720 video. They come from the fit of
+[`tools/fit_wiggle.py`](../tools/fit_wiggle.py) on the measured edges ([`data/measured_shake.csv`](../data/measured_shake.csv)),
+run with the clock above. The README's sizes, 2.406 px and -1.606 px, come from the same fit with the clock of 23.976
+frames a second at the frame time; the clock above fits the edges a little better (r 0.997 and 0.951 against 0.989
+and 0.940). That fit also gives each direction a small share of the other wiggle (0.14 px and -0.35 px). It comes from
+the slant of the measured edges ([`METHOD.md`](METHOD.md), "Why two sizes for each direction?"), not from the motion
+of the picture, so it is left out here. The frame is moved with sub-pixel accuracy (Lanczos interpolation).
+
+## The zoom
+
+The camera zooms in and out, and the shake in pixels grows with the zoom. At 18 times the zoom of the wide shot, the
+same wiggle moves the picture 18 times as many pixels. So each frame needs its zoom. No record of the original
+project exists, so the zoom was measured with the airliner:
+
+- The airliner was tracked in every frame: the largest bright blob in the picture, its brightness-weighted center.
+- In a window of 33 frames around each frame, its up-down frame steps were compared with the steps of the up-down
+  wiggle. Their ratio, divided by the wide shot's 2.426 px, is the zoom. It is used where the two correlate at 0.8 or
+  more, and then smoothed with a median over 9 frames.
+- The zoom is measured on up-down only: the airliner's own motion is mostly sideways, and it would mix into a
+  left-right measure.
+- In a gap with a few airliner frames, one zoom step is tried at every frame of the gap, and the one that fits the
+  airliner's steps best is kept: its up-down steps, and with a quarter of the weight its left-right steps. In a gap
+  with nothing to measure, the zoom changes smoothly (in its logarithm) between its neighbors.
+
+![The x and y offsets and the zoom of every frame](figures/stabilize_offsets_zoom.png)
+
+*The offsets that are removed (px of the 1280 × 720 video) and the zoom (log scale; 1 = the wide shot). Gray: the
+zoom is interpolated there, because the picture has no airliner and no detail to measure.*
+
+| Frames | Zoom | From |
+|---|---:|---|
+| 0-239 | 1 | the wide shot (the calibration) |
+| 240-376 | 1 to 5 | interpolated, except a few airliner frames (330-332: 3.4) |
+| 377-458 | about 5 | the airliner |
+| 459-480 | 5.6 to 9.7 | interpolated |
+| 481-553 | 10-14 | the airliner |
+| 554-586 | 13.6 | a gap with a few airliner frames: the best place for the step is the end of the gap, so the zoom keeps 13.6 to frame 586 and is 17.9 from frame 587 |
+| 587-688 | 14-18 | the airliner |
+| 689-703 | 14-15 | interpolated |
+| 704-939 | 12-16 | the airliner, with one step in the gap 705-720 (15.6, then 14.5 from frame 719) |
+| 940-1054 | 15 to 34 | interpolated (empty sky) |
+| 1055-1281 | 34-42, then down to about 15 | the airliner, close up, then leaving the picture |
+| 1282-1382 | 14 to 4 | interpolated (empty sky) |
+| 1383-1415 | 3.3-4.0 | the wing tip at the left edge (the tracked bright blob there; the data file labels it "airliner (up-down)") |
+| 1416-1488 | 3.4 | the last measured value, held (empty sky) |
+
+In all: 240 frames of the wide shot, 740 measured on the tracked blob, 49 in the two fitted steps, 460 interpolated.
+The zoom of every frame is in [`data/zoom_curve.csv`](../data/zoom_curve.csv), with its source.
+
+**A check that the zoom is one factor.** Where the airliner allows both directions to be measured, they give about
+the same zoom. Medians of the 33-frame windows around frames 504-528: 12.2 up-down and 12.5 left-right; 600-647: 16.8
+and 16.1; 1104-1127: 37.8 and 36.9 (`out/stabilize/offsets.csv`, columns `zoom_updown_window` and
+`zoom_leftright_window`).
+
+**What did not work, and was dropped** (tests made in the analysis behind this repository; the tools here do not
+repeat them):
+
+- **A whole-frame motion measure** (phase correlation between frames). The grain is fixed to the screen and does not
+  shake, so it pulls the measure toward zero. In the wide shot it read about half the shake that the wing edge gives
+  (1.23 px against 2.41 px), and about zero in empty sky.
+- **The zoom from the scene itself.** A Fourier-Mellin scale measure and a brute-force scale search both failed their
+  own tests on this video: the grain dominates the fine detail, and low-contrast cloud matches any scale. The
+  airliner's length cannot serve either: it grows about 15 times from frames 360-432 to frame 1104, while the zoom
+  measured from the shake grows about 7.5 times. Its distance can change, so its length mixes size and zoom.
+- **One fit of both directions together** made some windows worse (correlation after -0.5): the airliner's sideways
+  motion inflated the left-right size.
+
+## Result
+
+`python3 tools/stabilize.py check` tracks the airliner again in the stabilized video, and measures the wing and nose
+edges of the wide shot with the method of step 2 of the [README](../README.md). "SD" is the standard deviation; "fast
+part" is the edge position with a slow drift (a parabola) taken out, as in the fit.
+
+| Measure | Before | After |
+|---|---:|---:|
+| Wide shot (frames 0-239), wing edge, up-down: SD of the fast part | 0.93 px (r +0.99 with the wiggle) | 0.08 px (r +0.01) |
+| Wide shot, nose edge, left-right, mean of the rows | 0.66 px (r -0.92) | 0.21 px (r -0.01) |
+| Wide shot, nose edge, left-right, median of the rows | 0.67 px (r -0.88) | 0.10 px (r +0.01) |
+| Airliner, up-down frame steps against the wiggle's steps: correlation, 16 windows of 48 frames from 336 to 1295 | median +0.99 (+0.52 to +1.00) | median -0.04 (-0.36 to +0.17) |
+| Airliner, up-down frame steps, SD, frames 528-575 / 1104-1151 / 1152-1199 | 19.7 / 40.3 / 48.2 px | 0.5 / 3.2 / 7.1 px |
+
+The two nose measures differ after stabilization because the mean of the rows also follows small changes in the
+nose's outline; neither keeps a correlation with the wiggle.
+
+**What this check shows, and what it does not.** The numbers "after" are not an independent test. The two sizes were
+fitted on the same wing and nose edges, and the zoom of each frame was fitted on the same airliner steps that the
+check measures again; with one scale fitted in each window, a correlation near 0 after follows largely by construction.
+The test is the column "before": the shape of the wiggle is fixed, and only a scale is fitted in each window, yet the
+airliner's up-down steps follow it at a correlation of 0.90 or more in 13 of the 16 windows (median 0.99). The share of
+the steps' variance that the scaled wiggle explains is the square of that correlation (0.98 at the median). The "after"
+column shows how much shake that leaves.
+
+![The airliner's fast up-down and left-right motion before and after stabilization](figures/stabilize_check.png)
+
+*The airliner's position minus the mean of the 13 frames around it: gray before, blue after. Up-down, the fast shake
+is almost gone. Left-right, much of what remains is the airliner's own sideways motion, but in the close view (frames
+1080-1190) a frame-to-frame jitter of about ±20 px remains (step SD 6.4 and 8.8 px after): the left-right correction
+is less good there. The spikes at the ends of each stretch come from the mean of 13 frames, which is one-sided at the
+end of a stretch.*
+
+## Limits
+
+- **The zoom is measured, not given.** In 460 frames it is interpolated. Those frames are mostly empty sky, where
+  the offset moves mainly the screen-fixed grain and overlay.
+- **Some windows keep much of their shake.** Frames 672-719, which hold the zoom step at frame 719: up-down step SD
+  20.0 px before, 13.2 px after. Frames 336-383, where the zoom is mostly interpolated: 8.0 px before, 6.8 px after. In
+  frames 576-623 and 768-815 the correlation after is -0.32 and -0.36, so the zoom there is off.
+- **Left-right is less sure than up-down.** The zoom comes from up-down, and left-right uses the same zoom.
+- **Only frames 0-1488** (the first 62 s) were done.
+
+## Do it in After Effects 2026
+
+After Effects 2026 cannot make these offsets with its own `wiggle()`. Its noise table changed after CC 12.2.1
+(January 2014) and before 2025. With these settings the 2014 and the 2026 wiggles correlate at -0.57 and -0.72 over
+frames 0-239 (-0.63 and -0.69 over frames 0-1488): alike in parts, but far from the same numbers. So the offsets come
+from the Python rebuild of the 2014 function, [`tools/ae_wiggle.py`](../tools/ae_wiggle.py), and a script puts them
+into After Effects as Position keys.
+
+**Not yet run in After Effects.** The script below was checked for syntax, and its offsets equal those of the Python
+render to 0.001 px. Nobody has run it in After Effects yet. If you do, please report the result
+([`CONTRIBUTING.md`](../CONTRIBUTING.md)).
+
+**Step 1: make the offsets and the script.** From this folder:
+
+```
+python3 tools/stabilize.py ae
+```
+
+It reads the zoom of each frame from [`data/zoom_curve.csv`](../data/zoom_curve.csv), computes the two wiggles, and
+writes two files into `out/stabilize/`:
+
+- `stabilize_offsets.csv`: for each frame, the time, the zoom, the two wiggle values and the two offsets;
+- `stabilize_drone.jsx`: the After Effects script, with the offsets and the full path of `videos/drone.mp4` inside it.
+
+It prints the range of the offsets: x -59.4 to +58.9 px, y -94.8 to +88.3 px.
+
+You can change the zoom of any frame in a copy of `data/zoom_curve.csv` and pass it with `--zoom`. To make a script for
+the grain-free copy of the video, pass its path with `--video`, and another folder with `--out`: the step always
+writes `stabilize_drone.jsx`, so without `--out` it replaces the first script.
+
+**Step 2: run the script.** In After Effects 2026, choose File > Scripts > Run Script File… and select
+`out/stabilize/stabilize_drone.jsx`. If the script cannot find the video at the path it holds, it asks for the file. It:
+
+- imports `drone.mp4`;
+- makes the comp **"drone stabilized"**: 1280 × 720, 24 frames a second, 1489 frames (62.04 s). The video layer gets
+  one Position key on each frame, with the value (640 - offset_x, 360 - offset_y). The keys are Hold keys, so each
+  frame gets exactly its own value. The layer is set to Best quality with bicubic sampling, for sub-pixel moves;
+- makes the comp **"drone original | stabilized"** (2560 × 720), with the two side by side, and opens it.
+
+**Step 3: check and render.** Play "drone original | stabilized": the airliner and the wing should mostly hold still
+in the right half, and the overlay brackets and the grain should move. Render with Composition > Add to Render Queue.
+
+## Run it
+
+You need what step 2 of the [README](../README.md) needs: FFmpeg, and the packages of
+[`requirements.txt`](../requirements.txt). From this folder:
+
+```
+python3 tools/stabilize.py all          # about 4 minutes on a recent laptop -> out/stabilize/
+```
+
+The steps one by one: `track` (the airliner in every frame), `zoom` (the zoom curve and the offsets; it says whether
+the curve is the same as [`data/zoom_curve.csv`](../data/zoom_curve.csv)), `render` (`stabilized.mp4`,
+`comparison.mp4`), `check`, `figures`, `ae`. Our numbers are in [`EXPECTED.md`](EXPECTED.md). The tools gave the same
+numbers in a fresh Python environment made only from `requirements.txt`.
+
+For the grain-free version, first make `cleaned.mp4` with the grain repository (`python3 tools/clean_drone.py fit`,
+then `clean`, in that repository's folder). Then, if the two repositories are in one parent folder under their own
+names:
+
+```
+python3 tools/stabilize.py render --video ../MH370-Noise-Generator/out/clean/cleaned.mp4 --tag _cleaned
+```
+
+The videos on this page are these outputs, as the tool writes them (H.264, quality setting CRF 18). They are not
+stored in this repository, which would grow by 75 MB; GitHub hosts the copies that play on this page. The tool makes
+them again from `videos/drone.mp4`.
+
+## Who did this
+
+This page and [`tools/stabilize.py`](../tools/stabilize.py) were made on 30 November 2026 by Claude (Anthropic's AI
+model, in the Claude Code tool), directed by Mick West, who asked for the stabilization, the version without the
+grain, and the After Effects how-to. Claude measured the zoom, wrote the code, ran it, made the videos and figures,
+and wrote this page. Two more Claude agents, in the role of readers new to the work, reviewed the page; their points
+were corrected (among them: the check was presented as a test, and the sizes came from a fit with another clock). No
+person outside the work has checked it.

@@ -19,6 +19,21 @@ Each entry: the date, what prompted the change, and what changed. Withdrawn or c
 - **Added to entry 3 of [`docs/RESPONSES.md`](docs/RESPONSES.md):** the r values of the post's segment are from our
   computer; what we expect on another computer is the first rank, not the same r.
 
+## 2026-11-30, night: the video stabilized with its own wiggle()
+
+- **Added: [`docs/STABILIZE.md`](docs/STABILIZE.md) and [`tools/stabilize.py`](tools/stabilize.py).** Mick West asked
+  for the drone video to be stabilized with the wiggle, end to end, with the camera's zoom. The tool tracks the
+  airliner, measures the zoom of each frame from its up-down shake ([`data/zoom_curve.csv`](data/zoom_curve.csv)),
+  renders the stabilized video and a comparison, checks what is left, and writes an After Effects script that applies
+  the same offsets. The page links to the grain repository for the version with the grain removed.
+- **Not yet run in After Effects.** The script's offsets equal those of the Python render to 0.001 px, and its syntax
+  was checked; nobody has run it in After Effects yet.
+- **Corrected before publication, after a review by a second AI agent:** the page presented the check after
+  stabilization as a test, but the sizes and the zoom were fitted on the same edges and airliner steps; it now says so,
+  and names the column "before" as the test. And the sizes came from the README's fit with the clock of 23.976 frames
+  a second, while the offsets use the clock of 24 frames a second read 0.25 frame late; the tool now fits the sizes
+  with its own clock (2.426 px and -1.630 px against 2.406 px and -1.606 px; the offsets changed by 0.4 px at most).
+
 ## 2026-11-30: the full answer to the challenge on X, with a tool that repeats its tests
 
 - **Why.** The entry below lists the three corrections that the post of WSAdvisor_ led to
