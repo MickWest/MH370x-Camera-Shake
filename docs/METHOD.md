@@ -124,8 +124,10 @@ predicts 0.12 px of the 13 Hz wiggle in the wing's height, and the fit gives 0.1
   start frame 36 is first in nine windows: 0-239, 360-959 and 1080-1319 (r 0.91, 0.98, 0.61, 0.56, 0.77, 0.83,
   0.90, 0.78, 0.71; the best other start in each window reaches 0.46 to 0.61). Left-right it is first in seven:
   0-239, 360-479, 600-959 and 1080-1199 (r 0.78, 0.93, 0.19, 0.45, 0.31, 0.47, 0.77). Windows 240-359, 960-1079
-  and 1320-1679 give nothing: the picture cuts or barely moves there, or the measure fails. A Linux computer (x86-64, FFmpeg 7.1) gives the
-  same windows and r within 0.07. Without leaving out the wrong steps, one step of tens or hundreds of px decided
+  and 1320-1679 give nothing: the picture cuts or barely moves there, or the measure fails. Other computers give the
+  same windows, and r within about 0.1: in window 1080-1199 two of GitHub's machines gave 0.68 and 0.80 up-down, where
+  ours gives 0.78, because one large step falls on one side or the other of the rule (corrected on 30 November 2026;
+  this point said "r within 0.07"). Without leaving out the wrong steps, one step of tens or hundreds of px decided
   some windows, and which ones differed between computers: GitHub's run of 30 November failed on window 1200-1319. With the clock of the
   other tools (23.976 at the frame time) start frame 36 is lost after about frame 720, because the two clocks
   drift apart by 0.001 frame for each frame. Found by the AgentAshton review (an AI critic); the windows of the

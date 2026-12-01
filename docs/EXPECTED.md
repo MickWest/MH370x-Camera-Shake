@@ -75,7 +75,9 @@ The whole clip (`python3 tools/whole_clip.py`; the general measure of `tools/tes
 start frame 36, its rank among 8,192 (up-down) and 7,562 (left-right) start frames, and the best |r| of the start
 frames more than 2 frames from 36. Steps that the phase correlation got wrong (more than 6 robust SDs from the
 window's median) are left out, the same for every start frame; the step SD is of the steps kept. * = frame steps
-above 3 px. A Linux computer (x86-64, FFmpeg 7.1) gives the same ranks of 1 and r within 0.07. Ends with PASS:
+above 3 px. Other computers give the same ranks of 1, and r within about 0.1: in window 1080-1199, where the picture
+moves fastest, two of GitHub's machines gave 0.68 and 0.80 for our 0.78, because one large step falls on one side or
+the other of the rule (the comparison allows 0.12 for r and asks for the first rank). Ends with PASS:
 
 | Frames | Up-down: step SD px; steps left out; r; rank; best other | Left-right: step SD px; steps left out; r; rank; best other |
 |---|---|---|

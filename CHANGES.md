@@ -3,6 +3,22 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-11-30: GitHub's run of the answer failed on one r of the whole-clip check
+
+- **Why.** GitHub's run of commit `195b4f7` failed in the comparison, twice. In window 1080-1199 the whole-clip tool
+  gave r 0.68 up-down, where [`docs/EXPECTED.md`](docs/EXPECTED.md) has 0.78 and the comparison allowed 0.08. Start
+  frame 36 ranked first in all six windows of the check. The run of the commit before, on another of GitHub's
+  machines, gave 0.80, with the same FFmpeg, OpenCV and NumPy. The frame steps of a fast window differ a little
+  between computers, and in this window one large step is left out by the rule on one machine and kept on the other.
+  The commit did not change the measure: on our computer the tool gives its table byte for byte as before.
+- **Corrected: "r within 0.07".** [`docs/EXPECTED.md`](docs/EXPECTED.md) and [`docs/METHOD.md`](docs/METHOD.md) said
+  that a Linux computer gives the same ranks and r within 0.07 of ours. Three computers now give 0.68, 0.78 and 0.80
+  in that window. The texts say "within about 0.1". The comparison
+  ([`tools/compare_expected.py`](tools/compare_expected.py)) allows 0.12 for r and still asks for the first rank in
+  all six windows.
+- **Added to entry 3 of [`docs/RESPONSES.md`](docs/RESPONSES.md):** the r values of the post's segment are from our
+  computer; what we expect on another computer is the first rank, not the same r.
+
 ## 2026-11-30: the full answer to the challenge on X, with a tool that repeats its tests
 
 - **Why.** The entry below lists the three corrections that the post of WSAdvisor_ led to

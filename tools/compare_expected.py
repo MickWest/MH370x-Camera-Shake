@@ -175,7 +175,10 @@ def main():
         with open(p, newline="") as f:
             up = {int(r["window_start"]): r for r in csv.DictReader(f) if r["axis"] == "up-down"}
         got = [(k, int(up[k]["rank_of_36"]), float(up[k]["r_at_36"])) for k in want if k in up]
-        ok = (len(got) == len(want) and all(rk == 1 and near(r, want[k], 0.08) for k, rk, r in got) and int(up[0]["starts"]) == 8192
+        # The first rank is the check. r may differ by 0.12: in a fast window the frame steps change a little with the
+        # computer, and one large step can fall on either side of the rule that leaves out large steps. In window
+        # 1080-1199 two of GitHub's machines gave 0.68 and 0.80, where our run gives 0.78 (CHANGES.md, 2026-11-30).
+        ok = (len(got) == len(want) and all(rk == 1 and near(r, want[k], 0.12) for k, rk, r in got) and int(up[0]["starts"]) == 8192
               and "PASS: start frame 36 ranks first" in t)
         check(name, exp, "%s; %s" % (", ".join("%d-%d: rank %d, r %.2f" % (k, k + 119, rk, r) for k, rk, r in got),
                                      "PASS line" if "PASS: start frame 36" in t else "no PASS line"), ok)

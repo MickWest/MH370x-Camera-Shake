@@ -371,7 +371,10 @@ The test of the later frames is the two settings, continued to those frames with
 frame ([`tools/whole_clip.py`](../tools/whole_clip.py); [`METHOD.md`](METHOD.md), section 4). In the post's segment,
 frames 1056-1295, start frame 36 ranks first of about 8,000 in both directions: r 0.72 and 0.62, where the best
 other start frame gives 0.45 and 0.27. By chance, a first rank has a probability of 1 in about 8,000 in each
-direction. The conditions, and what does not hold:
+direction. These r are from our computer. Where the picture moves fast, the whole-frame measure changes a little
+with the computer: in window 1080-1199, which is inside this segment, two of GitHub's machines gave 0.68 and 0.80
+where ours gives 0.78, with the first rank on all three. So expect the first rank on another computer, not the same
+r. The conditions, and what does not hold:
 
 - **The clock.** The rank holds with a clock of 24 frames a second, with the wiggle read 0.25 frame late. That clock
   comes from frames 0-239 only ([`METHOD.md`](METHOD.md), section 4, "The clock"). The search that found the result
