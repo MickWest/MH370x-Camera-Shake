@@ -210,8 +210,10 @@ It does not show:
 Because the shake is known number for number, it can be taken out again. [`docs/STABILIZE.md`](docs/STABILIZE.md)
 moves each of frames 0-1488 (the first 62 s) back by the wiggle's offset times the camera's zoom, which is measured on
 the airliner. With the wiggle's shape fixed and only a scale fitted, the airliner's up-down frame steps follow it at a
-median correlation of 0.99 in 16 windows of the zoomed views. After stabilization the airliner and the wing mostly
-hold still, and the screen-fixed overlay and grain move instead. The page shows the videos, also a version with the
+median correlation of 0.99 in 16 windows of the zoomed views. All the stabilization comes from the 2014 wiggle's
+output: the zoom is one slowly changing number for each frame that only scales it. With the same zoom and no wiggle,
+nothing of the shake is removed; with a wrong wiggle, the shake grows. After stabilization the airliner and the wing
+mostly hold still, and the screen-fixed overlay and grain move instead. The page shows the videos, also a version with the
 grain removed first (made with the grain repository), and how to do the same in After Effects 2026 with
 [`tools/stabilize.py`](tools/stabilize.py).
 

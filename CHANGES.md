@@ -3,6 +3,17 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-11-30, late: what the zoom does, and what the wiggle does
+
+- **Why.** Mick West asked that the page make plain that the stabilization applies only the wiggle times the zoom, and
+  that the zoom, one number for each frame, cannot stabilize anything by itself.
+- **Added: the section "What is applied, and nothing else" in [`docs/STABILIZE.md`](docs/STABILIZE.md), and the step
+  `control`** of [`tools/stabilize.py`](tools/stabilize.py). Of the offsets' frame-to-frame motion, the changes of the
+  zoom give 0.25 px RMS out of 16.9 px up-down (0.02 % of the variance). With the same zoom, the airliner's up-down
+  shake left is 15.6 px with no wiggle (the original: 15.6 px), 2.9 px with the 2014 wiggle, and 17.9-27.2 px with
+  wrong wiggles (shifted in time, the 2026 noise, other seeds). The README section and the two reproduction sections
+  say the same in short.
+
 ## 2026-11-30, late: the After Effects script run in After Effects 26.5
 
 - **Why.** The entry "the video stabilized with its own wiggle()" below said that nobody had run the After Effects

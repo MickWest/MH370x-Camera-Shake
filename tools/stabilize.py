@@ -28,9 +28,12 @@ Steps (each writes into --out, default out/stabilize):
   figures  the figures of docs/STABILIZE.md (after check). -> stabilize_offsets_zoom.png, stabilize_check.png
   ae       an After Effects script that does the same: stabilize_drone.jsx and stabilize_offsets.csv, from
            --zoom (default data/zoom_curve.csv). Run it in After Effects: File > Scripts > Run Script File...
+  control  what the zoom does and what the wiggle does: the share of the offsets' motion that comes from changes of
+           the zoom, and the airliner's shake that is left with the same zoom and no wiggle, the right wiggle, or wrong
+           wiggles (shifted in time, the 2026 noise, other seeds). -> control.json
   compare  another render of the same stabilization (for example After Effects', with --video) against
            stabilized.mp4: the shift between them, frame by frame, and whether each frame matches. -> compare.json
-  all      track, zoom, render, check, figures, ae
+  all      track, zoom, render, check, figures, ae, control
 
   python3 tools/stabilize.py all                    # about 4 minutes on a recent laptop
   python3 tools/stabilize.py ae                     # seconds: the After Effects script from data/zoom_curve.csv
@@ -566,6 +569,68 @@ JSX = r"""// Stabilize the 2014 MH370 drone video: remove the shake that After E
 """
 
 
+def step_control(out, zoom_csv=ZOOM_DATA):
+    """What the zoom does, and what the wiggle does. The offsets are zoom(f) x size x wiggle(f): the zoom is one
+    positive number for each frame that changes slowly, and the wiggle gives the direction and the frame-to-frame
+    pattern. This step measures (1) how much of the offsets' frame-to-frame motion comes from changes of the zoom, and
+    (2) what is left of the airliner's up-down shake when the same zoom is used with the right wiggle, with no wiggle
+    (the zoom alone), and with wrong wiggles (shifted in time, the 2026 noise, other seeds). It works on the airliner
+    track of the original video (step track) and the zoom curve; it renders nothing."""
+    n = END + 1
+    gy, gx = base_sizes()
+    zoom = np.array([float(r["zoom"]) for r in csv.DictReader(open(zoom_csv))])[:n]
+    frames = np.arange(n)
+    t = (frames + common.START + PHASE) / FPS_CLOCK
+    s_ud, s_lr = common.SETTINGS["up-down"], common.SETTINGS["left-right"]
+    w14 = wiggle(t, s_ud["freq"], 1.0, s_ud["prop"], s_ud["seed"], 0, version="2014")
+    w14x = wiggle(t, s_lr["freq"], 1.0, s_lr["prop"], s_lr["seed"], 0, version="2014")
+    # (1) the frame-to-frame step of the offset, split exactly: d(z w) = z[f+1] dw + w[f] dz
+    res = {}
+    for name, w, g in (("up-down", w14, gy), ("left-right", w14x, gx)):
+        part_w = zoom[1:] * g * np.diff(w)
+        part_z = w[:-1] * g * np.diff(zoom)
+        rms = lambda v: float(np.sqrt(np.mean(v * v)))
+        res[name] = dict(rms_step_px=rms(part_w + part_z), rms_from_wiggle_px=rms(part_w), rms_from_zoom_px=rms(part_z),
+                         largest_from_zoom_px=float(np.abs(part_z).max()), frame_of_largest=int(np.argmax(np.abs(part_z))))
+        print("control: %-10s offset steps: RMS %.2f px; the part from the wiggle %.2f px, the part from changes of the "
+              "zoom %.3f px (%.2f %% of the variance; largest %.2f px, at frame %d)" % (
+                  name, res[name]["rms_step_px"], res[name]["rms_from_wiggle_px"], res[name]["rms_from_zoom_px"],
+                  100 * res[name]["rms_from_zoom_px"] ** 2 / res[name]["rms_step_px"] ** 2,
+                  res[name]["largest_from_zoom_px"], res[name]["frame_of_largest"]))
+    # (2) the airliner's up-down frame steps minus the offset steps of each candidate, same zoom and size
+    tr = load_track(os.path.join(out, "airliner_track.csv"))
+    v = (tr[:, 1] >= 40) & (tr[:, 2] == 0)
+    ok = v[:-1] & v[1:]
+    my = np.diff(tr[:, 4])
+    cands = [("none (the original shake)", np.zeros(n)), ("the zoom alone, no wiggle", np.ones(n)),
+             ("2014 wiggle (the method)", w14)]
+    for sh in (1, 2, 24):
+        tt = (frames + sh + common.START + PHASE) / FPS_CLOCK
+        cands.append(("2014 wiggle %d frame%s later" % (sh, "" if sh == 1 else "s"),
+                      wiggle(tt, s_ud["freq"], 1.0, s_ud["prop"], s_ud["seed"], 0, version="2014")))
+    cands.append(("2026 wiggle, same settings", wiggle(t, s_ud["freq"], 1.0, s_ud["prop"], s_ud["seed"], 0, version="2026")))
+    for seed in (2, 3):
+        cands.append(("2014 wiggle, seed %d" % seed, wiggle(t, s_ud["freq"], 1.0, s_ud["prop"], seed, 0, version="2014")))
+    windows = []
+    for s0 in range(0, n - 1, 48):
+        idx = np.arange(s0, min(s0 + 48, n - 1))
+        idx = idx[ok[idx]]
+        if len(idx) >= 16:
+            windows.append(idx[~robust_out(my[idx])])
+    res["airliner_updown"] = []
+    print("control: the airliner's up-down frame steps in %d windows of 48 frames, after subtracting the offset steps "
+          "of zoom x %.3f px x each candidate (median of the windows' SD):" % (len(windows), gy))
+    base = None
+    for name, w in cands:
+        step = zoom[1:] * gy * np.diff(w) + w[:-1] * gy * np.diff(zoom)
+        sds = [float(np.std(my[idx] - step[idx])) for idx in windows]
+        med = float(np.median(sds))
+        base = med if base is None else base
+        res["airliner_updown"].append(dict(candidate=name, median_sd_px=med, sd_px=sds))
+        print("control:   %-30s %6.2f px  (%3.0f %% of the original)" % (name, med, 100 * med / base))
+    json.dump(res, open(os.path.join(out, "control.json"), "w"), indent=1)
+
+
 def step_compare(out, render):
     """Compare another render of the stabilized video (for example After Effects', made by the ae script) with this
     tool's stabilized.mp4: the shift between them in every 4th frame (phase correlation on the middle of the picture),
@@ -637,7 +702,7 @@ def step_ae(out, zoom_csv=ZOOM_DATA, video=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", nargs="?", default="all", choices=["track", "zoom", "render", "check", "figures", "ae", "compare", "all"])
+    ap.add_argument("step", nargs="?", default="all", choices=["track", "zoom", "render", "check", "figures", "ae", "compare", "control", "all"])
     ap.add_argument("--out", default=os.path.join(common.ROOT, "out", "stabilize"))
     ap.add_argument("--video", default=None, help="render, check, ae: another copy of the drone video (for example the grain-free one)")
     ap.add_argument("--tag", default="", help="render, check: a suffix for the output names, for example _cleaned")
@@ -658,6 +723,8 @@ def main():
         step_figures(a.out, a.tag)
     if a.step in ("ae", "all"):
         step_ae(a.out, a.zoom, a.video)
+    if a.step in ("control", "all"):
+        step_control(a.out, a.zoom)
     if a.step == "compare":
         if not a.video:
             sys.exit("compare: give the other render with --video")

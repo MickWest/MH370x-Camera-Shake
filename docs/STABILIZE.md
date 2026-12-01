@@ -4,13 +4,53 @@
 number (the [README](../README.md)). So the shake of every frame can be computed, and taken out again. This page does
 that for the first 62 seconds (frames 0-1488, to 1:02): each frame is moved back by the wiggle's offset for that frame,
 times the zoom of the camera at that frame. The shape of the shake is fixed by the two expressions. Only its size is
-fitted: two sizes on the wide shot, and the zoom of each later frame on the airliner. The airliner and the wing then
-mostly hold still, and the faint overlay brackets and the grain, which are fixed to the screen, move instead.
+fitted: two sizes on the wide shot, and the zoom of each later frame on the airliner. The zoom is one slowly changing
+number for each frame that only scales the wiggle; with the zoom alone, nothing is removed. All the stabilization
+comes from the 2014 wiggle (next section). The airliner and the wing then mostly hold still, and the faint overlay
+brackets and the grain, which are fixed to the screen, move instead.
 
 The same was done to a copy of the video with its Add Grain noise subtracted: the grain was taken out first, then the
 shake. That part is in the grain repository ([MH370-Noise-Generator, `docs/CLEAN.md`](https://github.com/MickWest/MH370-Noise-Generator/blob/main/docs/CLEAN.md)).
 
 The last section is a how-to: make the offsets with the Python `wiggle()` and apply them in After Effects 2026.
+
+## What is applied, and nothing else
+
+**All the stabilization comes from the output of the 2014 `wiggle()`.** For each frame f, the picture is moved by
+
+```
+offset_x(f) = zoom(f) x -1.630 px x wiggle13(f)        offset_y(f) = zoom(f) x 2.426 px x wiggle12(f)
+```
+
+and nothing else is done to it: no tracking of the picture, no smoothing, no other adjustment of any frame.
+
+- **The wiggles** are the two 2014 expressions, computed from their settings alone (section "How each frame is
+  moved"). They give the direction and the size of every frame's offset, frame by frame.
+- **The two sizes** (-1.630 px and 2.426 px) are two fixed numbers for the whole video, fitted once on the wide shot.
+- **The zoom** is one positive number for each frame, the same for both directions. It has no direction and no
+  frame-to-frame pattern of its own: it only scales the wiggle. It changes slowly, by a median of 0.14 % from one
+  frame to the next; its largest change is the zoom step at frame 587 (32 %). Its values were measured by comparing the
+  airliner's steps with the wiggle's steps (section "The zoom"), so they assume the wiggle. But they cannot supply the
+  timing or the direction of the shake.
+
+In numbers (`python3 tools/stabilize.py control`): of the offsets' frame-to-frame motion, the changes of the zoom give
+0.25 px RMS out of 16.9 px up-down, and 0.15 px out of 12.0 px left-right (0.02 % of the variance); the rest is the
+wiggle. And with the zoom kept exactly as it is, of the candidates below only the 2014 wiggle removes the shake:
+
+| What is applied (the same zoom and sizes in every row) | The airliner's up-down shake that is left: median SD of its frame steps, 16 windows of 48 frames |
+|---|---:|
+| nothing | 15.6 px (100 %) |
+| the zoom alone, with no wiggle | 15.6 px (100 %) |
+| **zoom x the 2014 wiggle (this page)** | **2.9 px (18 %)** |
+| zoom x the 2014 wiggle, 1 frame later | 25.4 px (163 %) |
+| zoom x the 2014 wiggle, 2 frames later | 21.3 px (137 %) |
+| zoom x the 2014 wiggle, 24 frames (1 s) later | 17.9 px (115 %) |
+| zoom x the 2026 wiggle, same settings | 27.2 px (174 %) |
+| zoom x the 2014 wiggle, seed 2 | 25.4 px (163 %) |
+| zoom x the 2014 wiggle, seed 3 | 19.1 px (122 %) |
+
+A wrong wiggle adds a second shake, so the picture shakes more than before. The step computes these from the
+airliner's track in the original video; it renders nothing.
 
 ## The videos
 
@@ -178,6 +218,9 @@ end of a stretch.*
 
 ## Do it in After Effects 2026
 
+The script applies exactly the offsets above, zoom(f) x size x the 2014 wiggle, as one Position key on each frame,
+and nothing else: no tracker, no stabilizer effect, no smoothing.
+
 After Effects 2026 cannot make these offsets with its own `wiggle()`. Its noise table changed after CC 12.2.1
 (January 2014) and before 2025. With these settings the 2014 and the 2026 wiggles correlate at -0.57 and -0.72 over
 frames 0-239 (-0.63 and -0.69 over frames 0-1488): alike in parts, but far from the same numbers. So the offsets come
@@ -238,6 +281,10 @@ half, and the overlay brackets and the grain should move. To measure the render 
 
 ## Run it
 
+What the steps do, in one line: compute the 2014 wiggle from its settings, multiply it by the two fixed sizes and by
+the zoom of each frame, and move each frame by the result. The tracking of the airliner serves only to measure the zoom
+(`zoom`) and to check the result (`check`, `control`); it moves no frame.
+
 You need what step 2 of the [README](../README.md) needs: FFmpeg, and the packages of
 [`requirements.txt`](../requirements.txt). From this folder:
 
@@ -247,8 +294,8 @@ python3 tools/stabilize.py all          # about 4 minutes on a recent laptop -> 
 
 The steps one by one: `track` (the airliner in every frame), `zoom` (the zoom curve and the offsets; it says whether
 the curve is the same as [`data/zoom_curve.csv`](../data/zoom_curve.csv)), `render` (`stabilized.mp4`,
-`comparison.mp4`), `check`, `figures`, `ae`, and `compare` (another render against `stabilized.mp4`). Our numbers are
-in [`EXPECTED.md`](EXPECTED.md). The tools gave the same
+`comparison.mp4`), `check`, `figures`, `ae`, `control` (the table "What is applied, and nothing else"), and `compare`
+(another render against `stabilized.mp4`). Our numbers are in [`EXPECTED.md`](EXPECTED.md). The tools gave the same
 numbers in a fresh Python environment made only from `requirements.txt`.
 
 For the grain-free version, first make `cleaned.mp4` with the grain repository (`python3 tools/clean_drone.py fit`,
