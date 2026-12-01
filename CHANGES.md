@@ -3,6 +3,14 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-11-30, late: is the stabilization continuous from frame to frame?
+
+- **Why.** Mick West asked whether the stabilization from the wiggles is continuous from frame to frame.
+- **Added: the subsection "Is it continuous from frame to frame?" in [`docs/STABILIZE.md`](docs/STABILIZE.md),** with a
+  figure (`docs/figures/stabilize_wiggle_samples.png`, step `figures`) and its numbers (step `control`). The time is
+  one timeline; the wiggle is a smooth curve, but at 12 and 13 Hz each of the 24 frames a second takes one point of it,
+  so neighboring frame values correlate at only +0.39 and +0.32; the zoom changes in a few steps (frame 587: +32 %).
+
 ## 2026-11-30, late: what the zoom does, and what the wiggle does
 
 - **Why.** Mick West asked that the page make plain that the stabilization applies only the wiggle times the zoom, and

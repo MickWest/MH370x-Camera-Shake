@@ -447,7 +447,31 @@ def step_figures(out, tag=""):
     fig.tight_layout()
     fig.savefig(os.path.join(out, "stabilize_check%s.png" % tag), dpi=110)
     plt.close(fig)
-    print("figures: wrote stabilize_offsets_zoom.png and stabilize_check%s.png in %s" % (tag, out))
+    # the wiggle as a continuous curve, and the one point of it that each frame takes (frames 0-48, wide shot)
+    t = lambda x: (np.asarray(x, float) + common.START + PHASE) / FPS_CLOCK
+    gy, gx = base_sizes()
+    fig, axs = plt.subplots(2, 1, figsize=(12, 6.9), sharex=True)
+    fig.subplots_adjust(left=0.09, right=0.98, top=0.82, bottom=0.1, hspace=0.18)
+    x, ff = np.linspace(0, 48, 4801), np.arange(49)
+    for ax, axis, size in ((axs[0], "up-down", gy), (axs[1], "left-right", gx)):
+        s = common.SETTINGS[axis]
+        wv = lambda xx: size * wiggle(t(xx), s["freq"], 1.0, s["prop"], s["seed"], 0, version="2014")
+        line, = ax.plot(x, wv(x), color="#9fbfe6", lw=1.6)
+        dots, = ax.plot(ff, wv(ff), "o-", color="#1f5fb0", ms=5, lw=0.8)
+        ax.set_ylabel("%s offset, px\n(wide shot, zoom 1)" % axis, fontsize=10)
+        ax.grid(color="#e6e6e6", lw=0.6)
+        for sp in ("top", "right"):
+            ax.spines[sp].set_visible(False)
+    fig.legend([line, dots], ["wiggle(), evaluated between frames too", "the value used for each frame"], loc="upper left",
+               bbox_to_anchor=(0.085, 0.875), ncol=2, frameon=False, fontsize=10)
+    axs[1].set_xlabel("video frame (24 frames a second), frames 0-48 = the first 2 seconds")
+    fig.suptitle("The 2014 wiggle is a smooth curve; each frame takes one point of it", x=0.01, ha="left", fontsize=13,
+                 fontweight="bold")
+    fig.text(0.01, 0.905, "At 12 and 13 Hz the curve goes up and down about once every two frames, so the frame values "
+             "jump although the curve does not.", fontsize=10, color="#555555")
+    fig.savefig(os.path.join(out, "stabilize_wiggle_samples.png"), dpi=110, facecolor="white")
+    plt.close(fig)
+    print("figures: wrote stabilize_offsets_zoom.png, stabilize_check%s.png and stabilize_wiggle_samples.png in %s" % (tag, out))
 
 
 # ------------------------------------------------------------------------------------------- After Effects
@@ -584,8 +608,29 @@ def step_control(out, zoom_csv=ZOOM_DATA):
     s_ud, s_lr = common.SETTINGS["up-down"], common.SETTINGS["left-right"]
     w14 = wiggle(t, s_ud["freq"], 1.0, s_ud["prop"], s_ud["seed"], 0, version="2014")
     w14x = wiggle(t, s_lr["freq"], 1.0, s_lr["prop"], s_lr["seed"], 0, version="2014")
-    # (1) the frame-to-frame step of the offset, split exactly: d(z w) = z[f+1] dw + w[f] dz
     res = {}
+    # (0) continuity: wiggle() is a smooth curve (its steps shrink with the time step); the frame values sample it
+    # coarsely (12 and 13 Hz at 24 frames a second); the zoom changes in a few steps
+    for name, s in (("up-down", s_ud), ("left-right", s_lr)):
+        w = wiggle(t, s["freq"], 1.0, s["prop"], s["seed"], 0, version="2014")
+        d = np.diff(w)
+        shrink = []
+        for h in (1.0, 0.1, 0.01, 0.001):
+            xx = np.arange(0, END, h)
+            shrink.append(float(np.abs(np.diff(wiggle((xx + common.START + PHASE) / FPS_CLOCK, s["freq"], 1.0, s["prop"],
+                                                       s["seed"], 0, version="2014"))).max()))
+        res["continuity " + name] = dict(lag1_correlation=float(np.corrcoef(w[:-1], w[1:])[0, 1]),
+                                         rms_value=float(np.std(w)), rms_step=float(np.sqrt(np.mean(d * d))),
+                                         largest_step_per_time_step=dict(zip(("1", "0.1", "0.01", "0.001"), shrink)))
+        print("control: %-10s wiggle, frame values: correlation of neighbors %+.2f; RMS value %.2f, RMS frame-to-frame "
+              "step %.2f (units); largest step over 1 / 0.1 / 0.01 / 0.001 frame: %.4f / %.4f / %.4f / %.4f" % (
+                  name, res["continuity " + name]["lag1_correlation"], res["continuity " + name]["rms_value"],
+                  res["continuity " + name]["rms_step"], *shrink))
+    dz = np.abs(np.diff(zoom)) / zoom[:-1]
+    res["zoom_changes_over_5_percent"] = [dict(frame=int(k + 1), percent=float(100 * dz[k])) for k in np.where(dz > 0.05)[0]]
+    print("control: zoom, change from one frame to the next: median %.2f %%; over 5 %% at frames %s" % (
+        100 * np.median(dz), ", ".join("%d (%+.1f %%)" % (k + 1, 100 * (zoom[k + 1] - zoom[k]) / zoom[k]) for k in np.where(dz > 0.05)[0])))
+    # (1) the frame-to-frame step of the offset, split exactly: d(z w) = z[f+1] dw + w[f] dz
     for name, w, g in (("up-down", w14, gy), ("left-right", w14x, gx)):
         part_w = zoom[1:] * g * np.diff(w)
         part_z = w[:-1] * g * np.diff(zoom)

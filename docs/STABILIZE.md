@@ -114,6 +114,30 @@ and 0.940). That fit also gives each direction a small share of the other wiggle
 the slant of the measured edges ([`METHOD.md`](METHOD.md), "Why two sizes for each direction?"), not from the motion
 of the picture, so it is left out here. The frame is moved with sub-pixel accuracy (Lanczos interpolation).
 
+### Is it continuous from frame to frame?
+
+**The time is one continuous timeline.** Every frame from 0 to 1488 uses the same clock, t = (f + 36 + 0.25) / 24 s.
+There is no restart, no time shift for any stretch, and no time fitted to any section.
+
+**The wiggle is a smooth curve, but the frame values jump.** `wiggle()` joins its noise points with a smooth S-shaped
+curve, so the curve has no jumps or kinks: its largest change shrinks in step with the time step (1.25 units over one
+frame, 0.15 over a tenth of a frame, 0.0016 over a thousandth). But at 12 and 13 Hz, read 24 times a second, the curve
+goes up and down about once every two frames, and each frame takes one point of it. So neighboring frame values
+correlate at only +0.39 (up-down) and +0.32 (left-right), and the typical step from one frame to the next (RMS 0.43
+and 0.44 units) is as large as the values themselves (RMS 0.39 and 0.38). The shake is a jitter by its nature: a
+smooth curve, read coarsely. The stabilization follows it frame by frame; nothing between the frames is used.
+
+![The 2014 wiggle as a continuous curve, with the one value that each frame takes](figures/stabilize_wiggle_samples.png)
+
+*The first two seconds, at the size of the wide shot (zoom 1). Light line: `wiggle()` evaluated between the frames too.
+Dots: the value used for each frame.*
+
+**The zoom changes in a few steps.** The offset is the zoom times that curve, so where the zoom jumps, the offset jumps
+with it. The zoom changes by a median of 0.14 % from one frame to the next. It changes by more than 5 % at the two
+fitted steps, frame 587 (+32 %; from the zoom alone the offset moves by up to 7.9 px there) and frame 719 (-7 %), and at
+five places inside measured stretches where the measured value moves by 5-10 % (frames 598, 1192, 1212, 1224 and
+1406). These numbers come from `python3 tools/stabilize.py control`.
+
 ## The zoom
 
 The camera zooms in and out, and the shake in pixels grows with the zoom. At 18 times the zoom of the wide shot, the
