@@ -358,25 +358,9 @@ What this section shows: tests that could have broken the match. Each point name
 
 ## Independent replication of 1 December 2026
 
-An AI-assisted, non-blind replication for `jeremydmcgowan-dev` uses a new
-gradient-edge measurement and a separately written legacy generator. Its
-[report](../audit/replication_20261201/README.md) records the source revision,
-original-binary check, search, controls, finite surrogate experiment and limits.
-It fits only frame steps inside frames 0–119 and predicts steps inside
-frames 120–239 without refitting. The two edge coordinates mix both motions.
-
-For that replication's frame-step model, `w13` is the amplitude-one 13 Hz,
-property 11, seed 2 sequence; `w12` is the 12 Hz, property 10, seed 1 sequence.
-Both use `t = (frame + 36.25)/24`, and `u = (step_index + 0.5)/240`.
-
-| Fitted term | Horizontal edge coordinate | Vertical edge coordinate | Fit data |
-|---|---:|---:|---|
-| Gain of delta(w13) | -1.534566 | 0.116794 | Frame steps inside 0–119 only |
-| Gain of delta(w12) | -0.843012 | 2.344091 | Same |
-| Constant step drift | -0.006891 | 0.000748 | Same |
-| Coefficient of u | 0.038305 | -0.002294 | Same |
-
-The held-out frame-step correlations are 0.986 and 0.997, with RMS errors
-0.134 and 0.082 pixels. These quantities belong to that independent tracker
-and model, not the headline fit above. The report does not infer astronomical
-odds, a unique application or date, an author, or the scene under the shake.
+An outside replication (pull request 4, by `jeremydmcgowan-dev`; AI-assisted and not blind, in its own words)
+measured the shake again with a new edge tracker and a separately written 2014 generator. It fitted the frame steps
+of frames 0-119 only, and predicted the steps of frames 120-239 with nothing refitted: r 0.986 and 0.997, RMS errors
+0.134 and 0.082 px. These numbers belong to its own tracker and model, not to the fit above. Its fitted gains, its
+controls and its limits are in its [report](../audit/replication_20261201/README.md). The report does not infer
+astronomical odds, a unique application or date, an author, or the scene under the shake.

@@ -23,6 +23,8 @@ Each entry: the date, what prompted the change, and what changed. Withdrawn or c
   direction alone). The later windows are given for each direction: 79 bits up-down and 52 left-right (131 together,
   as before), with the caveat that the windows are counted as independent. The README's status list names the
   outside replication.
+- **Shortened:** the section that pull request 4 added at the end of [`docs/METHOD.md`](docs/METHOD.md) is now one
+  paragraph with a link to its report, which holds the same numbers and the fitted gains.
 - **Added:** [`tools/holdout_blocks.py`](tools/holdout_blocks.py), a test of frames 120-239 with no model of chance,
   in `tools/run.sh quick` and in the comparison. With the settings and their sign fixed by frames 0-119, frames
   120-239 are cut into 15 pieces of 8 frames: only the real order of the 1.3 x 10<sup>12</sup> orders of the pieces
