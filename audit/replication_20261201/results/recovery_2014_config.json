@@ -1,0 +1,76 @@
+{
+  "input_sha256": "527926b1cf1dcf279372a2d55c1f425f552dae56fc58c2fb156e1b2983826574",
+  "source_sha256": "680aa1f05958b1980926cf1129de6c5737418954eb9e102bc17a887505e2c0b3",
+  "train_frames": [
+    0,
+    119
+  ],
+  "validation_frames": [
+    120,
+    239
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "frequencies": [
+    2,
+    2.5,
+    3,
+    4,
+    5,
+    6,
+    7,
+    7.5,
+    8,
+    9,
+    10,
+    11,
+    12,
+    12.5,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    20,
+    22,
+    24,
+    25,
+    30
+  ],
+  "properties": [
+    3,
+    4,
+    5,
+    10,
+    11,
+    12,
+    28
+  ],
+  "frame_rates": [
+    23.976023976023978,
+    24.0,
+    25.0,
+    29.97002997002997,
+    30.0
+  ],
+  "dimensions": [
+    0,
+    1
+  ],
+  "version": "2014",
+  "settings": 9625,
+  "workers": 4,
+  "offset_search": "every integer start within one continuous 4096-cell cycle"
+}

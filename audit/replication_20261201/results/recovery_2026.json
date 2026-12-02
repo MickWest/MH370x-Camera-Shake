@@ -1,0 +1,642 @@
+{
+  "version": "2026",
+  "fps": 23.976023976023978,
+  "phase_frames": -0.04999999999999999,
+  "train_step_mse": 0.7034969349242844,
+  "coefficients": [
+    [
+      0.38880432969551965,
+      -0.5881912042183871
+    ],
+    [
+      0.7173498249950965,
+      -1.1021404765025873
+    ],
+    [
+      -0.023683050384941062,
+      -0.009955032265434038
+    ],
+    [
+      0.14708541380418672,
+      -0.015623239938684322
+    ]
+  ],
+  "settings": [
+    {
+      "axis": "x",
+      "frequency": 6,
+      "prop": 5,
+      "seed": 10,
+      "fps": 29.97002997002997,
+      "dim": 0,
+      "offset": 19468,
+      "correlation": 0.6002671010742029,
+      "starts": 20459,
+      "version": "2026"
+    },
+    {
+      "axis": "y",
+      "frequency": 6,
+      "prop": 4,
+      "seed": 2,
+      "fps": 23.976023976023978,
+      "dim": 0,
+      "offset": 3842,
+      "correlation": -0.6049800667770179,
+      "starts": 16367,
+      "version": "2026"
+    }
+  ],
+  "axes": {
+    "x": {
+      "train_r": 0.3087779650935157,
+      "train_step_rmse_pixels": 0.6615537311350808,
+      "validation_r": 0.030377075275647404,
+      "validation_step_rmse_pixels": 0.8249863953925938
+    },
+    "y": {
+      "train_r": 0.3170691935881832,
+      "train_step_rmse_pixels": 0.9845509284287037,
+      "validation_r": 0.07906482029404201,
+      "validation_step_rmse_pixels": 1.0884675549924399
+    }
+  },
+  "search": {
+    "input_sha256": "527926b1cf1dcf279372a2d55c1f425f552dae56fc58c2fb156e1b2983826574",
+    "source_sha256": "680aa1f05958b1980926cf1129de6c5737418954eb9e102bc17a887505e2c0b3",
+    "train_frames": [
+      0,
+      119
+    ],
+    "validation_frames": [
+      120,
+      239
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "frequencies": [
+      2,
+      2.5,
+      3,
+      4,
+      5,
+      6,
+      7,
+      7.5,
+      8,
+      9,
+      10,
+      11,
+      12,
+      12.5,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      20,
+      22,
+      24,
+      25,
+      30
+    ],
+    "properties": [
+      3,
+      4,
+      5,
+      10,
+      11,
+      12,
+      28
+    ],
+    "frame_rates": [
+      23.976023976023978,
+      24.0,
+      25.0,
+      29.97002997002997,
+      30.0
+    ],
+    "dimensions": [
+      0,
+      1
+    ],
+    "version": "2026",
+    "settings": 9625,
+    "workers": 4,
+    "offset_search": "every integer start within one continuous 4096-cell cycle"
+  },
+  "top_training_candidates": {
+    "x": [
+      {
+        "axis": "x",
+        "frequency": 6,
+        "prop": 5,
+        "seed": 10,
+        "fps": 29.97002997002997,
+        "dim": 0,
+        "offset": 19468,
+        "correlation": 0.6002671010742029,
+        "starts": 20459,
+        "version": "2026"
+      },
+      {
+        "axis": "x",
+        "frequency": 4,
+        "prop": 5,
+        "seed": 6,
+        "fps": 23.976023976023978,
+        "dim": 0,
+        "offset": 21092,
+        "correlation": 0.5948327530540573,
+        "starts": 24551,
+        "version": "2026"
+      },
+      {
+        "axis": "x",
+        "frequency": 4,
+        "prop": 5,
+        "seed": 6,
+        "fps": 24.0,
+        "dim": 0,
+        "offset": 21113,
+        "correlation": 0.591919566321951,
+        "starts": 24576,
+        "version": "2026"
+      },
+      {
+        "axis": "x",
+        "frequency": 7,
+        "prop": 28,
+        "seed": 10,
+        "fps": 30.0,
+        "dim": 1,
+        "offset": 11574,
+        "correlation": 0.5900936944297119,
+        "starts": 17554,
+        "version": "2026"
+      },
+      {
+        "axis": "x",
+        "frequency": 5,
+        "prop": 5,
+        "seed": 10,
+        "fps": 25.0,
+        "dim": 0,
+        "offset": 19491,
+        "correlation": 0.589766941105763,
+        "starts": 20480,
+        "version": "2026"
+      },
+      {
+        "axis": "x",
+        "frequency": 7,
+        "prop": 28,
+        "seed": 10,
+        "fps": 29.97002997002997,
+        "dim": 1,
+        "offset": 11562,
+        "correlation": 0.5861174279103185,
+        "starts": 17536,
+        "version": "2026"
+      },
+      {
+        "axis": "x",
+        "frequency": 5,
+        "prop": 5,
+        "seed": 6,
+        "fps": 29.97002997002997,
+        "dim": 0,
+        "offset": 21087,
+        "correlation": 0.5841462316334459,
+        "starts": 24551,
+        "version": "2026"
+      },
+      {
+        "axis": "x",
+        "frequency": 3,
+        "prop": 4,
+        "seed": 0,
+        "fps": 23.976023976023978,
+        "dim": 1,
+        "offset": 3540,
+        "correlation": 0.581957498595062,
+        "starts": 32735,
+        "version": "2026"
+      },
+      {
+        "axis": "x",
+        "frequency": 6,
+        "prop": 10,
+        "seed": 0,
+        "fps": 23.976023976023978,
+        "dim": 0,
+        "offset": 14039,
+        "correlation": 0.5815801970587307,
+        "starts": 16367,
+        "version": "2026"
+      },
+      {
+        "axis": "x",
+        "frequency": 5,
+        "prop": 5,
+        "seed": 6,
+        "fps": 30.0,
+        "dim": 0,
+        "offset": 21109,
+        "correlation": 0.580940259618728,
+        "starts": 24576,
+        "version": "2026"
+      },
+      {
+        "axis": "x",
+        "frequency": 7.5,
+        "prop": 10,
+        "seed": 0,
+        "fps": 30.0,
+        "dim": 0,
+        "offset": 14049,
+        "correlation": 0.5777162636728448,
+        "starts": 16384,
+        "version": "2026"
+      },
+      {
+        "axis": "x",
+        "frequency": 6,
+        "prop": 28,
+        "seed": 8,
+        "fps": 25.0,
+        "dim": 1,
+        "offset": 1213,
+        "correlation": -0.5776868514781047,
+        "starts": 17066,
+        "version": "2026"
+      },
+      {
+        "axis": "x",
+        "frequency": 5,
+        "prop": 10,
+        "seed": 10,
+        "fps": 24.0,
+        "dim": 0,
+        "offset": 8853,
+        "correlation": 0.5775892467503806,
+        "starts": 19660,
+        "version": "2026"
+      },
+      {
+        "axis": "x",
+        "frequency": 7.5,
+        "prop": 5,
+        "seed": 8,
+        "fps": 24.0,
+        "dim": 1,
+        "offset": 9240,
+        "correlation": -0.5773012615788967,
+        "starts": 13107,
+        "version": "2026"
+      },
+      {
+        "axis": "x",
+        "frequency": 4,
+        "prop": 5,
+        "seed": 4,
+        "fps": 25.0,
+        "dim": 0,
+        "offset": 11190,
+        "correlation": 0.5769968134324,
+        "starts": 25600,
+        "version": "2026"
+      }
+    ],
+    "y": [
+      {
+        "axis": "y",
+        "frequency": 6,
+        "prop": 4,
+        "seed": 2,
+        "fps": 23.976023976023978,
+        "dim": 0,
+        "offset": 3842,
+        "correlation": -0.6049800667770179,
+        "starts": 16367,
+        "version": "2026"
+      },
+      {
+        "axis": "y",
+        "frequency": 7.5,
+        "prop": 4,
+        "seed": 2,
+        "fps": 30.0,
+        "dim": 0,
+        "offset": 3841,
+        "correlation": -0.6036583000444156,
+        "starts": 16384,
+        "version": "2026"
+      },
+      {
+        "axis": "y",
+        "frequency": 6,
+        "prop": 4,
+        "seed": 2,
+        "fps": 24.0,
+        "dim": 0,
+        "offset": 3846,
+        "correlation": -0.6026301534947123,
+        "starts": 16384,
+        "version": "2026"
+      },
+      {
+        "axis": "y",
+        "frequency": 4,
+        "prop": 12,
+        "seed": 9,
+        "fps": 25.0,
+        "dim": 1,
+        "offset": 2683,
+        "correlation": -0.600668316353068,
+        "starts": 25600,
+        "version": "2026"
+      },
+      {
+        "axis": "y",
+        "frequency": 7.5,
+        "prop": 4,
+        "seed": 2,
+        "fps": 29.97002997002997,
+        "dim": 0,
+        "offset": 3837,
+        "correlation": -0.5979750236499222,
+        "starts": 16367,
+        "version": "2026"
+      },
+      {
+        "axis": "y",
+        "frequency": 7.5,
+        "prop": 3,
+        "seed": 2,
+        "fps": 30.0,
+        "dim": 0,
+        "offset": 3841,
+        "correlation": -0.5937018220529654,
+        "starts": 16384,
+        "version": "2026"
+      },
+      {
+        "axis": "y",
+        "frequency": 7.5,
+        "prop": 4,
+        "seed": 0,
+        "fps": 30.0,
+        "dim": 1,
+        "offset": 4212,
+        "correlation": -0.5902294051379092,
+        "starts": 16384,
+        "version": "2026"
+      },
+      {
+        "axis": "y",
+        "frequency": 7.5,
+        "prop": 3,
+        "seed": 2,
+        "fps": 29.97002997002997,
+        "dim": 0,
+        "offset": 3837,
+        "correlation": -0.5901643377776585,
+        "starts": 16367,
+        "version": "2026"
+      },
+      {
+        "axis": "y",
+        "frequency": 6,
+        "prop": 3,
+        "seed": 2,
+        "fps": 23.976023976023978,
+        "dim": 0,
+        "offset": 3842,
+        "correlation": -0.58964504629216,
+        "starts": 16367,
+        "version": "2026"
+      },
+      {
+        "axis": "y",
+        "frequency": 7.5,
+        "prop": 4,
+        "seed": 0,
+        "fps": 29.97002997002997,
+        "dim": 1,
+        "offset": 4208,
+        "correlation": -0.5892192318187864,
+        "starts": 16367,
+        "version": "2026"
+      },
+      {
+        "axis": "y",
+        "frequency": 4,
+        "prop": 28,
+        "seed": 3,
+        "fps": 29.97002997002997,
+        "dim": 1,
+        "offset": 366,
+        "correlation": -0.5868174491533683,
+        "starts": 30689,
+        "version": "2026"
+      },
+      {
+        "axis": "y",
+        "frequency": 4,
+        "prop": 11,
+        "seed": 9,
+        "fps": 25.0,
+        "dim": 1,
+        "offset": 2683,
+        "correlation": -0.5864518980925592,
+        "starts": 25600,
+        "version": "2026"
+      },
+      {
+        "axis": "y",
+        "frequency": 6,
+        "prop": 3,
+        "seed": 2,
+        "fps": 24.0,
+        "dim": 0,
+        "offset": 3846,
+        "correlation": -0.5860783857509667,
+        "starts": 16384,
+        "version": "2026"
+      },
+      {
+        "axis": "y",
+        "frequency": 6,
+        "prop": 28,
+        "seed": 4,
+        "fps": 30.0,
+        "dim": 0,
+        "offset": 8423,
+        "correlation": 0.5854115687726558,
+        "starts": 20480,
+        "version": "2026"
+      },
+      {
+        "axis": "y",
+        "frequency": 6,
+        "prop": 28,
+        "seed": 4,
+        "fps": 29.97002997002997,
+        "dim": 0,
+        "offset": 8414,
+        "correlation": 0.5835259628869741,
+        "starts": 20459,
+        "version": "2026"
+      }
+    ]
+  },
+  "local_controls": {
+    "seed_plus_one": {
+      "version": "2026",
+      "fps": 24.0,
+      "phase_frames": 0.5,
+      "train_step_mse": 0.7571774032905347,
+      "coefficients": [
+        [
+          0.1761654512747797,
+          -0.038747859859163854
+        ],
+        [
+          0.5404972174967384,
+          -0.7180443520797548
+        ],
+        [
+          -0.010713882692842458,
+          -0.024252033419141783
+        ],
+        [
+          0.11289320899193664,
+          0.021524202563466995
+        ]
+      ],
+      "settings": [
+        {
+          "axis": "x",
+          "frequency": 6,
+          "prop": 5,
+          "seed": 11,
+          "fps": 29.97002997002997,
+          "dim": 0,
+          "offset": 19468,
+          "correlation": 0.6002671010742029,
+          "starts": 20459,
+          "version": "2026"
+        },
+        {
+          "axis": "y",
+          "frequency": 6,
+          "prop": 4,
+          "seed": 3,
+          "fps": 23.976023976023978,
+          "dim": 0,
+          "offset": 3842,
+          "correlation": -0.6049800667770179,
+          "starts": 16367,
+          "version": "2026"
+        }
+      ],
+      "axes": {
+        "x": {
+          "train_r": 0.18870993108924836,
+          "train_step_rmse_pixels": 0.683005461787257,
+          "validation_r": 0.07987836623546003,
+          "validation_step_rmse_pixels": 0.8024534416465019
+        },
+        "y": {
+          "train_r": 0.16607377963330716,
+          "train_step_rmse_pixels": 1.0236495229080338,
+          "validation_r": 0.053527334937871776,
+          "validation_step_rmse_pixels": 1.067624111892017
+        }
+      }
+    },
+    "frequency_plus_point_one": {
+      "version": "2026",
+      "fps": 23.976023976023978,
+      "phase_frames": 0.5,
+      "train_step_mse": 0.7670247103559951,
+      "coefficients": [
+        [
+          -0.010994412099747686,
+          0.49807975743569494
+        ],
+        [
+          0.2899197196680713,
+          -0.3817648965304744
+        ],
+        [
+          -0.012479928071798096,
+          -0.03011168345830706
+        ],
+        [
+          0.11938402199397782,
+          0.027900779555041902
+        ]
+      ],
+      "settings": [
+        {
+          "axis": "x",
+          "frequency": 6.1,
+          "prop": 5,
+          "seed": 10,
+          "fps": 29.97002997002997,
+          "dim": 0,
+          "offset": 19468,
+          "correlation": 0.6002671010742029,
+          "starts": 20459,
+          "version": "2026"
+        },
+        {
+          "axis": "y",
+          "frequency": 6.1,
+          "prop": 4,
+          "seed": 2,
+          "fps": 23.976023976023978,
+          "dim": 0,
+          "offset": 3842,
+          "correlation": -0.6049800667770179,
+          "starts": 16367,
+          "version": "2026"
+        }
+      ],
+      "axes": {
+        "x": {
+          "train_r": 0.10333053409613399,
+          "train_step_rmse_pixels": 0.691783645158832,
+          "validation_r": 0.0371241299437188,
+          "validation_step_rmse_pixels": 0.8014933714045246
+        },
+        "y": {
+          "train_r": 0.1431500511797413,
+          "train_step_rmse_pixels": 1.0273679034322365,
+          "validation_r": 0.10714809372715375,
+          "validation_step_rmse_pixels": 1.059094711156082
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Non-blind replication; proposed settings were already visible in README.",
+    "Validation frames were already studied upstream; this is a train/validation split, not new blinded evidence.",
+    "Pixel gains mix two wiggles; they do not identify camera rotation amplitudes or a physical camera model.",
+    "Search is finite; no inference covers unsearched seeds, properties, octaves, or arbitrary continuous frequencies."
+  ]
+}

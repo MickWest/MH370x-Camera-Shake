@@ -1,0 +1,104 @@
+{
+  "generated_utc": "2026-12-01T22:31:41.192982+00:00",
+  "passed": true,
+  "source_revision": "7e7a84c13b35f161fbfe6f0741e11f275c4afd71",
+  "checkout_revision": "a36d9d56361ae8964a9c5c328a9e180e43931161",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "python": "3.12.14",
+    "packages": {
+      "numpy": "2.3.5",
+      "unicorn": "2.1.4",
+      "capstone": "5.0.9"
+    }
+  },
+  "implementation": {
+    "name": "legacy_wiggle.py",
+    "bytes": 4105,
+    "sha256": "7fee1c591aa63a86de39b5636c6c1f8cd1547b9dd4cf092512a64c38c76e2436"
+  },
+  "verifier": {
+    "name": "verify_legacy.py",
+    "bytes": 7569,
+    "sha256": "1acb39d34de1c195382284acba917a5d1e3ef6e96fe21cf0ea5878ab9dd2279a"
+  },
+  "library": {
+    "name": "BEE.dylib",
+    "bytes": 7978448,
+    "sha256": "994fe3efc304511d348f041a97cb8a8c27fadf7a9563887dfb2a73c0ffe768e0"
+  },
+  "original_binary_comparison": {
+    "random_points": 4096,
+    "random_seed": 20261201,
+    "random_max_abs_error": 0.0,
+    "wrong_version_control_rms": 0.7489931981593856,
+    "wrapper_noise_path_checks": [
+      {
+        "fps": 24.0,
+        "frequency": 12,
+        "property": 10,
+        "seed": 1,
+        "points": 240,
+        "max_abs_error": 0.0
+      },
+      {
+        "fps": 24.0,
+        "frequency": 13,
+        "property": 11,
+        "seed": 2,
+        "points": 240,
+        "max_abs_error": 0.0
+      },
+      {
+        "fps": 23.976023976023978,
+        "frequency": 12,
+        "property": 10,
+        "seed": 1,
+        "points": 240,
+        "max_abs_error": 0.0
+      },
+      {
+        "fps": 23.976023976023978,
+        "frequency": 13,
+        "property": 11,
+        "seed": 2,
+        "points": 240,
+        "max_abs_error": 0.0
+      }
+    ],
+    "tolerance_fixed_before_run": 1e-12
+  },
+  "static_reading": {
+    "wrapper_constants_in_address_order": [
+      0.5123,
+      0.3373,
+      7.3923,
+      2.5271,
+      0.17312,
+      0.47512,
+      0.761234
+    ],
+    "seven_short_instruction_checks": {
+      "0xcf123": "cvtsi2sd xmm2, rcx",
+      "0xcf161": "cvtsi2sd xmm4, rbx",
+      "0xcf178": "cvtsi2sd xmm3, rcx",
+      "0xebe80": "divsd xmm0, qword ptr [rip + 0x288190]",
+      "0xebea3": "divsd xmm1, qword ptr [rip + 0x288175]",
+      "0xebf0c": "addsd xmm0, qword ptr [rip + 0x288124]",
+      "0xebf86": "call 0xcf0b0"
+    },
+    "state_seed": "0x496347cd",
+    "noise_final_multiplier": 3.0,
+    "whole_wrapper_executed": false,
+    "property_and_seed_mapping": "implemented from documented static reading; not executed here",
+    "time_quantization": "exact times used; 2014 layer time-scale rounding unverified"
+  },
+  "independence": "new numerical implementation; original-routine harness mechanics adapted from upstream audit; not blind to claimed settings; EXPECTED.md not read",
+  "source_url": "https://download.adobe.com/pub/adobe/aftereffects/mac/12.x/AfterEffects_CC_12_2_1_ftr.dmg",
+  "fresh_official_download": {
+    "name": "AfterEffects_CC_12_2_1_ftr.dmg",
+    "bytes": 415375792,
+    "sha256": "76c48c74860f853c3400c272f7beb7187ed6b6e92d53ea5ee45cb670d6b69ef9"
+  }
+}
