@@ -283,12 +283,18 @@ def main():
         raw_bits = sum(math.log2(st) for _, _, st in later)
         pay = float(sum(nwin.values()))       # any subset of the later windows could have been picked: 2^(windows) ways
         lb = raw_bits - pay
-        res["later"] = dict(windows=[[ax, w] for ax, w, _ in later], windows_tested=nwin, bits_before_choice=raw_bits, choice_bits=pay, bits=lb)
+        # The two directions are not added in the texts: they share the start frame and the clock (INFORMATION.md, section 7)
+        by_axis = {ax: sum(math.log2(st) for a_, _, st in later if a_ == ax) - nwin[ax] for ax in ("up-down", "left-right")}
+        res["later"] = dict(windows=[[ax, w] for ax, w, _ in later], windows_tested=nwin, bits_before_choice=raw_bits, choice_bits=pay, bits=lb,
+                            bits_by_axis=by_axis)
         print("   start frame 36 first in %d of %d later windows (%s)" % (
             len(later), sum(nwin.values()), ", ".join("%s %d-%d" % (ax, w, w + 119) for ax, w, _ in later)))
         print("   each first rank among S start frames: log2(S) bits; together %.0f bits; minus %.0f bits for the choice of which"
               " windows (any subset of the %d: one bit for each): %.0f bits. Only the clock was fitted, on frames 0-119." % (
                   raw_bits, pay, sum(nwin.values()), lb))
+        print("   by direction (not added: the directions share the start frame and the clock): up-down %.0f bits, left-right "
+              "%.0f bits; this counts the windows as independent of each other, which is not checked" % (
+                  by_axis["up-down"], by_axis["left-right"]))
     else:
         print("   run python3 tools/whole_clip.py first")
 
@@ -384,24 +390,27 @@ def figures(folder, res, null_rate, budget, total, draws_rate):
     fig.savefig(os.path.join(folder, "information_chance.png"), dpi=110)
     plt.close(fig)
 
-    # Figure 3: the bits, side by side
-    fig, ax = plt.subplots(figsize=(14, 4.6))
-    rows = [("What all the searches reach by chance (both directions)", 2 * budget, RED),
-            ("The match, frames 0-239, with the fewest samples (both directions)",
-             res["up-down"]["positions"]["bits_2014_fewest"] + res["left-right"]["positions"]["bits_2014_fewest"], BLUE)]
-    if "later" in res:
-        rows.append(("Later windows, nothing refitted (%d first ranks, after paying for the choice)" % len(res["later"]["windows"]),
-                     res["later"]["bits"], BLUE))
+    # Figure 3: the bits of each direction, side by side. The directions are not added: they share the start frame and
+    # the clock, so their chances are not independent (section 7 of INFORMATION.md).
+    later = res.get("later", {}).get("bits_by_axis", {})
+    rows = []
+    for axis, name in (("up-down", "Up-down"), ("left-right", "Left-right")):
+        rows.append(("%s: what all the searches reach by chance" % name, budget, RED))
+        rows.append(("%s: the match, frames 0-239, fewest samples" % name, res[axis]["positions"]["bits_2014_fewest"], BLUE))
+        if axis in later:
+            rows.append(("%s: later windows, nothing refitted" % name, later[axis], BLUE))
+    fig, ax = plt.subplots(figsize=(14, 5.8))
     for i, (lab, v, col) in enumerate(rows[::-1]):
         ax.barh(i, v, color=col, height=0.55)
-        ax.text(v + 6, i, "%.0f bits" % v, va="center", fontsize=13, color=INK)
+        ax.text(v + 4, i, "%.0f bits" % v, va="center", fontsize=13, color=INK)
     ax.set_yticks(range(len(rows)))
     ax.set_yticklabels([r[0] for r in rows[::-1]], fontsize=13)
     ax.set_xlabel("bits")
     ax.set_xlim(0, max(v for _, v, _ in rows) * 1.18)
     ax.grid(axis="x", color="#e5e5e5", lw=0.8)
     ax.set_axisbelow(True)
-    fig.suptitle("The match holds far more than these searches can reach by chance.", x=0.01, ha="left", fontsize=16)
+    fig.suptitle("In each direction, the match holds far more than these searches can reach by chance.", x=0.01, ha="left",
+                 fontsize=16)
     fig.tight_layout()
     fig.savefig(os.path.join(folder, "information_bits.png"), dpi=110)
     plt.close(fig)

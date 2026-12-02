@@ -123,22 +123,27 @@ both wiggles, with the noise table of the 2014 version and with that of the 2026
 
 ## How strong is this?
 
-**Astronomically strong. No search could find a match like this by luck.** A search only picks the best of the
-settings that it tries, so the question is how many tries luck would need. To answer it, each correlation is turned
-into **bits**. A correlation holds more bits when it is higher, and when it rests on more independent samples. Each
-bit roughly halves the chance that luck gets that far, so reaching a number of bits by luck is roughly as unlikely as
-a fair coin landing heads that many times in a row (this is a model of chance; Details says how far it was tested).
-Counted in the way most generous to luck, the match holds 198 bits up-down and 118 left-right, and all our tries
-together could give luck about 41 (Details: how a correlation becomes bits). The answer:
+**Astronomically strong. By luck, a search would need far more tries than anyone could make.** A search only picks
+the best of the settings that it tries, so the question is how many tries luck would need. To answer it, each
+correlation is turned into **bits**. A correlation holds more bits when it is higher, and when it rests on more
+independent samples. Each bit roughly halves the chance that luck gets that far, so reaching a number of bits by
+luck is roughly as unlikely as a fair coin landing heads that many times in a row (this is a model of chance;
+Details says how far it was tested). Counted in the way most generous to luck, the match holds 198 bits up-down and
+118 left-right, and all our tries together could give luck about 41 (Details: how a correlation becomes bits). The
+answer:
 
 - **About 10<sup>60</sup> tries for the up-down shake, and 10<sup>35</sup> for the left-right shake**
   (2<sup>198</sup> and 2<sup>118</sup>). All our searches together tried at most about 10<sup>11</sup>. If every
   person on Earth had tested a million settings a second since the Big Bang, that would be about 10<sup>33</sup>
   tries: not enough for the left-right match, and far too few for the up-down match.
-- **After paying for every try we made,** about 157 bits are left up-down and 78 left-right. So the chance that the
-  match is luck is at most about **1 in 10<sup>47</sup>** up-down (roughly as unlikely as 157 heads in a row) and **1 in
-  10<sup>23</sup>** left-right. Later frames of the video, which no search saw, add their own **1 in
-  10<sup>39</sup>** (131 bits).
+- **After paying for every try we made,** about 157 bits are left up-down and 78 left-right. So if the shake had
+  nothing to do with `wiggle()`, the chance that our searches would find a match this good is about **1 in
+  10<sup>47</sup>** up-down (roughly as unlikely as 157 heads in a row) and about **1 in 10<sup>23</sup>** left-right.
+  These are figures of a model of chance, not bounds (Details: what the odds mean). Later frames of the video, which
+  no search saw, add their own: about **1 in 10<sup>23</sup>** up-down and **1 in 10<sup>15</sup>** left-right (79 and
+  52 bits), if those windows are independent of each other, which is not checked. (Corrected on 2 December 2026: this
+  bullet said "the chance that the match is luck is at most about", and it added the later windows of both directions
+  into one figure, 1 in 10<sup>39</sup>; [`CHANGES.md`](CHANGES.md).)
 - **One start frame of about 8,000 fits, and it is 36,** the start that the grain of the video had already given
   (the other repository).
 
@@ -168,11 +173,19 @@ wiggles here have the rhythm with the widest spread, the case most favorable to 
   and 2<sup>36.5</sup> is about 10<sup>11</sup>, so the searches buy luck 36.5 bits. 4 bits more pay for the free
   sign of r and the choices of the analysis: 40.5 bits, about 41. On this shake, 41 bits is a correlation of about
   0.68. The searches' best unrelated settings reached about 0.5.
-- **What the odds mean.** The rule "each bit halves the chance" was checked on random wiggles out to about 19 bits
-  (a chance of about 1 in 500,000), and there it gives luck more than luck took. The match lies far beyond that. Far
-  out in the tail the formula is assumed, not tested, so the odds give the size of the margin, not exact
-  probabilities. The hold-out and the later frames do not use this formula. The odds are the chance of a match by
-  luck, not a probability that the video is fake ([`docs/INFORMATION.md`](docs/INFORMATION.md)).
+- **What the odds mean.** They come from a model of chance: they are figures of that model, not bounds. The rule
+  "each bit halves the chance" was checked on random wiggles out to about 19 bits (a chance of about 1 in 500,000),
+  and there it gives luck more than luck took. The match lies far beyond that, where the rule is assumed, not tested.
+  An outside replication ([pull request 4](audit/replication_20261201/README.md)) made its own model of chance: the
+  measured shake with the timing of each of its frequencies made random. Five statistics reviewers (Claude agents)
+  then calculated the far tail exactly under that model and others. In the main models, luck gets less chance than
+  our rule gives it. But every such figure rests on about 90 to 100 independent pieces of the shake, and it shrinks
+  fast if fewer are independent; ordinary choices, such as the clock or the tracker, also move it. So read the odds
+  as "far beyond chance", not as exact values ([`docs/INFORMATION.md`](docs/INFORMATION.md), section 7). The two
+  directions share the start frame and the clock, so their odds must not be multiplied. The hold-out, the hold-out
+  block test and the ranks in later frames do not use this rule. The odds answer the question "if the shake were
+  luck, how often would our searches find a match this good?". They do not answer "how likely is it that the match
+  is luck?", and they are not a probability that the video is fake.
 - **Other start frames.** Start frame 36 is the best of the first 8,183 start frames up-down and 7,554 left-right
   (one noise cycle), at 0.98 and 0.91 for each wiggle alone. More than 2 frames from 36, the best scores 0.33 and
   0.29. It is also the best in each half of the clip. Beyond one cycle, start frame 98,242 (68 minutes along the
@@ -420,9 +433,14 @@ tries is a kind of overfitting too. Three facts show that this match is not that
   measured frames at 0.98 and 0.91, with no number fitted to it at all. (The headline 0.99 and 0.94 also fit 5
   numbers in each direction, two sizes and a slow drift, to 240 frames.)
 - **It works on new data.** A search that saw only frames 0-119 found the same two settings. With those settings
-  fixed, frames 120-239, which the search never saw, match at 0.96 and 0.95. Later in the video, with a clock
-  fitted on frames 0-119 and nothing refitted after that, the same settings come out first of about 8,000 start
-  frames in 12 of 24 more tests (12 windows of 120 frames, each direction), up to frame 1319.
+  fixed, frames 120-239, which the search never saw, match at 0.96 and 0.95. A test with no model of chance agrees:
+  cut those 120 frames of each direction into fifteen pieces of 8 frames. Of the 1.3 x 10<sup>12</sup> orders of the
+  pieces, only the real order matches the fixed wiggle this well (with ten half-second pieces, the real order is the
+  only one of 3.6 million). Its one assumption is that the pieces of an unrelated motion could come in any order: the
+  shake's memory is a few frames, shorter than a piece, and a calibration on made shakes with the same rhythm shows
+  that the test does not overstate ([`tools/holdout_blocks.py`](tools/holdout_blocks.py)). Later in the video, with
+  a clock fitted on frames 0-119 and nothing refitted after that, the same settings come out first of about 8,000
+  start frames in 12 of 24 more tests (12 windows of 120 frames, each direction), up to frame 1319.
 - **The choosing is counted.** Trying many settings is the one way such a match could come by luck. So we counted
   every try, generously: all our searches together tried at most about 10<sup>11</sup> candidates (a setting at one
   start frame), the best unrelated setting reached about 0.5, and luck would need about 10<sup>60</sup> tries to
@@ -559,12 +577,14 @@ python3 tools/fit_wiggle.py
 python3 tools/whole_clip.py
 ```
 
-**Step 4. A small search, a hold-out, the planted control and seed 0** (about 1 minute). Seed 0 is the top layer of
-a timeline, which the other searches leave out. Each command writes its own table in `out/`:
+**Step 4. A small search, a hold-out, the hold-out block test, the planted control and seed 0** (about 1 minute).
+Seed 0 is the top layer of a timeline, which the other searches leave out. Each search writes its own table in
+`out/`:
 
 ```bash
 python3 tools/search_wiggle.py                        # 7,500 candidates, each at the start frames of one noise cycle
 python3 tools/search_wiggle.py --frames 0-119         # the search with half of the frames
+python3 tools/holdout_blocks.py                       # frames 120-239 in pieces, with no model of chance (20 seconds)
 python3 tools/search_wiggle.py --plant --seeds 1-40   # a known wiggle that the search must find
 python3 tools/search_wiggle.py --seeds 0-0 --props all  # the top layer (seed 0), which the other searches leave out
 ```
@@ -621,6 +641,13 @@ Most of the analysis, code, figures and text were produced by AI coding agents, 
   start-frame search, the planted control, the date of the noise change, and faults in two checkers
   ([`CHANGES.md`](CHANGES.md)). Its report and tools are in [`audit/`](audit/); the report describes the first published revision.
   It had seen the hypothesis and the results, so it is not a blind test, and it is not a person.
+- **An outside replication** (pull request 4, 1 December 2026, by `jeremydmcgowan-dev`;
+  [`audit/replication_20261201/`](audit/replication_20261201/README.md)): Codex agents, directed by an outside
+  contributor, measured the shake again from the video with their own code, found the same two settings from frames
+  0-119 alone, predicted frames 120-239 with nothing refitted, ran Adobe's 2014 routine in an emulator, and tested
+  chance under their own model (none of 999 random copies was as good as the match). In its own words it is
+  AI-assisted and not blind, and no independent person reviewed it. A Claude agent ran it in an isolated container
+  before the merge and got the same results.
 - **Claude**, in two more reviewer roles, on the published revision `b8556f9` (30 November 2026): a newspaper
   reporter new to the case, and AgentAshton, a critic that argues the view of a prominent advocate that the videos are
   authentic, from that advocate's documented public positions (an AI, not the person). AgentAshton found that the wiggle goes on after
@@ -643,7 +670,7 @@ The rebuilt 2026 version agrees with After Effects 2026 itself (78 of 78 tested 
 matched 2 of 78: that test corrected four of our readings, the most important being that the seed is the layer
 number minus 1, not the layer number ([`CHANGES.md`](CHANGES.md)). The 2014 noise table was compared with Adobe's own 2014
 noise routine run in a CPU emulator (by the second AI audit), not with a running After Effects of 2014. No person
-has yet repeated the measurements with their own code.
+has yet repeated the measurements with their own code (the outside replication above was made by AI agents).
 [`docs/VERIFY.md`](docs/VERIFY.md) asks for exactly that, and [`CONTRIBUTING.md`](CONTRIBUTING.md) says how to report it.
 
 ## Timeline
@@ -720,11 +747,13 @@ searched for earlier descriptions of the noise table of `wiggle()`.
 | [`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md), [`tools/make_versions_figure.py`](tools/make_versions_figure.py) | How the 2014 `wiggle()` was read from the machine code and rebuilt in Python, step by step, with short fragments; the 2026 check; the differences between versions; what is and is not shown |
 | [`tools/check_adobe_notice.py`](tools/check_adobe_notice.py) | Step 1: the rebuilt 2014 `wiggle()` against Adobe's notice of 1 April 2014 |
 | [`tools/search_wiggle.py`](tools/search_wiggle.py) | Steps 4 and 5: the search, the hold-out, the planted control |
+| [`tools/holdout_blocks.py`](tools/holdout_blocks.py) | Step 4: the hold-out block test of frames 120-239, with no model of chance |
 | [`tools/check_after_effects.py`](tools/check_after_effects.py), [`aftereffects/dump_wiggle.jsx`](aftereffects/dump_wiggle.jsx), [`aftereffects/wiggle_dump.txt`](aftereffects/wiggle_dump.txt) | The rebuilt function against After Effects itself: the check, the script, and the values that After Effects 26.5 gave |
 | [`tools/run.sh`](tools/run.sh), [`tools/compare_expected.py`](tools/compare_expected.py) | Run the steps into `out/`; compare with [`docs/EXPECTED.md`](docs/EXPECTED.md) |
 | [`tools/make_figures.py`](tools/make_figures.py), [`tools/common.py`](tools/common.py) | The figures; shared helpers |
 | [`.github/workflows/verify.yml`](.github/workflows/verify.yml) | The steps on GitHub's machines |
 | [`audit/`](audit/) | The second AI audit (Codex) of the first published revision: report, tools and results |
+| [`audit/replication_20261201/`](audit/replication_20261201/README.md), [`tools/replication_20261201_figure.py`](tools/replication_20261201_figure.py) | The outside replication of 1 December 2026 (pull request 4), with its own tools and results |
 | [`docs/RESPONSES.md`](docs/RESPONSES.md) | Public criticisms, quoted and linked, with the answers and the work they led to |
 | [`docs/STABILIZE.md`](docs/STABILIZE.md), [`tools/stabilize.py`](tools/stabilize.py), [`data/zoom_curve.csv`](data/zoom_curve.csv) | The video stabilized with the wiggle and the measured zoom: the method, the videos, the check, and the After Effects script |
 | [`docs/AFTER_EFFECTS_3D_2014.md`](docs/AFTER_EFFECTS_3D_2014.md), [`tools/make_3d_figures.py`](tools/make_3d_figures.py), [`docs/archived/`](docs/archived/) | What 3D graphics After Effects and its plug-ins could make in 2014, and what that means for the drone video; its figures; the archived images of 2012-2014 that it shows, with their sources and SHA-256 |

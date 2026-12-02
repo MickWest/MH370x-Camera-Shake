@@ -1,7 +1,8 @@
 # Expected results
 
-Our numbers for each step, from runs of the tools in this repository on 29 November 2026, and on 30 November 2026
-for the check of Adobe's notice and the whole clip (Python 3.11, NumPy 2, FFmpeg 7, macOS arm64). If you want to work blind, read this only after your own run. Small differences in the last
+Our numbers for each step, from runs of the tools in this repository on 29 November 2026, on 30 November 2026
+for the check of Adobe's notice and the whole clip, and on 2 December 2026 for the hold-out block test (Python 3.11,
+NumPy 2, FFmpeg 7, macOS arm64). If you want to work blind, read this only after your own run. Small differences in the last
 digit can come from other library versions; a different best candidate or a different rank is a real difference.
 r is a correlation: 1 means the same shape, 0 means no relation.
 
@@ -111,7 +112,8 @@ rotation search (N = 4.3e9, 32.0 bits), found 0.474 and 0.496 (with `out/search_
 with the pooled count and 0.58 and 0.59 rate by rate (10.6 bits generous to chance); the tail of the 500,000 random
 wiggles by rate, 15.5 and 15.5 bits against 18.9. The match holds 199 and 201 bits at its own rate (2026 noise: 24
 and 68), 198 and 118 with the fewest samples, so 157 and 78 above 40.5; the later windows: 12 first ranks of 24, 155
-bits, 131 after paying 24 bits for the choice of windows. Ends with PASS. (Before 30 November 2026 the tool used the
+bits (91 up-down, 64 left-right), 131 after paying 24 bits for the choice of windows (79 up-down, 52 left-right; the
+texts give the directions apart). Ends with PASS. (Before 30 November 2026 the tool used the
 pooled count for the match, 414 and 230 bits, and a budget of 36.5 bits.)
 
 ## Step 4: the quick search, the hold-out and the planted control
@@ -122,6 +124,21 @@ pooled count for the match, 414 and 230 bits, and a budget of 36.5 bits.)
 | `--frames 0-119` (the hold-out) | the same: +0.981 | the same: -0.846 | at most 0.60 and 0.65 |
 | `--plant --seeds 1-40` (half of the power unrelated) | the planted Position wiggle with seed 7: +0.70 | the same: +0.67 | at most 0.44 |
 | `--seeds 0-0 --props all` (the top layer; 1,000 candidates) | X Rotation, seed 0, 12 Hz, 23.976 fps, start frame 37: +0.719, a relative of the setting above | Orientation, 2 Hz: +0.435 | at most 0.40 and 0.43 |
+
+The hold-out block test (`python3 tools/holdout_blocks.py`, about 20 seconds; `docs/INFORMATION.md`, section 7): the
+hold-out search chose the same two settings; with them and the sign of r fixed by frames 0-119, frames 120-239 match
+at r +0.9609 up-down and +0.9469 left-right. Autocorrelation of frames 120-239 at lags 1 to 6, with the odd-even step
+taken out: +0.42 -0.18 -0.20 -0.12 +0.03 +0.08 up-down (step +0.64 px) and +0.32 -0.02 -0.09 -0.01 -0.04 -0.08
+left-right.
+
+| Pieces of frames 120-239 | Orders that reach r, up-down / left-right | All orders | Next best order: up-down / left-right | p in each direction |
+|---|---|---|---|---|
+| 15 pieces of 8 frames | 1 / 1 | 15! = 1.308 x 10<sup>12</sup> | 0.9451 / 0.9167 | 1 in 1.31 x 10<sup>12</sup> |
+| 10 pieces of 12 frames | 1 / 1 | 10! = 3.629 x 10<sup>6</sup> | 0.9157 / 0.8841 | 1 in 3.63 x 10<sup>6</sup> |
+| `--lengths 6`: 20 pieces of 6 frames | 1 / 1 | 20! = 2.433 x 10<sup>18</sup> | 0.9551 / 0.9376 | 1 in 2.43 x 10<sup>18</sup> |
+
+Calibration on 2,000 made shakes (20,000 random orders each): P(p <= 0.05, 0.01, 0.001) = 0.044, 0.0090, 0.0005 with
+8 frames and 0.052, 0.0140, 0.0015 with 12 frames. Ends with PASS.
 
 ## Step 5: the full searches
 

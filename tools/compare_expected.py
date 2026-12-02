@@ -204,6 +204,24 @@ def main():
     yr = ("y-rotation seed 2 13 Hz 23.976 fps start 36", ("y-rotation", 2, 13.0, 23.976, 0, 36))
     search_check(root, "4 quick search (7,500 candidates), 2014 noise", "search.csv", xr, yr, 0.976, 0.912, 0.48)
     search_check(root, "4 hold-out: the search on frames 0-119 only", "search_half.csv", xr, yr, 0.981, 0.846, 0.68)
+    t = text(root, "step4_holdout_blocks.txt")
+    name = "4 hold-out block test: frames 120-239 with the settings fixed by frames 0-119, no model of chance"
+    exp = ("r 0.961 and 0.947; in both directions the real order is the only one of 15! (8 frames) and of 10! (12 frames); "
+           "calibration: P(p <= 0.01) 0.009 and 0.014")
+    if t is None:
+        check(name, exp, None, None)
+    else:
+        got = {(ax, int(L)): (int(n), float(r)) for ax, L, n, r in re.findall(
+            r"^HOLDOUT (up-down|left-right) L (\d+): \d+ pieces, (\d+) order\(s\) of [0-9.e+]+ reach r ([0-9.]+)", t, re.M)}
+        cal = {int(L): (float(a), float(b)) for L, a, b in re.findall(
+            r"^CALIBRATION L (\d+): .*?P\(p <= 0\.05\) = ([0-9.]+), P\(p <= 0\.01\) = ([0-9.]+)", t, re.M)}
+        need = [(ax, L) for ax in ("up-down", "left-right") for L in (8, 12)]
+        ud, lr = got.get(("up-down", 8), (0, 0.0)), got.get(("left-right", 8), (0, 0.0))
+        ok = (all(got.get(k, (0, 0.0))[0] == 1 for k in need) and near(ud[1], 0.961, 0.01) and near(lr[1], 0.947, 0.01)
+              and set(cal) == {8, 12} and all(v[0] <= 0.08 and v[1] <= 0.025 for v in cal.values()) and "PASS:" in t)
+        check(name, exp, "r %.3f and %.3f; orders that reach it: %s; calibration: P(p <= 0.01) %s" % (
+            ud[1], lr[1], ", ".join("%s %d frames %s" % (ax, L, got[(ax, L)][0] if (ax, L) in got else "-") for ax, L in need),
+            " and ".join("%.4f" % cal[L][1] for L in sorted(cal)) or "-"), ok)
     by, bx = best(root, "search_plant.csv", "r_updown"), best(root, "search_plant.csv", "r_leftright")
     exp = "the planted wiggle (Position, seed 7, 12 Hz, 24 fps, start frame 4153) is the best candidate in both directions"
     if by is None:

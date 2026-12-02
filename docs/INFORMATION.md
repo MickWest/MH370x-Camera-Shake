@@ -24,6 +24,11 @@ candidate, and it can be as low as about 90. Fewer samples give fewer bits. Coun
 200 bits in each direction, and 157 and 78 bits more than chance can give to all our searches. These smaller numbers
 are the ones to use. The conclusion does not change; the numbers do ([`CHANGES.md`](../CHANGES.md)).
 
+**Corrected on 2 December 2026.** This page said that the chance of the match is "at most about" 2^-157 and 2^-78.
+These are figures of a model of chance, not bounds (section 7). It also added the two directions, in figure 3 and in
+the later windows; they share the start frame and the clock, so they are now given apart
+([`CHANGES.md`](../CHANGES.md)).
+
 ## In short
 
 **Luck can give all our searches together at most about 41 bits of agreement. The match holds about 200 bits in
@@ -52,9 +57,10 @@ each direction.**
   our searches is a correlation of about 0.68. In the rotation search, the settings other than the match and its
   relatives reached 0.47 and 0.50; the other searches reached 0.51 at most.
 - The match holds about 200 bits in each direction. Counted with the fewest samples, that is 157 bits up-down and
-  78 bits left-right more than chance can give to all our searches. The chance of that is at most about 2^-157 and
-  2^-78.
-- Later frames of the video add 131 bits more, after we pay for the choice of those frames.
+  78 bits left-right more than chance can give to all our searches. In this model of chance, the chance of that is
+  about 2^-157 and 2^-78: figures of the model, not bounds (section 7).
+- Later frames of the video add 79 bits more up-down and 52 left-right, after we pay for the choice of those frames,
+  if the windows are independent of each other under chance (section 5).
 - So the search did not make the agreement. The shake of the video follows this wiggle.
 - On other videos, a smaller search with a rougher measure found 0.64 and 0.67 at most. That is the chance level of
   that search, not a match. A slow shake can reach more by chance (section 6).
@@ -240,20 +246,24 @@ Two things follow:
 
 ### 5. Bits that no search paid for
 
-Some agreement comes from data that no search or fit saw. The later frames give the most: **131 bits**, after a
-payment for the way the windows were chosen. Two more details agree too.
+Some agreement comes from data that no search or fit saw. The later frames give the most: **79 bits up-down and 52
+left-right**, after a payment for the way the windows were chosen. Two more details agree too.
 
 - **Later frames** ([`tools/whole_clip.py`](../tools/whole_clip.py)). The same settings, with the clock that
   `tools/fit_wiggle.py` fits on frames 0-119 only and nothing refitted, rank first among all start frames of one
   noise cycle in 12 of the 24 later windows of 120 frames (7 of 12 up-down, 5 of 12 left-right, in frames 360 to
   1319).
   - By chance a first rank among S start frames happens with probability 1 / S, so each is worth log2(S) bits,
-    about 13: 155 bits together.
+    about 13: 91 bits up-down and 64 left-right.
   - But these windows were picked out because start frame 36 ranked first there. To keep only the windows that
     worked, after seeing the results, makes the evidence look stronger than it is. Without a payment, it would be
     like drawing the target around a dart after the throw.
   - The payment: any subset of the 24 windows could have been picked. For each window the choice "keep it or not"
-    is one yes-or-no question, so the choice costs one bit for each window, 24 bits, and leaves **131 bits**.
+    is one yes-or-no question, so the choice costs one bit for each window, 12 bits in each direction, and leaves
+    **79 bits up-down and 52 left-right**.
+  - The count multiplies the chances of the windows, so it treats the windows as independent of each other under
+    chance. The windows do not overlap and the shake's memory is a few frames, so this is plausible, but it is not
+    checked. The two directions are given apart: they share the start frame and the clock (section 7).
   - METHOD calls these windows a map, not a test set chosen in advance (a test set chosen in advance would need no
     payment); the cost of the choice is what makes their bits fair.
 - **The odd-even step.** This is a detail that the 2014 table predicts and today's table does not. The 2014 wiggles
@@ -262,11 +272,13 @@ payment for the way the windows were chosen. Two more details agree too.
 - **The start frame.** Start frame 36 is the same start that the grain of the video gave before the shake search
   (README, 'Why "36" again?').
 
-![The bits side by side](figures/information_bits.png)
+![The bits of each direction, side by side](figures/information_bits.png)
 
-*Red: what all the searches can reach by chance in both directions together. Blue: the information of the match in
-frames 0-239, counted with the fewest independent samples of any rate, and of the later windows, where nothing was
-refitted (after paying for the choice of windows).*
+*Each direction alone. The two are not added: they share the start frame and the clock. Red: what all the searches
+can reach by chance in that direction (40.5 bits); it applies to frames 0-239, where the searches ran. Blue: the
+information of the match in frames 0-239, counted with the fewest independent samples of any rate, and of the later
+windows, where no search ran and nothing was refitted (after paying for the choice of windows, and with the windows
+counted as independent; section 5).*
 
 ### 6. "Extract the parameters from any video"
 
@@ -312,6 +324,42 @@ Details:
   margins of 157 and 78 bits lie far beyond that, where the normal (bell-curve) form is assumed, not tested. So the
   bits are a measure of size, not exact probabilities. The tests of section 5 and the hold-out of the README ("How
   strong is this?") do not use this formula.
+- **The odds are figures of this model, not bounds.** "Unrelated motion" can be modeled in more than one way, and
+  the far tail depends on the model. An outside replication (pull request 4,
+  [`audit/replication_20261201/`](../audit/replication_20261201/README.md)) modeled chance as the measured shake with
+  the timing (phase) of each of its frequencies made random, and none of its 999 random copies was as good as the
+  match. Five statistics reviewers (Claude agents, 2 December 2026) then calculated the far tail exactly, with no
+  bell curve, under that model and under others. For one setting, before any search is paid for, the match holds:
+
+  | Model of chance | Up-down | Left-right |
+  |---|---|---|
+  | This page: bell curve, fewest samples | 198 bits | 118 bits |
+  | The shake's own frequencies, random timing | about 300 | about 190 |
+  | The wiggle's own frequencies, random timing | about 245 | about 145 |
+  | Random noise with the shake's own spectrum | about 460 to 550 | about 220 to 300 |
+
+  So in each of these models the rule of this page gives luck more room than the exact tail does. After paying for
+  every try of the searches, with each try counted as the easiest template possible, the first model leaves at least
+  191 bits up-down and 81.5 left-right (about 160 and 73 if the slow trend is fitted again in each random copy, an
+  estimate); this page gives 157 and 78.
+- **What moves these figures.** (1) The match is close to the highest correlation that these models allow, and there
+  the exponent measures how clean the fit is: in the exact calculations the clock that fits best adds about 100 bits
+  up-down, and the replication's tracker takes about 60 bits away left-right. (2) Every figure rests on about 90 to
+  100 independent pieces of the shake, which no data can test that far out. If only the 40 strongest of the shake's
+  frequencies were random and the rest could line up for free, the first model would leave 57 bits up-down and 20
+  left-right after paying for the searches (with the 80 strongest: 155 and 70). So the match is beyond chance in
+  every model tried, and the size of the margin depends on the model: read it as "far beyond chance", not as an exact
+  value.
+- **The two directions are not independent tests.** They share the start frame and the clock. Under the
+  replication's joint model (one random timing for each frequency, shared by both directions) the two together hold
+  325 bits, not the 490 of their sum. So this page gives each direction alone and does not multiply their odds.
+- **A test with no model of chance** ([`tools/holdout_blocks.py`](../tools/holdout_blocks.py)). With the settings and
+  their sign fixed by frames 0-119, cut frames 120-239 of each direction into pieces, and count the orders of the
+  pieces that match the fixed wiggle as well as the real order. With 15 pieces of 8 frames only the real order does,
+  of 1.3 x 10<sup>12</sup>; with 10 half-second pieces, of 3.6 x 10<sup>6</sup>. The one assumption: the pieces of an
+  unrelated motion could come in any order (apart from its odd-even step, the shake's memory is a few frames, shorter
+  than a piece). On 2,000 unrelated made shakes with the same rhythm, the test gave p of 0.01 or less for 0.9 % of
+  them with 8-frame pieces and 1.4 % with half-second pieces, close to the 1 % of an honest test.
 - The count of N is an upper bound, made generous on purpose, and each candidate is counted with the fewest
   independent samples of any rate. If the true N is smaller, the chance level is lower and the margins are larger.
 - The bits show that the shake follows this function. They do not show who made the video or what the picture under

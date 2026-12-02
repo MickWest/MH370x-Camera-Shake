@@ -3,6 +3,36 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-02: the odds are figures of a model, after an outside replication and five statistics reviewers
+
+- **Why.** Pull request 4, by `jeremydmcgowan-dev`, is an outside replication made with Codex agents
+  ([`audit/replication_20261201/`](audit/replication_20261201/README.md)). It measured the shake again, found the same
+  settings from frames 0-119 alone, and tested chance under its own model: the measured shake with the timing of
+  each of its frequencies made random (none of 999 random copies as good as the match). Its notes said that our odds
+  are a model figure, and that the later windows are counted as if independent. Mick West asked for a review: a
+  Claude agent ran the pull request in an isolated container (the same results), and five statistics reviewers
+  (Claude agents) checked our odds under that model and others.
+- **Found.** The README said "the chance that the match is luck is at most about 1 in 10<sup>47</sup>". The figures
+  come from a model, so "at most" was wrong, and the words turned the question round: the figures are the chance of a
+  match this good if the shake were luck, not the chance that it is luck. Figure 3 of
+  [`docs/INFORMATION.md`](docs/INFORMATION.md) added the two directions, which share the start frame and the clock
+  (under the replication's joint model they hold 325 bits together, not 490). The 131 bits of the later windows
+  added both directions too.
+- **Changed:** the README ("How strong is this?", its first line, and "What the odds mean") and
+  [`docs/INFORMATION.md`](docs/INFORMATION.md) ("In short", sections 5 and 7, and figure 3, which now shows each
+  direction alone). The later windows are given for each direction: 79 bits up-down and 52 left-right (131 together,
+  as before), with the caveat that the windows are counted as independent. The README's status list names the
+  outside replication.
+- **Added:** [`tools/holdout_blocks.py`](tools/holdout_blocks.py), a test of frames 120-239 with no model of chance,
+  in `tools/run.sh quick` and in the comparison. With the settings and their sign fixed by frames 0-119, frames
+  120-239 are cut into 15 pieces of 8 frames: only the real order of the 1.3 x 10<sup>12</sup> orders of the pieces
+  matches the fixed wiggle this well, in each direction (with 10 half-second pieces, the only one of 3.6 million). A
+  calibration on 2,000 made shakes shows that the test does not overstate.
+- **Not changed:** the margins of 157 and 78 bits, and the conclusion. In the main models that the reviewers
+  calculated exactly, luck gets less chance than our rule gives it; variants made hard on the match give less margin
+  (section 7 of [`docs/INFORMATION.md`](docs/INFORMATION.md) gives the numbers).
+- **Open:** whether the later windows are independent of each other under chance.
+
 ## 2026-12-01, third: how the settings were found, step by step
 
 - **Why.** A reader asked for the exact steps that gave the settings of the two wiggles. The steps were in four
