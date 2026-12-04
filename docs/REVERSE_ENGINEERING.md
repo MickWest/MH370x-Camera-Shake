@@ -122,8 +122,12 @@ So this document says: **signed by Adobe on 29 January 2014 at 05:27 GMT (28 Jan
 - **Adobe's server today** (`curl -sI`, 30 November 2026): HTTP 200, 415,375,792 bytes, `Last-Modified: Wed, 12 Feb
   2014 20:23:47 GMT` (measured). The audit compared four ranges of 4,096 bytes of the server's file with the
   downloaded copy, and they matched ([`audit/results/AdobeDownloadSamples.json`](../audit/results/AdobeDownloadSamples.json)).
-  That is 16,384 of 415,375,792 bytes. **No one has hashed a second full download.** The code signature (section 1.3)
-  is the stronger evidence that the bytes are Adobe's.
+  That is 16,384 of 415,375,792 bytes. **A second full download:** Alex Boge downloaded the installer from the same
+  URL on 30 November 2026 for an outside replication (issue 3), and its SHA-256, that of the archive in it and that
+  of `BEE.dylib` are those of the table above
+  ([his hashes](https://github.com/DrestinBlack/mh370-drone-video-shake-and-edits/blob/2b3e3b00c5dd51989d4e52fa6610e037b90cb400/results/hashes.txt)).
+  (Until 3 December 2026 this line said that no one had hashed a second full download.) The code signature (section
+  1.3) is the stronger evidence that the bytes are Adobe's.
 - **2025 and 2026.** The files of the applications installed on Mick West's Mac.
 - **Mac 13.2.** Mick West downloaded it the same way on the same day (09:46:07 to 09:46:33 Pacific, the same kind of
   Adobe URL and referring site). The audit read that download.
@@ -1325,10 +1329,13 @@ from the same wiggles as the fit of section 6.6, and the limits of the second we
   scale that a 23.976 comp had in 2014 is not known. The Python uses the exact time. In 26.5 a frame of such a comp
   lasts 1 / 23.976 s (measured); the tools use 24000/1001, which differs by one part in a million.
 - **The published dump script has never been run** (section 4). *Test:* run it in After Effects 26.5.
-- **One run of each emulator test, by an AI agent.** *Test:* a person repeats `audit/LegacyNoiseCheck.py` and records
-  the container image digest, the Unicorn version, the date and the SHA-256 of `tools/ae_wiggle.py`.
-- **No second full download** of the 12.2.1 installer has been hashed (section 1.2). *Test:* `curl` it from Adobe and
-  compare the SHA-256.
+- **The emulator runs were all made by AI agents.** The audit ran each test once. Two outside replications ran the
+  2014 noise in an emulator again with their own code: pull request 4, and ChatGPT in issue 3, on the Windows builds
+  of CC 12.2.1 and of CS6 11.0.2 (2012), which give the same noise. We did not check the run of issue 3. *Test:* a
+  person repeats `audit/LegacyNoiseCheck.py` and records the container image digest, the Unicorn version, the date
+  and the SHA-256 of `tools/ae_wiggle.py`.
+- **A second full download** of the 12.2.1 installer was hashed on 30 November 2026 by an outside replication
+  (issue 3): the same SHA-256 (section 1.2). (Until 3 December 2026 this item said that no one had done it.)
 - **One build per platform.** The Mac 12.2.1 library was read and emulated; the Windows 12.2.1 noise routine was
   emulated and its expression code was read by the audit only. Earlier versions were not read. Version 13.2 has both
   noises, so the 2014 noise names a variant of the noise, not a date or a program version (audit). Whether a user
@@ -1339,8 +1346,11 @@ from the same wiggles as the fit of section 6.6, and the limits of the second we
 - **Octaves outside 1 to 10** (the program adds nothing for 0 or fewer and uses at most 10; the Python refuses them)
   **and coordinates beyond the 32-bit range** (row (i) of section 5.3). The video uses one octave and small
   coordinates. **The video match is a fit:** sizes, a slow drift and the clock are fitted; the noise values are not.
-- **No person outside the work** has repeated the reading or the emulator runs. AI agents did the reading, the
-  audit and the reviews, and all had seen the claim. **Nothing here shows who made the video.**
+- **No person outside the work** has repeated the reading or the emulator runs by hand. AI agents did the reading,
+  the audit and the reviews, and all had seen the claim. The two outside replications (pull request 4 and issue 3)
+  were also made by AI agents, directed by their authors; issue 3 reports that the addresses of section 3 (the
+  unsigned conversions at 0xcf123, 0xcf161 and 0xcf178, the factor 3.0, the start value, the seven constants and the
+  layer index from 0) are where this document says. **Nothing here shows who made the video.**
 
 ---
 

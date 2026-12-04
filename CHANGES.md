@@ -3,6 +3,27 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-03: a second outside replication (issue 3)
+
+- **Why.** Alex Boge sent a replication report ([issue 3](https://github.com/MickWest/MH370x-Camera-Shake/issues/3),
+  1 December 2026), with code and data in
+  [his repository](https://github.com/DrestinBlack/mh370-drone-video-shake-and-edits/tree/2b3e3b00c5dd51989d4e52fa6610e037b90cb400).
+  Claude and ChatGPT did the work, separately, directed by him. Our quick suite passed on Linux (19 PASS, 0 FAIL, the
+  three hour-long searches not run). His own measurement and noise code found the same two settings (r 0.84 and 0.89,
+  start frame 36 first in each direction), and ChatGPT's own tracks predicted frames 160-239 from a fit of frames 0-159.
+  He hashed a second full download of the 2014 installer (the same SHA-256), and ChatGPT ran the noise routines of the
+  Windows builds of CS6 11.0.2 and CC 12.2.1 in an emulator (the same noise). It also reports the up-down wiggle in
+  frames 1290-1488, and that the rest of the video is replays and enlargements of earlier frames.
+- **Checked by us:** the three SHA-256 values against [`docs/SOURCES.md`](docs/SOURCES.md) and
+  [`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md) (all equal, in full), and its table of our suite (19
+  PASS, 3 NOT RUN). We read its documents and result files and did not run its code. Its other numbers are its own.
+- **Changed:** the README (the status line at the top, a new item in "Status", the last paragraph of that section,
+  "Frames after 1319" and a timeline row), [`docs/METHOD.md`](docs/METHOD.md) (the section of outside replications),
+  [`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md) (section 1.2, and three items of section 6.9, of which
+  "no second full download" is now done) and [`docs/VERIFY.md`](docs/VERIFY.md) (who ran the emulator).
+- **Not changed:** the results and the conclusion. Still open: a run of the 2014 application, and a check by a person
+  by hand.
+
 ## 2026-12-02: the odds are figures of a model, after an outside replication and five statistics reviewers
 
 - **Why.** Pull request 4, by `jeremydmcgowan-dev`, is an outside replication made with Codex agents

@@ -356,7 +356,7 @@ What this section shows: tests that could have broken the match. Each point name
     afterwards both still fit ([`AFTER_EFFECTS_3D_2014.md`](AFTER_EFFECTS_3D_2014.md), section 3).
 - **The two videos.** The satellite video was not tested here, so whether one timeline made both videos is open.
 
-## Independent replication of 1 December 2026
+## Independent replications of 1 December 2026
 
 An outside replication (pull request 4, by `jeremydmcgowan-dev`; AI-assisted and not blind, in its own words)
 measured the shake again with a new edge tracker and a separately written 2014 generator. It fitted the frame steps
@@ -364,3 +364,13 @@ of frames 0-119 only, and predicted the steps of frames 120-239 with nothing ref
 0.134 and 0.082 px. These numbers belong to its own tracker and model, not to the fit above. Its fitted gains, its
 controls and its limits are in its [report](../audit/replication_20261201/README.md). The report does not infer
 astronomical odds, a unique application or date, an author, or the scene under the shake.
+
+A second outside replication ([issue 3](https://github.com/MickWest/MH370x-Camera-Shake/issues/3), by Alex Boge,
+with Claude and ChatGPT working separately; not blind, because its agents had read our settings) measured the shake
+by phase correlation of image patches, with its own 2014 noise code: r 0.838 and 0.886, start frame 36 first of 8,183
+and of 7,554, and about 0.39 and 0.46 for the best of 2,000 random settings. A broad search on that measurement
+(49,600 settings, each at every start frame) put the two settings first. ChatGPT, on 22 tracks of its own, fitted
+frames 0-159 and predicted frames 160-239: held-out error 0.553 px against a pre-set limit of 0.592 px, which none of
+999 scrambled controls reached. These numbers belong to its own measurements, not to the fit above. Its code,
+data and limits are in [its repository](https://github.com/DrestinBlack/mh370-drone-video-shake-and-edits/tree/2b3e3b00c5dd51989d4e52fa6610e037b90cb400)
+(`docs/SHAKE.md`); we read its documents and result files, and did not run its code.

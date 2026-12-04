@@ -6,7 +6,8 @@ video-editing program Adobe After Effects, and it finds the settings that reprod
 used here are explained in the [Glossary](#glossary).
 
 **Author:** Mick West, Metabunk (https://www.metabunk.org). **Status:** draft. No person outside the work has checked
-it. **Who did the work:** AI agents, directed by the author. Claude (Anthropic's AI) measured the shake, rebuilt the
+it by hand; two outside replications, made with AI agents and their own code, found the same two settings
+([Status](#status-who-made-this-and-who-checked-it)). **Who did the work:** AI agents, directed by the author. Claude (Anthropic's AI) measured the shake, rebuilt the
 function, wrote the code and wrote the texts. Codex (OpenAI's AI) audited the work after the first version of this
 repository was published: a second AI, not a person. The author ran After Effects 2026 for the check of the rebuilt
 function and made the decisions. Details: [Status](#status-who-made-this-and-who-checked-it) below.
@@ -282,7 +283,13 @@ It does not show:
   frame 36 first of 8,183; r 0.45 against 0.34 for the next). **Corrected on 30 November 2026:** our first texts
   said that the wiggle was not found in frames 640-959. That came from the clock with which the tools compute the
   settings (23.976 frames a second at the frame time): it drifts away from the better clock by 0.001 frame for each
-  frame, and with it start frame 36 is lost after about frame 720 ([`CHANGES.md`](CHANGES.md)).
+  frame, and with it start frame 36 is lost after about frame 720 ([`CHANGES.md`](CHANGES.md)). The second outside
+  replication ([Status](#status-who-made-this-and-who-checked-it)) reports the up-down wiggle in frames 1290-1488, the
+  clouds after the flash (start frame 36 first of 8,192, r 0.57, and first in each half, with a clock of 24 frames a
+  second), and not the left-right one. It also reports that the rest of the video has no new footage: two slow
+  replays repeat frames 1242-1284 and 1263-1288, each frame exactly 5 or 20 times, with the grain of the frame that
+  they repeat, and the close-ups are enlargements of earlier frames (its `docs/ENDING.md`). We have not checked these
+  results.
 - **A run of the 2014 program.** No 2014 program was run as an application. So for 2014 the step from a property, a
   layer and a time to a noise point is read from the code, not tested; the noise itself was run in an emulator
   (above).
@@ -648,6 +655,20 @@ Most of the analysis, code, figures and text were produced by AI coding agents, 
   chance under their own model (none of 999 random copies was as good as the match). In its own words it is
   AI-assisted and not blind, and no independent person reviewed it. A Claude agent ran it in an isolated container
   before the merge and got the same results.
+- **A second outside replication** ([issue 3](https://github.com/MickWest/MH370x-Camera-Shake/issues/3), 1 December
+  2026, by Alex Boge; his repository
+  [`DrestinBlack/mh370-drone-video-shake-and-edits`](https://github.com/DrestinBlack/mh370-drone-video-shake-and-edits/tree/2b3e3b00c5dd51989d4e52fa6610e037b90cb400),
+  read at commit `2b3e3b0`): Claude and ChatGPT (OpenAI's AI), working separately and directed by him. It ran our quick
+  suite on Linux (19 PASS, 0 FAIL; the three hour-long searches not run). With its own measurement (phase correlation
+  of image patches, not edge crossings) and its own 2014 noise code, the two settings fit at r 0.84 and 0.89 (0.47 and
+  0.64 with today's noise), and start frame 36 ranks first of 8,183 and of 7,554. ChatGPT measured 22 tracks of its
+  own, fitted frames 0-159 and predicted frames 160-239 (held-out error 0.553 px, below its pre-set limit of 0.592 px,
+  which none of 999 scrambled controls reached). Alex Boge downloaded the 2014 installer from Adobe again: the same
+  SHA-256 for the installer, its archive and `BEE.dylib`. ChatGPT ran the noise routines of the Windows builds of CS6
+  11.0.2 (2012) and CC 12.2.1 in an emulator: the same noise. Its agents had read our settings before they wrote their
+  code, so it is a replication, not a blind test; ChatGPT's own first search, which did not include start frame 36 or
+  13 Hz, did not find the settings, and the report says so. We read its documents and result files; we did not run
+  its code.
 - **Claude**, in two more reviewer roles, on the published revision `b8556f9` (30 November 2026): a newspaper
   reporter new to the case, and AgentAshton, a critic that argues the view of a prominent advocate that the videos are
   authentic, from that advocate's documented public positions (an AI, not the person). AgentAshton found that the wiggle goes on after
@@ -670,7 +691,8 @@ The rebuilt 2026 version agrees with After Effects 2026 itself (78 of 78 tested 
 matched 2 of 78: that test corrected four of our readings, the most important being that the seed is the layer
 number minus 1, not the layer number ([`CHANGES.md`](CHANGES.md)). The 2014 noise table was compared with Adobe's own 2014
 noise routine run in a CPU emulator (by the second AI audit), not with a running After Effects of 2014. No person
-has yet repeated the measurements with their own code (the outside replication above was made by AI agents).
+has yet repeated the measurements by hand: the two outside replications above repeated them with their own code,
+written by AI agents that their authors directed.
 [`docs/VERIFY.md`](docs/VERIFY.md) asks for exactly that, and [`CONTRIBUTING.md`](CONTRIBUTING.md) says how to report it.
 
 ## Timeline
@@ -685,6 +707,7 @@ has yet repeated the measurements with their own code (the outside replication a
 | 28 Nov 2026 | The grain of the video is traced to Add Grain, with a frame offset of 36 (the other repository) |
 | 29 Nov 2026 | The shake is measured; `wiggle()` is read from After Effects 2026 and fits in part; the 2014 installer, downloaded that day from Adobe's server, is read and the fit is nearly complete; the rebuilt function is checked against After Effects 26.5; this repository; the second AI audit (Codex) and its corrections; the test on other videos |
 | 30 Nov 2026 | Two AI reviews (a reporter role and AgentAshton); the wiggle is found up to frame 1319 with the better clock; the rebuilt 2014 function is tested against Adobe's notice |
+| 1 Dec 2026 | Two outside replications with AI agents and their own code: pull request 4 (merged on 2 December) and issue 3 (Alex Boge); both find the same two settings |
 
 **What is new here:** the measurement of the shake, the algorithm of `wiggle()` in two versions and the difference
 between them, the settings that reproduce the shake, and tools that let anyone repeat all of it. We have not
