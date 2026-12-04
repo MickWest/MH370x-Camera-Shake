@@ -3,6 +3,29 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-04: a public request for one run in an After Effects of 2014 or earlier
+
+- **Why.** One check has been open since the first publication: nobody has run the After Effects of 2014 itself.
+  Mick West asked for a page that asks readers who still have such a version to do it.
+- **Added: [`docs/VERIFY_2014.md`](docs/VERIFY_2014.md)**, the request: why the run matters and what it can
+  change, which versions help, the addresses of the update installers of 12.2, 12.2.1 and 13.2 on Adobe's own
+  server for Mac and Windows (six files; each answered on 4 December 2026 with the size and date shown), the
+  steps, how to send the file (a new issue form, or e-mail), what we expect before any result, and the steps of a
+  second test of the hidden switch `UseBuggyWiggleMath` for versions 13.0 to 17.6.
+- **Added: [`aftereffects/verify_wiggle.jsx`](aftereffects/verify_wiggle.jsx)**, a script for that run. The older
+  `dump_wiggle.jsx` sets the expression engine, which versions before 16 do not have. The new script does not
+  need it, writes its file again after every line, and ends with a message that says which noise the program has.
+  It writes 33 lines: the two settings of the video (300 frames each), and lines that test each reading of what
+  goes into the formula. **It has not yet run in After Effects.** It ran against a stand-in for After Effects'
+  script objects, which checks its own logic and the form of its output, not After Effects.
+- **Changed: [`tools/check_after_effects.py`](tools/check_after_effects.py)** has a new option, `--version 2014`,
+  `2026` or `both`. With `both` it compares a file with each version of the rebuilt function and says which noise
+  the file has. With no option it does what it did. Its self-test now also makes a file of the 2014 function and
+  checks that it matches the 2014 function only.
+- **Added:** the issue form "Wiggle values from an old After Effects", and links to the request from the README,
+  `CONTRIBUTING.md`, and five pages of `docs/`.
+- **Not changed:** any result.
+
 ## 2026-12-03: a second outside replication (issue 3)
 
 - **Why.** Alex Boge sent a replication report ([issue 3](https://github.com/MickWest/MH370x-Camera-Shake/issues/3),

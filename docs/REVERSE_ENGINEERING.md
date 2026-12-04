@@ -1148,7 +1148,8 @@ that time (inferred).
 
 **What it does not show.** That the value true gives the old noise in a version after 13.2, and that a change of the
 file takes effect. *Test:* in a version from 13.2 to 17.6, set the value to true and write the values of `wiggle()`
-(as `aftereffects/dump_wiggle.jsx` does in today's versions). The rebuilt 2014 function should give them.
+with `aftereffects/verify_wiggle.jsx`. The rebuilt 2014 function should give them.
+[`VERIFY_2014.md`](VERIFY_2014.md) has the steps, and asks anyone with such a version to do it.
 
 ---
 
@@ -1389,7 +1390,8 @@ from the same wiggles as the fit of section 6.6, and the limits of the second we
 ### 6.9 What is not shown, and the open tests
 
 - **No run of After Effects CC 12.2.1.** Nobody ran the 2014 application or its expression engine. Only its noise
-  routine ran (section 6.1). *Test:* run `aftereffects/dump_wiggle.jsx` in CC 12.2.1, or emulate the 2014 block
+  routine ran (section 6.1). *Test:* run `aftereffects/verify_wiggle.jsx` in CC 12.2.1
+  ([`VERIFY_2014.md`](VERIFY_2014.md) is the request for that run, with the steps), or emulate the 2014 block
   0xebe23 to 0xebfe5 with stubbed inputs.
 - **The 2014 wrapper** is read from the 2014 code (section 3.3) and measured in the 2026 program only (section 4).
   That index 0 of the layer list is the top layer is measured in 2026 and inferred for 2014. *Worst case:* the 2014

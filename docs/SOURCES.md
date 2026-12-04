@@ -72,6 +72,10 @@ Version 13.2 (December 2014) is on the same server:
 https://download.adobe.com/pub/adobe/aftereffects/mac/13.x/AfterEffects_CC_13_2_ftr.dmg. The audit read it: it has
 both noises ([`ALGORITHM.md`](ALGORITHM.md), section 7).
 
+The Windows update installers of 12.2.1 and 13.2, and those of 12.2 for both systems, are on the same server.
+[`VERIFY_2014.md`](VERIFY_2014.md) lists all six addresses with the sizes and dates that the server gave on
+4 December 2026.
+
 **Adobe's notice of the change:** "what's new and changed in the next major update to After Effects CC, coming
 soon", a post by Todd Kopriva on Adobe's After Effects blog, 1 April 2014, as the Wayback Machine captured it on 6
 April 2014:

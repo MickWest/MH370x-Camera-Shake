@@ -35,11 +35,12 @@ The six claims in plain words:
 with `wiggle(12, a)` on the X Rotation of layer 2 and `wiggle(13, b)` on the Y Rotation of layer 3 (3D layers
 or a camera), in a 24 fps composition (and, to compare, a 23.976 one). Its picture must move as [`data/measured_shake.csv`](../data/measured_shake.csv) does from frame
 36 on. If you have such a version, a table of the two rotation values for frames 36 to 275 is enough.
-[`aftereffects/dump_wiggle.jsx`](../aftereffects/dump_wiggle.jsx) writes such tables in today's versions (its "rig" comp has these two layers); we
-do not know whether it runs in a version of 2014. The installer of CC 12.2.1 is on Adobe's own server
-([`SOURCES.md`](SOURCES.md)). The noise routine of that version has been run in a CPU emulator by the second AI
-audit ([`ALGORITHM.md`](ALGORITHM.md), section 6) and again by AI agents in two outside replications (the README,
-"Status"), but the application has not been run.
+[`aftereffects/verify_wiggle.jsx`](../aftereffects/verify_wiggle.jsx) writes such a table, and it was written for
+old versions. **[`VERIFY_2014.md`](VERIFY_2014.md) is the request for this run:** the steps, the installers of
+CC 12.2.1 on Adobe's own server for Mac and Windows, and how to send the result. (The older
+[`aftereffects/dump_wiggle.jsx`](../aftereffects/dump_wiggle.jsx) is for today's versions.) The noise routine of
+that version has been run in a CPU emulator by the second AI audit ([`ALGORITHM.md`](ALGORITHM.md), section 6) and
+again by AI agents in two outside replications (the README, "Status"), but the application has not been run.
 
 **The next best:** a person's own code, written from [`ALGORITHM.md`](ALGORITHM.md) alone, that gives the eight
 values of [`EXPECTED.md`](EXPECTED.md), step 1 (the values of `wiggle(12, 1)` on X Rotation with seed 1 at frames 36

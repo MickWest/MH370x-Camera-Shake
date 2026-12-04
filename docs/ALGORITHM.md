@@ -281,8 +281,9 @@ below. It changes a name or a date limit, not the match.
   noise ran in an emulator (section 6). The step from a property, a layer and a time to a noise point, and the seed
   routine, are read from the 2014 code only. The same step was measured in the 2026 program, and the 2014 code has
   the same seven constants and the same seed routine (sections 4 and 6). The test is a run of the 2014 application with
-  [`aftereffects/dump_wiggle.jsx`](../aftereffects/dump_wiggle.jsx) ([`VERIFY.md`](VERIFY.md)); the installer is on
-  Adobe's own server ([`SOURCES.md`](SOURCES.md)).
+  [`aftereffects/verify_wiggle.jsx`](../aftereffects/verify_wiggle.jsx), a script made for old versions. We ask
+  anyone who has such a version to make that run: [`VERIFY_2014.md`](VERIFY_2014.md) has the steps and the links to
+  the installers on Adobe's own server.
 
   **The worst case** is that the 2014 step differs from our reading. The match stays, because the numbers at the
   480 points are Adobe's own. What can change is what we say made them: which property, which layer and which start
@@ -303,6 +304,7 @@ below. It changes a name or a date limit, not the match.
   versions 25.6.6 and 26.5.0, which are installed there, do not have it: their noise code has no choice in it. So a
   user who knew the name could probably switch the old noise on until at least early 2021. That was not tested,
   because no version with the switch was run ([`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md), section 5.5).
+  [`VERIFY_2014.md`](VERIFY_2014.md) gives the steps of that test, for anyone with a version from 13.0 to 17.6.
 
   **The worst case** is that a user could, and that is the probable case. Then the old noise does not show that a
   file was made before June 2014. This page and the [README](../README.md) ("What this shows, and what it does not

@@ -330,7 +330,8 @@ What this section shows: tests that could have broken the match. Each point name
   with the rebuilt 2014 noise (evidence, not only a limit). The step from a property, a layer and a time to a
   noise point was not run for 2014: it is read from the 2014 code and measured in the 2026 program. The 2014
   application was not run. Its installer is on Adobe's own server ([`SOURCES.md`](SOURCES.md)), so the test that
-  [`VERIFY.md`](VERIFY.md) names can be done. If the reading is wrong, the match with the video stays, and what can
+  [`VERIFY.md`](VERIFY.md) names can be done; [`VERIFY_2014.md`](VERIFY_2014.md) asks for it, with the
+  steps. If the reading is wrong, the match with the video stays, and what can
   change is what we say made the numbers: the property, the layer, the start frame and the function
   ([`ALGORITHM.md`](ALGORITHM.md), section 7).
 - **The control videos.** They come from the author's case files and an earlier collection, not from a random

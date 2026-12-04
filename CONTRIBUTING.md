@@ -14,6 +14,7 @@ Every challenge gets a written answer, and every change that follows from one is
 |---|---|---|
 | Say that a claim is wrong, overstated or untested | an issue | **Challenge** |
 | Report that you repeated a step, with the same or a different result | an issue | **Replication report** |
+| Send the output of our script from an After Effects of 2014 or earlier ([`docs/VERIFY_2014.md`](docs/VERIFY_2014.md)) | an issue | **Wiggle values from an old After Effects** |
 | Propose a clearer text, a better figure, a fix or a new test | an issue first for anything large, then a pull request | **Improvement** |
 | Point to new evidence (another copy of a video, an archived page, an earlier description of the method) | an issue | **Challenge** or **Improvement** |
 | Ask what something means | an issue | **Improvement** (say it is a question) |
@@ -55,7 +56,9 @@ Tell us what you ran, on what, and what you got.
 
 A report that finds a different result is as welcome as one that confirms. Independent code from a reading of
 [`docs/ALGORITHM.md`](docs/ALGORITHM.md) (or of the program, where the license and the law where you live allow it) is the strongest check
-of all: say so in the title. A table of `wiggle()` values from a 2014 version of After Effects would be stronger still.
+of all: say so in the title. A table of `wiggle()` values from a 2014 version of After Effects would be stronger
+still: [`docs/VERIFY_2014.md`](docs/VERIFY_2014.md) is our request for one, with a script that writes it and the
+steps.
 
 ## Pull requests
 

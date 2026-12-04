@@ -23,7 +23,16 @@ layers in THREE_D always keep it.
 This tests the 2026 noise and the formula of wiggle(), which the 2014 version shares. It cannot test the 2014
 noise: that needs a running After Effects CC 12.2.1.
 
+A file from an old version: aftereffects/verify_wiggle.jsx writes a file of the same form in any version of After
+Effects (docs/VERIFY_2014.md asks for such a run). With --version 2014 this program predicts each line with the
+rebuilt 2014 function, and with --version both it compares the file with each version and says which noise the file
+has. For 2014 the readings are those of the list above, with one difference that was read in the 2014 code: Anchor
+Point has the fixed number 2. A line with the expression "time" holds the time that an expression sees at each frame;
+it is compared with frame / frame rate.
+
   python3 tools/check_after_effects.py                        # reads aftereffects/wiggle_dump.txt
+  python3 tools/check_after_effects.py FILE --version both    # a file of verify_wiggle.jsx: which noise does it have?
+  python3 tools/check_after_effects.py FILE --version 2014    # compare with the rebuilt 2014 function only
   python3 tools/check_after_effects.py --selftest             # a made dump, to check this program only
 """
 import os
@@ -39,6 +48,7 @@ TAIL = {"ADBE Position": 3, "ADBE Scale": 4, "ADBE Rotate Z": 5, "ADBE Opacity":
         "ADBE Rotate Y": 11, "ADBE Orientation": 28}
 THREE_D = {"s_3d", "cam", "rig_top", "rig_tilt", "rig_pan", "rig_cam"}      # the 3D layers of dump_wiggle.jsx
 LAST = (0, 0)                                        # (lines that match, lines that do not) of the last check
+VERSION = "2026"                                     # the version of tools/ae_wiggle.py that predicts (--version)
 TOL = 2e-6                                           # the dump has 9 decimals, the amplitude is 1, 30 or 100; a wrong reading is off by about the amplitude
 
 
@@ -66,7 +76,7 @@ def parse_expr(e):
 
 
 def predict(e, prop, seed, t, ndim):
-    return np.stack([wiggle(t, e["freq"], e["amp"], prop, seed, i, e["octaves"], e["mult"], version="2026") for i in range(ndim)], 1)
+    return np.stack([wiggle(t, e["freq"], e["amp"], prop, seed, i, e["octaves"], e["mult"], version=VERSION) for i in range(ndim)], 1)
 
 
 def check(path, made=False):
@@ -90,6 +100,14 @@ def check(path, made=False):
         v = np.array([[float(x) for x in s.split(",")] for s in vals]) - base
         if comp.endswith("_rig"):
             rig[(eng, lidx, lname, mpath.split("/")[-1], expr)] = v[:, 0].copy()
+        if "wiggle(" not in expr:                        # a line of verify_wiggle.jsx with the expression "time"
+            dt = float(np.abs(v[:, 0] - np.arange(len(v)) / fps).max())
+            good = dt <= 1e-6
+            ok += good
+            bad += not good
+            print("%s  largest difference %.2e s from frame / %.3f | %s | the time that an expression sees at each frame" % (
+                "MATCH   " if good else "NO MATCH", dt, fps, tag))
+            continue
         raw = v + base
         keep = [k for k in range(v.shape[1]) if k < 2 or lname in THREE_D or np.abs(v[:, k]).max() > 0]   # a 2D layer reports a third number that never changes
         v, raw, base = v[:, keep], raw[:, keep], base[keep]
@@ -110,6 +128,8 @@ def check(path, made=False):
             return float(np.abs(d).max())
         if names[-1] in TAIL:
             pname, P = "property number %d" % TAIL[names[-1]], TAIL[names[-1]]
+        elif VERSION == "2014" and names[-1] == "ADBE Anchor Point":
+            pname, P = "property number 2 (read in the 2014 code)", 2
         elif names[0] == "ADBE Effect Parade":
             pname, P = "effect parameter: effect %d (counted from 0), parameter %d" % (idx[1] - 1, idx[2]), 0x27F + ((idx[1] - 1) << 7) + idx[2]
         else:
@@ -156,7 +176,8 @@ def check(path, made=False):
             print("   This dump has no line with the up-down setting: the first version of the script put that wiggle on layer 1 (seed 0).")
             print("   The rebuilt function, which the lines above test, gives -0.558 for it (tools/fit_wiggle.py, section 1, 2026 noise).")
     if not made:
-        print("\n%s" % ("PASS: the rebuilt wiggle() gives After Effects' own numbers" if bad == 0 and ok else "FAIL or nothing to compare"))
+        name = "wiggle()" if VERSION == "2026" else "%s wiggle()" % VERSION
+        print("\n%s" % ("PASS: the rebuilt %s gives After Effects' own numbers" % name if bad == 0 and ok else "FAIL or nothing to compare"))
     return bad == 0 and ok > 0
 
 
@@ -190,16 +211,73 @@ def selftest():
             bad.append(line(lidx, lname, mpath, ipath, expr, w))
     assert check(write(good), made=True) and LAST == (len(good), 0), LAST
     assert not check(write(bad), made=True) and LAST == (0, len(bad)), LAST
+    # a made file of the 2014 function, as aftereffects/verify_wiggle.jsx writes it: it must match the 2014 function
+    # and not the 2026 one; its line with the expression "time" matches with each
+    global VERSION
+    VERSION = "2014"
+    old = []
+    for (lidx, lname, mpath, ipath, expr, P, nd) in cases:
+        e = parse_expr(expr)
+        v = predict(e, P, e["seed"] if e["seed"] is not None else lidx - 1, n / 24.0, nd) + np.array([640.0, 360.0, 0.0][:nd])
+        old.append(line(lidx, lname, mpath, ipath, expr, v))
+    e = parse_expr("wiggle(12, 100)")
+    v = predict(e, 2, 5, n / 24.0, 2) + np.array([640.0, 360.0])
+    old.append(line(6, "s", "ADBE Transform Group/ADBE Anchor Point", "5/1", "wiggle(12, 100)", v))   # number 2 in 2014
+    old.append("\t".join(["ES", "ES_A24", "24.000000", "7", "s_time", "0.000000", "ADBE Transform Group/ADBE Rotate Z", "5/7", "time",
+                          "0.000000000"] + ["%.9f" % (k / 24.0) for k in n]))
+    made = write(old)
+    assert check(made, made=True) and LAST == (len(old), 0), LAST
+    VERSION = "2026"
+    assert not check(made, made=True) and LAST == (1, len(old) - 1), LAST
+    assert check_both(made)
     print("selftest passed: %d made lines match, %d corrupted lines do not (this checks the reader, not After Effects)" % (len(good), len(bad)))
+    print("                 a made file of the 2014 function matches the 2014 function only (%d lines, with one time line)" % len(old))
+
+
+def check_both(path):
+    """Compare one file with each version of the rebuilt function, and say which noise the file has."""
+    global VERSION
+    res = {}
+    for ver in ("2014", "2026"):
+        VERSION = ver
+        print("\n===== compared with the rebuilt %s function =====" % ver)
+        check(path, made=True)
+        res[ver] = LAST
+    VERSION = "2026"
+    print("\n===== which noise does this file have? =====")
+    for ver, word in (("2014", "old noise, as before June 2014"), ("2026", "new noise, as in CC 2014 and later")):
+        print("the rebuilt %s function (%s): %d lines match, %d do not" % (ver, word, res[ver][0], res[ver][1]))
+    full = [ver for ver in res if res[ver][1] == 0 and res[ver][0] > 0]
+    if full == ["2014"]:
+        print("RESULT: this After Effects gives the numbers of the rebuilt 2014 function, on every line")
+    elif full == ["2026"]:
+        print("RESULT: this After Effects gives the numbers of the rebuilt 2026 function, on every line")
+    else:
+        best = max(res, key=lambda ver: res[ver][0])
+        print("RESULT: no version matches every line; the %s function matches the most. Read the NO MATCH lines above:" % best)
+        print("        they name the readings that differ in this version of After Effects")
+    return len(full) == 1
 
 
 if __name__ == "__main__":
-    if "--selftest" in sys.argv:
+    args = sys.argv[1:]
+    ver = "2026"
+    for k, a in enumerate(args):
+        if a.startswith("--version"):
+            ver = a.split("=", 1)[1] if "=" in a else (args[k + 1] if k + 1 < len(args) else "")
+            args = args[:k] + args[k + (1 if "=" in a else 2):]
+            break
+    if "--selftest" in args:
         selftest()
-    elif "--help" in sys.argv or "-h" in sys.argv:
+    elif "--help" in args or "-h" in args:
         print(__doc__)
+    elif ver not in ("2014", "2026", "both"):
+        sys.exit("--version must be 2014, 2026 or both")
     else:
-        p = sys.argv[1] if len(sys.argv) > 1 else os.path.join(common.ROOT, "aftereffects", "wiggle_dump.txt")
+        p = args[0] if args else os.path.join(common.ROOT, "aftereffects", "wiggle_dump.txt")
         if not os.path.exists(p):
             sys.exit("no %s: run aftereffects/dump_wiggle.jsx in After Effects first (see --help)" % p)
+        if ver == "both":
+            sys.exit(0 if check_both(p) else 1)
+        VERSION = ver
         sys.exit(0 if check(p) else 1)
