@@ -273,9 +273,11 @@ It does not show:
   fit; the zoom of the scene apart from the shake, which could separate them, was not measured
   ([`docs/AFTER_EFFECTS_3D_2014.md`](docs/AFTER_EFFECTS_3D_2014.md), section 3).
 - **A date.** The old noise was the default until CC 2014 (18 June 2014). After Effects CC 2014.2 (13.2, December
-  2014) still contains it behind a debug setting (`UseBuggyWiggleMath`, a hidden switch, off by default; audit). So
-  the old noise was still inside the program after June 2014, and the noise is consistent with the date of the
-  video and does not prove it.
+  2014) still contains it behind a debug setting (`UseBuggyWiggleMath`, a hidden switch, off by default; audit).
+  Settings files of After Effects 15.1 to 17.6 still list that switch, the last in February 2021; the versions
+  25.6.6 and 26.5.0 do not have it ([`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md), section 5.5). So
+  the old noise was still inside the program after June 2014, probably for more than six years, and the noise is
+  consistent with the date of the video and does not prove it.
 - **Frames after 1319, and three gaps.** The measurement of the wing and the nose ends at frame 239. After that,
   the general measure of [`tools/whole_clip.py`](tools/whole_clip.py) finds nothing in frames 240-359, 960-1079 and
   1320-1679 (start frame 36 ranks 9th to 5,656th up-down there), where the picture cuts or barely moves, or the measure fails. The audit's measure on the clouds
@@ -292,7 +294,9 @@ It does not show:
   results.
 - **A run of the 2014 program.** No 2014 program was run as an application. So for 2014 the step from a property, a
   layer and a time to a noise point is read from the code, not tested; the noise itself was run in an emulator
-  (above).
+  (above). If that reading is wrong, the match stays, because the noise numbers at the 480 points of the shake are
+  Adobe's own. What can change is what we say made them: which property, layer and start frame, and that the
+  function is `wiggle()` ([`docs/ALGORITHM.md`](docs/ALGORITHM.md), section 7).
 - **The satellite video.** It was not tested here, so whether one timeline made both videos is open.
 - **Anything about the fate of MH370.**
 

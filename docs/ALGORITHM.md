@@ -266,9 +266,16 @@ is read from the code, and it was measured in the 2026 program.
 
 ## 7. What is not known
 
-**In short:** two points are open. For 2014, one step is read from the code but was not run: the step from a
-property, a layer and a time to a noise point, with the seed routine. And it was not established whether a user of a
-later version could still switch the old noise on. The 2014 noise itself ran from Adobe's code (section 6).
+**In short:** two things are not yet tested. First, `wiggle()` has two parts. One part chooses where to read the
+noise, from the property, the layer and the time. The other part is the noise itself. For 2014, the noise was run
+from Adobe's own code (section 6), but the first part was only read in the code. Second, later versions kept the
+old noise behind a hidden setting, until at least 2021. A user who knew its name could probably turn it on, but
+that was not tested.
+
+**Neither can change the match.** The match is between the video and the numbers of Adobe's own 2014 noise routine.
+The audit ran that routine at the 480 points of the two shake series, and its numbers fit the video at r 0.99 and
+0.94 ([`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md), section 6.3). The worst case of each point is given
+below. It changes a name or a date limit, not the match.
 
 - **The 2014 version in the running application.** After Effects CC 12.2.1 was not run as an application. Its
   noise ran in an emulator (section 6). The step from a property, a layer and a time to a noise point, and the seed
@@ -276,12 +283,30 @@ later version could still switch the old noise on. The 2014 noise itself ran fro
   the same seven constants and the same seed routine (sections 4 and 6). The test is a run of the 2014 application with
   [`aftereffects/dump_wiggle.jsx`](../aftereffects/dump_wiggle.jsx) ([`VERIFY.md`](VERIFY.md)); the installer is on
   Adobe's own server ([`SOURCES.md`](SOURCES.md)).
+
+  **The worst case** is that the 2014 step differs from our reading. The match stays, because the numbers at the
+  480 points are Adobe's own. What can change is what we say made them: which property, which layer and which start
+  frame, and that the function is `wiggle()` and not one of the five other functions that use the same noise. The
+  start frame also ties the shake to the video's grain (the [README](../README.md)), so that tie rests on this step
+  too. The first reading of the 2026 code had four errors of this kind, in what goes into the formula, and none in
+  the noise or in the formula (section 6). Details: [`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md), sections
+  2.8, 6.1 and 6.5.
 - **When the noise changed.** Adobe announced on 1 April 2014 that the next major version fixes "a long-standing
   bug" in its Perlin noise (section 3), and that `wiggle()` renders differently. That version, CC 2014 (13.0), was released on
   18 June 2014. CC 2014.2 (13.2, December 2014) contains both noises; the old one is chosen by a debug setting
   (a hidden switch for the program's makers), `UseBuggyWiggleMath`, which is off by default (found by the second AI
-  audit). Whether a user could set it in the normal interface was not established. So the old noise is consistent
-  with the date of the video, but does not prove it (the [README](../README.md), "What this shows, and what it does
-  not show").
+  audit).
+
+  The switch is not in the normal menus. It is one of the program's debug settings, and After Effects keeps those
+  in a text file in the user's settings folder. In the author's folders, the files of versions 15.1 to 17.6 list the
+  switch, switched off; the last of them was changed in February 2021. The files from 17.7 on do not list it. The
+  versions 25.6.6 and 26.5.0, which are installed there, do not have it: their noise code has no choice in it. So a
+  user who knew the name could probably switch the old noise on until at least early 2021. That was not tested,
+  because no version with the switch was run ([`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md), section 5.5).
+
+  **The worst case** is that a user could, and that is the probable case. Then the old noise does not show that a
+  file was made before June 2014. This page and the [README](../README.md) ("What this shows, and what it does not
+  show") already take that case: the old noise is consistent with the date of the video, but does not prove it. The
+  match does not use the date.
 - **The other random functions** (`random()`, `gaussRandom()`) are not part of this page, which describes `wiggle()`
   only.

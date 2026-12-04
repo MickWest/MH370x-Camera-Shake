@@ -56,6 +56,39 @@ Each entry: the date, what prompted the change, and what changed. Withdrawn or c
   (section 7 of [`docs/INFORMATION.md`](docs/INFORMATION.md) gives the numbers).
 - **Open:** whether the later windows are independent of each other under chance.
 
+## 2026-12-01, fifth: the hidden switch for the old noise in later versions
+
+- **Why.** The texts said that it "was not established" whether a user of a later version could switch the old
+  noise on. Mick West asked for a look at the After Effects on his own Mac.
+- **Added: [`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md), section 5.5.** A Claude agent read the two
+  installed versions and the settings files; nothing was run. The versions 25.6.6 and 26.5.0 do not have the switch
+  `UseBuggyWiggleMath`: the name is in no file of either application, the noise function has no call and no branch,
+  and the table set-up converts signed numbers only. But the author's settings folders hold debug-settings files of
+  After Effects 15.1 to 17.6 and of Media Encoder 13.0 that list the switch, switched off (8 of 39 files, the last
+  changed on 1 February 2021); the 31 files from 17.7 on do not. So the switch stayed in the program for more than
+  six years after 13.2, in a text file that a user can open and change. Step 8 of that document's section 7 repeats
+  the checks on a reader's own Mac.
+- **Changed:** "whether a user could set it was not established" is now "a user who knew the name could probably
+  set it until at least early 2021; not tested", in [`docs/ALGORITHM.md`](docs/ALGORITHM.md) (section 7), the README
+  ("A date"), [`docs/METHOD.md`](docs/METHOD.md) (section 5) and section 6.9 of the reverse-engineering document.
+  This is the worst case that those texts already took: the old noise does not date a file. No result changed.
+- **Not tested:** that the value true gives the old noise in a version after 13.2. No version with the switch was
+  run. The test is named in section 5.5.
+
+## 2026-12-01, fourth: what the two open tests could change, at worst
+
+- **Why.** Mick West asked what the worst case of each open point in [`docs/ALGORITHM.md`](docs/ALGORITHM.md),
+  section 7, would change. The texts named the two points and did not say.
+- **Added:** the worst case of each point, in [`docs/ALGORITHM.md`](docs/ALGORITHM.md), section 7, with one
+  sentence each in the README ("It does not show"), [`docs/METHOD.md`](docs/METHOD.md) (the limits) and
+  [`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md), section 6.9. Neither can change the match: the audit
+  ran Adobe's own 2014 noise routine at the 480 points of the two shake series, and those numbers give the
+  published fit. If the 2014 step from a property, a layer and a time to a noise point differs from our reading,
+  what can change is what we say made the numbers: the property, the layer and the start frame, that the function
+  is `wiggle()`, and the tie of the start frame to the grain. If a user could switch the old noise on in a later
+  version, the noise does not date a file, which the texts already said. No result changed.
+- **Reworded:** the summary at the top of that section 7, for a reader new to the subject.
+
 ## 2026-12-01, third: how the settings were found, step by step
 
 - **Why.** A reader asked for the exact steps that gave the settings of the two wiggles. The steps were in four

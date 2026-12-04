@@ -33,8 +33,9 @@ experts: which Adobe files were read (section 1), how the machine code was read 
 
 Section 5 lists the differences between the 2014 and the 2026 code. Only one of them, (a), matters for the video.
 Section 5.4 quotes Adobe's own blog post of 1 April 2014: the old noise had a long-standing bug, fixed in the next
-major version. A SHA-256, used below to name each file, is a fingerprint of a file: a code computed from every
-byte of the file, which changes if any byte changes.
+major version. Section 5.5 follows the hidden switch that kept the old noise in later versions. A SHA-256, used
+below to name each file, is a fingerprint of a file: a code computed from every byte of the file, which changes if
+any byte changes.
 
 **Who did what.** Claude (Anthropic's AI model, in Claude Code) read the machine code and wrote the Python on
 29 November 2026; Mick West ran a dump script in After Effects 26.5 that day (section 4); Codex (OpenAI's AI coding
@@ -1074,13 +1075,80 @@ How this relates to the bytes:
   between January and December 2014, and the old form stayed in 13.2 behind that setting. Claude did not read 13.2.
 - **Which versions have the old noise.** Only 12.2.1 (Mac: Claude and the audit; Windows: the audit) and 13.2 (the
   audit) were read.
-  "Before CC 2014" rests on Adobe's words "long-standing" and "has been fixed"; no earlier build was read.
+  "Before CC 2014" rests on Adobe's words "long-standing" and "has been fixed"; no earlier build was read. Section
+  5.5 follows the switch through later versions.
 - "Biased toward negative results" (section 6.8 gives the numbers): along the paths of `wiggle()` on the transform
   properties, the rebuilt 2014 function has a negative mean; on other targets it does not. This is a consistency
   check, not a test of any number.
 - "Excessive flat regions": most 2014 gradients lie close to an axis or a diagonal (section 3.1), so many have no
   part along the axis on which a wiggle moves, which can make flatter stretches (inferred, not tested). Flat frame
   steps: 1.7 % (2014) against 1.5 % (2026) (`docs/ALGORITHM.md`), which shows this only weakly.
+
+### 5.5 The switch for the old noise in later versions
+
+**In short.** The switch `UseBuggyWiggleMath` stayed in the program for years after 13.2. Settings files of After
+Effects 15.1 to 17.6 list it by name, switched off, and the last of them was changed in February 2021. A user can
+open and change such a file. The two versions installed on the author's Mac, 25.6.6 and 26.5.0, do not have the
+switch, and their noise code has no choice in it. That the switch gives the old noise in the versions between was
+not tested: none of them was run.
+
+Claude read the installed versions and the settings files on 1 December 2026. Nothing was run.
+
+**The installed versions, 25.6.6 and 26.5.0.**
+
+- **The name is not there.** A search of every file of the two applications, for the name as plain text and as
+  UTF-16 text, finds nothing; the same search finds `BEEp_Noise3`. The name is also not in the expression library of
+  Media Encoder 25.6.6 and 26.5.2, or of Premiere Pro 24.6.8 and 25.6.6 (measured). The audit had recorded that the
+  name is not in the two After Effects libraries
+  ([`audit/results/VersionEvidence.json`](../audit/results/VersionEvidence.json)).
+- **The noise function has no choice in it.** In 26.5.0, `BEEp_Noise3` (0x79aac to 0x79ca8) is 128 instructions
+  with no call and no branch. It refers to two places in the data, which are its two tables, and it builds the last
+  factor, 2.4, from numbers in the code (0x79c90 to 0x79c9c). The function of 25.6.6 also has no call and no branch,
+  and the factor 2.4 (read).
+- **The table set-up converts signed numbers only.** In both versions the start-up code that fills the tables has
+  three conversions of the gradient numbers, all signed (the audit recorded the same), and no call to the debug
+  settings. The whole 26.5.0 library has no unsigned conversion of that form (`ucvtf` with 12 fraction bits) (read).
+- **Other debug settings are still read.** The 26.5.0 library asks for other debug settings by name (for example
+  `AE.ThreadedMotionBlurB` and `CacheTimeInvariantExpressionValues`). So the mechanism is still in use, and only
+  this switch is gone (read).
+
+**The settings files.** After Effects keeps its debug settings in a text file, `Debug Database.txt`, in the user's
+settings folder (`~/Library/Preferences/Adobe/After Effects/<version>/`). Each line has a name, a value and a
+default value. The author's settings folders hold 39 such files of After Effects and Media Encoder. Eight of them
+have a line for `UseBuggyWiggleMath`, with the value false and the default false (measured):
+
+| Settings folder | File last changed | Lists the switch |
+|---|---|---|
+| After Effects 15.1 | 5 April 2019 | yes |
+| After Effects 16.1 | 20 October 2019 | yes |
+| Media Encoder 13.0 | 20 October 2019 | yes |
+| After Effects 17.0 | 21 May 2020 | yes |
+| After Effects 17.1 | 19 October 2020 | yes |
+| After Effects 17.5 (two folders) | 26 October 2020 and 8 January 2021 | yes |
+| After Effects 17.6 | 1 February 2021 | yes |
+| After Effects 17.7 | 4 March 2021 | no |
+| After Effects 18.0 to 26.0, and the beta versions 22.2 to 22.5 (30 files) | April 2021 to November 2026 | no |
+
+Each After Effects folder also holds that version's own settings file (for example `Adobe After Effects 17.6 MC
+Prefs`, changed on the same day as the debug file beside it). So the version in a folder's name used that folder at
+that time (inferred).
+
+**What this shows.**
+
+- **The switch outlived 2014 by years.** Version 17.6 still listed it on 1 February 2021, more than six years after
+  13.2. So the old noise was probably still inside every version from 13.2 to 17.6, behind the switch (inferred: of
+  those versions, only the library of 13.2 was read).
+- **A user could probably reach it (inferred).** The switch is not in the normal menus. But its name and its value
+  are in a plain text file in the user's own folder. The 2026 program also names a "Debug Database View" of its
+  console panel, and a script command that "sets a value for a given key in Debug Database" (text in its
+  `dvaworkspace` and `dvascripting` libraries). So a user who knew the name could probably set it.
+- **It is gone from today's versions.** The files point to 17.7 as the first version without it. A file with no such
+  line is weaker evidence than a library with no such name, because a file may list only the settings that the
+  program asked for (inferred). The libraries of 24.6.8, 25.6.6 and 26.5 are without the name (measured).
+
+**What it does not show.** That the value true gives the old noise in a version after 13.2, and that a change of the
+file takes effect. *Test:* in a version from 13.2 to 17.6, set the value to true and write the values of `wiggle()`
+(as `aftereffects/dump_wiggle.jsx` does in today's versions). The rebuilt 2014 function should give them.
 
 ---
 
@@ -1324,7 +1392,11 @@ from the same wiggles as the fit of section 6.6, and the limits of the second we
   routine ran (section 6.1). *Test:* run `aftereffects/dump_wiggle.jsx` in CC 12.2.1, or emulate the 2014 block
   0xebe23 to 0xebfe5 with stubbed inputs.
 - **The 2014 wrapper** is read from the 2014 code (section 3.3) and measured in the 2026 program only (section 4).
-  That index 0 of the layer list is the top layer is measured in 2026 and inferred for 2014.
+  That index 0 of the layer list is the top layer is measured in 2026 and inferred for 2014. *Worst case:* the 2014
+  wrapper differs from the reading. The match stays: the emulated routine gave the noise at the 480 points of the
+  shake, and those values give the published fit (section 6.3). What can change is what rests on the wrapper: the
+  names of the settings (property, layer, start frame), the choice of `wiggle()` among the six functions that call
+  the noise (section 2.8), and the tie of start frame 36 to the grain (section 6.5).
 - **The time in 2014** is clamped to ±10,800 s and rounded to the layer's time scale (section 2.7, read). The time
   scale that a 23.976 comp had in 2014 is not known. The Python uses the exact time. In 26.5 a frame of such a comp
   lasts 1 / 23.976 s (measured); the tools use 24000/1001, which differs by one part in a million.
@@ -1338,8 +1410,11 @@ from the same wiggles as the fit of section 6.6, and the limits of the second we
   (issue 3): the same SHA-256 (section 1.2). (Until 3 December 2026 this item said that no one had done it.)
 - **One build per platform.** The Mac 12.2.1 library was read and emulated; the Windows 12.2.1 noise routine was
   emulated and its expression code was read by the audit only. Earlier versions were not read. Version 13.2 has both
-  noises, so the 2014 noise names a variant of the noise, not a date or a program version (audit). Whether a user
-  could set `UseBuggyWiggleMath` was not established.
+  noises, so the 2014 noise names a variant of the noise, not a date or a program version (audit). Settings files
+  of versions up to 17.6 (February 2021) still list `UseBuggyWiggleMath`, and the installed 25.6.6 and 26.5.0 do not
+  have it (section 5.5). That a user could set it is probable and was not tested. *Test:* set it to true in a
+  version from 13.2 to 17.6 and compare `wiggle()` with the rebuilt 2014 function. *Worst case:* a user could. This
+  document already takes that case: the noise names a variant, not a date.
 - **The host program.** The noise is that of the expression library `BEE`. The audit found byte-equal arm64 code
   in the 2025 libraries of After Effects, Premiere Pro and Media Encoder, so the library alone does not name the
   program that rendered the video (README).
@@ -1359,15 +1434,16 @@ from the same wiggles as the fit of section 6.6, and the limits of the second we
 **The easy path is step 6:** four commands in this repository, with Python and the packages of `requirements.txt`.
 They need no Adobe file and no After Effects. Steps 1 to 5 get Adobe's files and read them, and need a terminal and
 the tools of section 2.1 (step 5 reads the library of an installed After Effects 2026). Step 7 runs the 2014 noise
-routine in an emulator. The comments in the commands say what each step checks.
+routine in an emulator. Step 8 looks for the hidden switch of section 5.5 in your own After Effects 2026 and in your
+own settings files. The comments in the commands say what each step checks.
 
 Replace `<...>` with your own paths. Claude ran these steps on 30 November 2026, with three differences. Step 1: the
 installer was Mick West's download of 29 November from the same URL (its SHA-256 is the one shown; `curl -sI` gave
 the size and the date; the full `curl -O` was not run). Step 2: the archive was streamed into Python's `zipfile` in
 memory and the library was hashed there, not written to a file (`unzip -p` was not run). Step 6: `search-2026` was
 not run again for this document (it writes to `out/`; `docs/EXPECTED.md` has its result); the other three commands
-were run. Step 7 was not run by Claude (the audit ran it). Step 3's `codesign` lines need macOS, run outside any
-sandbox.
+were run. Step 7 was not run by Claude (the audit ran it). Step 8 was run on 1 December 2026. Step 3's `codesign`
+lines need macOS, run outside any sandbox.
 
 ```bash
 # 1. Get the 12.2.1 update from Adobe and check it (415,375,792 bytes; Last-Modified 12 Feb 2014 20:23:47 GMT)
@@ -1442,6 +1518,13 @@ bash tools/run.sh search-2026                          # the search with the 202
 # 7. Optional, on Linux: run the 2014 noise routine in an emulator (needs NumPy and Unicorn 2.1.4).
 #    This executes Adobe's machine code in an emulator; it runs no Adobe application.
 python3 -B audit/LegacyNoiseCheck.py BEE_2014.dylib    # expect max_abs_error 0.0
+
+# 8. The hidden switch of section 5.5 (macOS): in the 2026 library, and in your own settings files
+grep -a -c UseBuggyWiggleMath "$B26"                   # 0: the name is not in the library
+N3=$(otool -arch arm64 -tv -p __Z11BEEp_Noise3PdS_ "$B26" | sed -n '/^0000000000079aac/,/^0000000000079ca8/p')
+echo "$N3" | grep -c -E '^[0-9a-f]{16}'                # 128: the instructions of the noise function
+echo "$N3" | grep -c -E '[[:space:]](bl|blr|b|b\.[a-z]+|cbz|cbnz|tbz|tbnz)[[:space:]]'   # 0: no call, no branch
+grep -l UseBuggyWiggleMath ~/Library/Preferences/Adobe/*/*/"Debug Database.txt"       # your files that list it
 ```
 
 ---

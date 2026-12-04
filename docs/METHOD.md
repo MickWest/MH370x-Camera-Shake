@@ -320,8 +320,9 @@ What this section shows: tests that could have broken the match. Each point name
 - **The version.** CC 12.2.1 (Mac) was read for 2014; the audit also ran the noise routines of the Mac and the
   Windows build of CC 12.2.1 in a CPU emulator. CC 2014 (June 2014) changed the noise, and CC 2014.2 (13.2) still
   has the old noise behind a debug setting, so the noise does not date the file. In other words: the match needs the
-  old noise, and a later version still contains the old noise code. Whether a user could turn that setting on is not
-  known, so the noise alone cannot tell when the file was made.
+  old noise, and a later version still contains the old noise code. Settings files of versions up to 17.6 (February
+  2021) still list that setting ([`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md), section 5.5). That a user could
+  turn it on is probable and was not tested, so the noise alone cannot tell when the file was made.
 - **The check against the running program covers the 2026 version only.** The rebuilt 2026 version was written
   twice from the machine code, by two AI agents separately, with the same numbers, and it gives the values of
   After Effects 26.5 itself in 78 of 78 tested cases ([`ALGORITHM.md`](ALGORITHM.md), section 6). For 2014, the
@@ -329,7 +330,9 @@ What this section shows: tests that could have broken the match. Each point name
   with the rebuilt 2014 noise (evidence, not only a limit). The step from a property, a layer and a time to a
   noise point was not run for 2014: it is read from the 2014 code and measured in the 2026 program. The 2014
   application was not run. Its installer is on Adobe's own server ([`SOURCES.md`](SOURCES.md)), so the test that
-  [`VERIFY.md`](VERIFY.md) names can be done.
+  [`VERIFY.md`](VERIFY.md) names can be done. If the reading is wrong, the match with the video stays, and what can
+  change is what we say made the numbers: the property, the layer, the start frame and the function
+  ([`ALGORITHM.md`](ALGORITHM.md), section 7).
 - **The control videos.** They come from the author's case files and an earlier collection, not from a random
   sample; two of the 19 videos show one claimed sighting (Jerusalem, 2011), posted as views from two places. The
   power check adds the drone's own two wiggles, so it measures the power of the test with fixed settings, not of
