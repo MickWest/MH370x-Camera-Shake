@@ -3,6 +3,25 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-04, later: the frame rate is not fixed apart from the frequency
+
+- **Why.** A review by an AI assistant (Grok), which Mick West passed on, said that the README still gave "25 frames
+  a second" as a setting that drops the fit to 0.02, although the second AI audit had shown that the frame rate is
+  not fixed when the frequency changes with it.
+- **Checked.** The 0.02 is right, but only with the frequency left at 12 Hz and the start frame left at 36. With the
+  frequency changed in step, so that the wiggle makes the same cycles in each frame, 25 frames a second fits at
+  0.92 and 0.83 at its best whole start frame, and at 0.98 and 0.92 with the start between two frames. The audit's
+  file [`audit/results/SearchAudit.json`](audit/results/SearchAudit.json) has the same 0.92 and 0.83.
+- **Corrected:** the README ("Other settings") and [`docs/METHOD.md`](docs/METHOD.md) ("Wrong settings"), which
+  said that a change of the frame rate breaks the fit. They now say that the shake fixes the cycles in each frame
+  and the place in the noise, and why we name 12 and 13 Hz at 23.976 or 24 frames a second (whole numbers, and
+  start frame 36, which the grain also gives; inferred).
+- **Added:** rows in section 3 of [`tools/fit_wiggle.py`](tools/fit_wiggle.py) that make these numbers, and a row in
+  [`docs/EXPECTED.md`](docs/EXPECTED.md).
+- **Not taken from the review:** its replacement sentence. It gave 0.92 for 12.5 Hz at 25 frames a second and for
+  15 Hz at 29.97. The tool gives 0.92 for 12.5125 Hz at 25, and 0.80 for 15 Hz at 29.97.
+- **Not changed:** any result. The settings of the video are named as before.
+
 ## 2026-12-04: a public request for one run in an After Effects of 2014 or earlier
 
 - **Why.** One check has been open since the first publication: nobody has run the After Effects of 2014 itself.

@@ -199,8 +199,17 @@ wiggles here have the rhythm with the widest spread, the case most favorable to 
   seconds of the timeline after start frame 36, and after 4,096 seconds both wiggles repeat (the 12 Hz wiggle has
   made 12 cycles of 341 seconds, the 13 Hz wiggle 13 cycles of 315 seconds). The grain separates them: its counter
   fits at 36 (0.12), not at those far starts (about 0.02; audit).
-- **Other settings.** One setting changed at a time: 12.1 Hz for 12.0 Hz drops the fit from 0.98 to 0.36, seed 2
-  for seed 1 to 0.34, 25 frames a second to 0.02. Neighbor property numbers (9 and 11) give 0.95 and 0.93. Seeds
+- **Other settings.** One setting changed at a time, with the others left as they are: 12.1 Hz for 12.0 Hz drops
+  the fit from 0.98 to 0.36, seed 2 for seed 1 to 0.34, and 25 frames a second (still at 12 Hz and start frame 36)
+  to 0.02. That last number does not fix the frame rate. What the shake fixes is how many cycles the wiggle makes
+  in each frame, and where the video starts in the noise. A timeline of 25 frames a second with the frequency
+  raised in step (12.5125 Hz) reads the same stretch of the noise: it fits at 0.92 at its best whole start frame,
+  and at 0.98 with a start between two frames. At 29.97 frames a second with 15 Hz it is 0.80 and 0.98
+  (`tools/fit_wiggle.py`, section 3; the audit found this). So the frequency and the frame rate are known as a
+  pair, not each alone. We name 12 and 13 Hz at 23.976 or 24 frames a second because both are whole numbers there,
+  and because the start is then frame 36, the frame that the grain gives by another method; at 25 frames a second
+  it would be frame 35.2, and at 30 it would be 31.4 (audit). That is the simplest reading, not a measurement of
+  the frame rate (inferred). Neighbor property numbers (9 and 11) give 0.95 and 0.93. Seeds
   have exact twins (seeds larger by 40,960,000 give the same numbers), and property numbers have near twins
   (property number 30,289 gives 0.975 where 10 gives 0.976; audit): a twin is not a rival explanation, but another
   name for nearly the same numbers. So the settings name a stretch of the noise more

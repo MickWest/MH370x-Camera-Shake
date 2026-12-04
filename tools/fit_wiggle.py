@@ -109,6 +109,20 @@ def main():
         print("   %s:" % axis)
         print("      frequency (Hz):   " + "  ".join("%s%.2f: %+.2f" % ("*" if f == f0 else "", f, r(freq=f)) for f in (f0 - 1, f0 - 0.1, f0 - 0.02, f0, f0 + 0.02, f0 + 0.1, f0 + 1)))
         print("      frames a second:  " + "  ".join("%s%.3f: %+.2f" % ("*" if abs(fp - common.FPS) < 1e-6 else "", fp, r(fps=fp)) for fp in (common.FPS, 24.0, 25.0, 30000 / 1001.0, 30.0)))
+        # The row above changes the frame rate alone. Here the frequency changes in step, so that the wiggle makes the
+        # same number of cycles in each frame. It then reads the same stretch of the noise, and what is left of the
+        # difference is where the start falls: on a whole frame (as a timeline has it) or between two frames.
+        cells = []
+        for fp in (24.0, 25.0, 30000 / 1001.0, 30.0):
+            f2 = f0 * fp / common.FPS
+            rw, sw = max((abs(r(fps=fp, freq=f2, start=k)), k) for k in range(20, 60))
+            rf, sf = max((abs(r(fps=fp, freq=f2, start=k)), k) for k in np.arange(sw - 1.0, sw + 1.0, 0.01))
+            cells.append("%.3f fps with %.4f Hz: %+.2f at start %d, %+.2f at %.2f" % (fp, f2, r(fps=fp, freq=f2, start=sw), sw, r(fps=fp, freq=f2, start=sf), sf))
+            res["%s %.3f fps, frequency in step" % (axis, fp)] = [float(r(fps=fp, freq=f2, start=sw)), int(sw), float(r(fps=fp, freq=f2, start=sf)), float(sf)]
+        print("      frames a second, with the frequency changed in step (the same cycles in each frame);")
+        print("         best whole start frame, then the best start between frames:")
+        for c in cells:
+            print("         " + c)
         print("      start frame:      " + "  ".join("%s%d: %+.2f" % ("*" if k == common.START else "", k, r(start=k)) for k in (34, 35, 36, 37, 38)))
         print("      seed:             " + "  ".join("%s%d: %+.2f" % ("*" if sd == s["seed"] else "", sd, r(seed=sd)) for sd in (0, 1, 2, 3, 4)))
         print("      property number:  " + "  ".join("%s%d: %+.2f" % ("*" if p == s["prop"] else "", p, r(prop=p)) for p in range(7, 15)))

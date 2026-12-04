@@ -228,8 +228,15 @@ What this section shows: tests that could have broken the match. Each point name
 - **Each half of the clip.** Start frame 36 is first in frames 0-119 and in frames 120-239, in both directions.
 - **A hold-out.** The search on frames 0-119 only finds the same settings; `fit_wiggle.py` then shows r 0.96 and
   0.95 on frames 120-239 with those settings. (With 120 frames the chance level of the search is higher: 0.65.)
-- **Wrong settings.** A small change of the frequency, the seed or the frame rate breaks the fit. One setting
-  changed at a time: 12.1 Hz for 12.0 gives 0.36; seed 2 for seed 1 gives 0.34; 25 frames a second gives 0.02. The
+- **Wrong settings.** A small change of the frequency or the seed breaks the fit, and so does a change of the
+  frame rate with the frequency left as it is. One setting changed at a time: 12.1 Hz for 12.0 gives 0.36; seed 2
+  for seed 1 gives 0.34; 25 frames a second (still 12 Hz, start frame 36) gives 0.02. The frame rate alone is not
+  sharp. With the frequency changed in step, so that the wiggle makes the same cycles in each frame, 25 frames a
+  second gives 0.92 and 0.83 at its best whole start frame (35), and 0.98 and 0.92 with the start between two
+  frames; 30 frames a second gives 0.80 and 0.71, and again 0.98 and 0.92 (`tools/fit_wiggle.py`, section 3; the
+  audit's file `audit/results/SearchAudit.json` has the same values at whole start frames). So the shake fixes the
+  cycles in each frame and the place in the noise, not the frequency and the frame rate apart ("Relatives" above;
+  "The clock" below). The
   property number is not sharp: 9, 10 and 11 give 0.95, 0.98 and 0.93, for the
   reason given under "Relatives". Seeds larger by 40,960,000 give the same numbers exactly, and property number
   30,289 fits nearly as well (audit): the settings describe a stretch of the noise more securely than a layer.
