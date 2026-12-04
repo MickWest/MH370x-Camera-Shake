@@ -803,6 +803,13 @@ unchanged, as fair use for scholarship and research, so that the analysis can be
 material measured from its frames, quotations of others, third-party software and names, and the archived images in
 [`docs/archived/`](docs/archived/) are excluded too.
 
+## Independent visualizations
+
+Pictures and videos of these results that other people made with their own tools are listed here, each with what it
+shows and what we checked. None is listed yet. To add one, post the link in an issue or in the Metabunk thread
+([`CONTRIBUTING.md`](CONTRIBUTING.md)). The cloud repository lists the first one:
+https://github.com/MickWest/MH370x-Drone-Clouds#independent-visualizations.
+
 ## Credits and responses
 
 The frame offset of 36 was found in the grain analysis (https://github.com/MickWest/MH370-Noise-Generator). The main
