@@ -1,4 +1,4 @@
-// verify_wiggle.jsx -- write the values of the expression wiggle() to a text file, in any version of After Effects.
+// verify_wiggle.jsx -- show the values of the expression wiggle(), in any version of After Effects.
 //
 // Why: docs/VERIFY_2014.md asks for one run of this script in a version of After Effects from before June 2014 (CC 12
 // or CS6, for example). tools/ae_wiggle.py is wiggle() rebuilt from a reading of the program's machine code. This
@@ -7,27 +7,36 @@
 //
 // What it does: it makes a NEW project (After Effects asks to save an open one first), makes eight small comps with
 // solids, nulls and a camera, sets one expression on each tested property, and reads the values that After Effects
-// computes (property.valueAtTime; nothing is rendered). It writes them to a text file beside this script, or on the
-// Desktop if it cannot write there. The name of the file starts with "wiggle_values_". It does not save the project,
-// it reads no file of yours, and it does not use the network. It takes a few seconds.
+// computes (property.valueAtTime; nothing is rendered). Then it shows the result in a window, with all the numbers
+// as text that you can copy. It does not save the project, it reads no file of yours, and it does not use the
+// network. It takes a few seconds.
 //
-// Needs: the setting "Allow Scripts to Write Files and Access Network" (old versions: Preferences > General;
-// today's versions: Settings > Scripting & Expressions).
+// Two ways to run it (docs/VERIFY_2014.md):
+//   - With the setting "Allow Scripts to Write Files and Access Network" OFF, as it is unless you turned it on: the
+//     script writes nothing. You copy the text from the window, or take a picture of the window.
+//   - With that setting ON: the script also writes the same text to a file beside this script, or on the Desktop if
+//     it cannot write there. The name of the file starts with "wiggle_values_".
 // Run: File > Scripts > Run Script File... and choose this file.
 //
-// The file has the format of aftereffects/wiggle_dump.txt: tab-separated, one line for each tested property.
+// The text is made to survive a paste into an e-mail or a web form: short lines, and every item in braces.
+//   {note=...}                      a remark (the version, the first check)
+//   {line} ... {end}                one tested property: {engine=} {comp=} {fps=} {layer=} {name=} {start=} {path=}
+//                                   {index=} {expr=} {base=} {count=}, then the values, one for each frame
+//   {done=N lines}                  the last item: if it is missing, the text was cut
 
 (function () {
-    var SCRIPT_VERSION = "1";
-    var NFRAMES = 24;          // values for each control line
-    var NRIG = 300;            // values for the two lines with the settings of the video (frames 36 to 275 are compared)
+    var SCRIPT_VERSION = "2";
+    var NFRAMES = 12;          // values for each control line
+    var NRIG = 276;            // values for the two lines with the settings of the video (frames 36 to 275 are compared)
     var GRAY = [0.5, 0.5, 0.5];
-    var lines = [];
-    var failed = false;
-    var OUT = null;            // the file that could be written
+    var out = [];              // the lines of the text
+    var blocks = 0;            // the number of {line} items
+    var OUT = null;            // the file, if one could be written
+    var canWrite = null;       // null: not tried yet; then true or false
     var candidates = [];
 
     function two(n) { return (n < 10 ? "0" : "") + n; }
+    function clean(s) { return String(s).replace(/[\r\n\t{}]+/g, " "); }
 
     // the places to try for the output file, in order: beside this script, the Desktop, the temporary folder
     function makeCandidates() {
@@ -46,28 +55,32 @@
             f.encoding = "UTF-8";
             f.lineFeed = "Unix";
             if (f.open("w")) {
-                ok = f.write(lines.join("\n") + "\n");
+                ok = f.write(out.join("\n") + "\n");
                 f.close();
             }
         } catch (e) { ok = false; }
         return ok ? true : false;
     }
+    // Write the text so far, if After Effects allows it. If it does not (the setting is off), go on without a file:
+    // the window at the end has the same text.
     function save() {
         var i;
-        if (failed) return;
+        if (canWrite === false) return;
         if (OUT) {
-            if (!writeTo(OUT)) { failed = true; alert("verify_wiggle: could not write " + OUT.fsName + " any more; stopped."); }
+            if (!writeTo(OUT)) canWrite = false;
             return;
         }
         for (i = 0; i < candidates.length; i++) {
-            if (writeTo(candidates[i])) { OUT = candidates[i]; return; }
+            if (writeTo(candidates[i])) { OUT = candidates[i]; canWrite = true; return; }
         }
-        failed = true;
-        alert("verify_wiggle: could not write the output file.\n\n" +
-              "Turn on \"Allow Scripts to Write Files and Access Network\" and run the script again.\n" +
-              "Old versions: Preferences > General. Today's versions: Settings > Scripting & Expressions.");
+        canWrite = false;
     }
-    function log(s) { lines.push(s); save(); }
+    function put(lines) {
+        var i;
+        for (i = 0; i < lines.length; i++) out.push(lines[i]);
+        save();
+    }
+    function note(s) { put(["{note=" + clean(s) + "}"]); }
 
     // match names and property indexes from the layer down to the property
     function pathOf(p) {
@@ -77,7 +90,7 @@
             idx.unshift(p.propertyIndex);
             p = p.parentProperty;
         }
-        return names.join("/") + "\t" + idx.join("/");
+        return [names.join("/"), idx.join("/")];
     }
     function flat(v) {
         var o = [], i;
@@ -86,36 +99,44 @@
     }
     function first(v) { return (v instanceof Array) ? Number(v[0]) : Number(v); }
 
-    // one line: tag, comp, fps, layer index, layer name, start time, match-name path, index path, expression,
-    //           the value with no expression, then one value (all dimensions) for each frame.
+    // One {line} item: the engine, the comp, its frame rate, the layer, the property, the expression, the value with
+    // no expression, then one value (all dimensions, joined by commas) for each frame.
     // Returns the first number of each frame's value, or null after an error.
     function dump(tag, comp, layer, prop, expr, nfr) {
-        var row, n, t, v, err = "", head, firsts = [];
+        var lines, n, t, v, k, per, pth, err = "", firsts = [], vals = [];
         if (!nfr) nfr = NFRAMES;
         try {
             prop.expression = expr;
             err = prop.expressionError;
         } catch (e) { err = e.toString(); }
-        row = [tag, comp.name, Number(comp.frameRate).toFixed(6), layer.index, layer.name, Number(layer.startTime).toFixed(6),
-               pathOf(prop), expr.replace(/\n/g, " "), flat(prop.valueAtTime(0, true))];
+        pth = pathOf(prop);
+        lines = ["{line}", "{engine=" + tag + "}", "{comp=" + clean(comp.name) + "}", "{fps=" + Number(comp.frameRate).toFixed(6) + "}",
+                 "{layer=" + layer.index + "}", "{name=" + clean(layer.name) + "}", "{start=" + Number(layer.startTime).toFixed(6) + "}",
+                 "{path=" + clean(pth[0]) + "}", "{index=" + pth[1] + "}", "{expr=" + clean(expr) + "}",
+                 "{base=" + flat(prop.valueAtTime(0, true)) + "}"];
         if (err) {
-            row.push("ERROR " + String(err).replace(/[\r\n\t]+/g, " "));
+            lines.push("{error=" + clean(err) + "}");
             firsts = null;
         } else {
             for (n = 0; n < nfr; n++) {
                 t = n * comp.frameDuration;
                 try {
                     v = prop.valueAtTime(t, false);
-                    row.push(flat(v));
+                    vals.push(flat(v));
                     firsts.push(first(v));
-                } catch (e2) { row.push("ERROR " + e2.toString().replace(/[\r\n\t]+/g, " ")); firsts = null; break; }
+                } catch (e2) { lines.push("{error=" + clean(e2.toString()) + "}"); firsts = null; break; }
             }
         }
-        log(row.join("\t"));
+        lines.push("{count=" + vals.length + "}");
+        per = (vals.length && vals[0].indexOf(",") >= 0) ? 1 : 5;        // short lines: 5 single numbers, or 1 group
+        for (k = 0; k < vals.length; k += per) lines.push(vals.slice(k, k + per).join(" "));
+        lines.push("{end}");
+        blocks++;
+        put(lines);
         return firsts;
     }
     function tr(layer, name) { return layer.property("ADBE Transform Group").property(name); }
-    function note(tag, what, e) { log(tag + "\tNOTE " + what + ": " + String(e).replace(/[\r\n\t]+/g, " ")); }
+    function trouble(tag, what, e) { note("NOTE " + tag + " " + what + ": " + e); }
 
     // the frames 36 to 39 of wiggle(12, 1) on X Rotation of layer 2 in a 23.976 comp, in each noise (docs/EXPECTED.md, step 1)
     var OLD = [0.629239, 0.437110, -0.103944, 0.115804];
@@ -126,23 +147,42 @@
         for (i = 0; i < 4; i++) { if (Math.abs(v[36 + i] - want[i]) > 0.00002) return false; }
         return true;
     }
+    function eight(v) {
+        var i, o = [];
+        if (!v || v.length < 44) return "(no values)";
+        for (i = 36; i < 44; i++) o.push((v[i] >= 0 ? "+" : "") + v[i].toFixed(6));
+        return o.join("  ");
+    }
+
+    // The window at the end: the result in a few lines, then all the text in a box that can be copied.
+    function show(summary, os) {
+        var w, i, box, nl = (os.indexOf("Win") >= 0) ? "\r\n" : "\n";
+        w = new Window("dialog", "verify_wiggle: the result");
+        w.orientation = "column";
+        w.alignChildren = "left";
+        for (i = 0; i < summary.length; i++) w.add("statictext", undefined, summary[i]);
+        box = w.add("edittext", undefined, out.join(nl), {multiline: true});
+        box.preferredSize = [780, 280];
+        w.add("statictext", undefined, "To copy all of it: click in the box, then press Ctrl+A and Ctrl+C (Cmd+A and Cmd+C on a Mac).");
+        w.add("statictext", undefined, "If the copy does not work, a screenshot or a photo of this window is enough for the main check.");
+        w.add("button", undefined, "Close", {name: "ok"});
+        try { box.active = true; } catch (e) {}
+        w.show();
+    }
 
     // ---- start ----
-    // The first line is written before anything else, so that a script that cannot write stops before it closes
-    // the open project.
     var build = "";
     try { if (app.buildName) build = " (" + app.buildName + ")"; } catch (e5) { build = ""; }
     var os = "";
     try { os = String($.os); } catch (e6) { os = ""; }
 
     candidates = makeCandidates();
-    log("# verify_wiggle.jsx, version " + SCRIPT_VERSION);
-    if (failed) return;
-    log("# After Effects " + app.version + build + ", " + os + ", " + new Date().toString());
+    note("verify_wiggle.jsx, version " + SCRIPT_VERSION);
+    note("After Effects " + app.version + build + ", " + os + ", " + new Date().toString());
 
     var proj = app.newProject();
     if (!proj) {
-        log("# stopped: no new project");
+        note("stopped: no new project");
         alert("verify_wiggle: no new project (the open project was not closed); nothing was done.");
         return;
     }
@@ -152,10 +192,9 @@
         if (app.project.expressionEngine !== undefined && app.project.expressionEngine !== null) engine = String(app.project.expressionEngine);
     } catch (e4) { engine = "one engine (a version before 16)"; }
     var tag = (engine === "javascript-1.0") ? "JS" : "ES";
-    log("# expression engine: " + engine);
-    log("# columns: engine, comp, fps, layer index, layer name, layer start (s), match-name path, index path, expression, value without expression, then one value for each frame (" + NRIG + " frames for the first two lines, " + NFRAMES + " for the others)");
+    note("expression engine: " + engine);
 
-    var main = null, comp, L, S, names, i, k, c2, cam, pan, tilt, top, fpsList;
+    var main = null, second = null, comp, L, S, names, i, k, c2, cam, pan, tilt, top, fpsList;
 
     // 1. The settings found in the drone video (tools/fit_wiggle.py): a 23.976 fps comp, layer 2 with wiggle(12, 1) on
     //    X Rotation (seed 1), layer 3 with wiggle(13, 1) on Y Rotation (seed 2). Layer 1 is a null and layer 4 a
@@ -174,13 +213,12 @@
         top.threeDLayer = true;
         // layer 1 = rig_top, 2 = rig_tilt, 3 = rig_pan, 4 = rig_cam
         main = dump(tag, c2, c2.layer(2), tr(c2.layer(2), "ADBE Rotate X"), "wiggle(12, 1)", NRIG);
-        dump(tag, c2, c2.layer(3), tr(c2.layer(3), "ADBE Rotate Y"), "wiggle(13, 1)", NRIG);
+        second = dump(tag, c2, c2.layer(3), tr(c2.layer(3), "ADBE Rotate Y"), "wiggle(13, 1)", NRIG);
         dump(tag, c2, c2.layer(1), tr(c2.layer(1), "ADBE Rotate X"), "wiggle(12, 1)");
         dump(tag, c2, c2.layer(4), tr(c2.layer(4), "ADBE Rotate X"), "wiggle(12, 1)");
-    } catch (e7) { note(tag, "rig", e7); }
-    if (failed) return;
+    } catch (e7) { trouble(tag, "rig", e7); }
 
-    // 2. The same two settings in a 24 fps comp (the first 48 frames).
+    // 2. The same two settings in a 24 fps comp (the first 24 frames).
     try {
         c2 = proj.items.addComp(tag + "_rig24", 1920, 1080, 1.0, 20, 24);
         pan = c2.layers.addNull(20);
@@ -192,10 +230,9 @@
         top = c2.layers.addNull(20);
         top.name = "rig_top";
         top.threeDLayer = true;
-        dump(tag, c2, c2.layer(2), tr(c2.layer(2), "ADBE Rotate X"), "wiggle(12, 1)", 48);
-        dump(tag, c2, c2.layer(3), tr(c2.layer(3), "ADBE Rotate Y"), "wiggle(13, 1)", 48);
-    } catch (e8) { note(tag, "rig24", e8); }
-    if (failed) return;
+        dump(tag, c2, c2.layer(2), tr(c2.layer(2), "ADBE Rotate X"), "wiggle(12, 1)", 24);
+        dump(tag, c2, c2.layer(3), tr(c2.layer(3), "ADBE Rotate Y"), "wiggle(13, 1)", 24);
+    } catch (e8) { trouble(tag, "rig24", e8); }
 
     // 3. Other properties, octaves, seedRandom, a layer that starts later, and the time itself: each line tests one
     //    reading of what goes into the formula of wiggle(). Layer indexes are read at dump time.
@@ -204,32 +241,31 @@
         names = ["s_f12", "s_oct3", "s_seed7", "s_3d", "s_start2", "s_other", "s_time"];
         S = {};
         for (i = names.length - 1; i >= 0; i--) S[names[i]] = comp.layers.addSolid(GRAY, names[i], 200, 100, 1.0, 10);
-    } catch (e9) { note(tag, "A24", e9); comp = null; }
+    } catch (e9) { trouble(tag, "A24", e9); comp = null; }
     if (comp) {
-        try { dump(tag, comp, S.s_f12, tr(S.s_f12, "ADBE Position"), "wiggle(12, 100)"); } catch (e10) { note(tag, "s_f12", e10); }
-        try { dump(tag, comp, S.s_oct3, tr(S.s_oct3, "ADBE Position"), "wiggle(12, 100, 3, 0.5)"); } catch (e11) { note(tag, "s_oct3", e11); }
-        try { dump(tag, comp, S.s_seed7, tr(S.s_seed7, "ADBE Position"), "seedRandom(7, true); wiggle(12, 100)"); } catch (e12) { note(tag, "s_seed7", e12); }
+        try { dump(tag, comp, S.s_f12, tr(S.s_f12, "ADBE Position"), "wiggle(12, 100)"); } catch (e10) { trouble(tag, "s_f12", e10); }
+        try { dump(tag, comp, S.s_oct3, tr(S.s_oct3, "ADBE Position"), "wiggle(12, 100, 3, 0.5)"); } catch (e11) { trouble(tag, "s_oct3", e11); }
+        try { dump(tag, comp, S.s_seed7, tr(S.s_seed7, "ADBE Position"), "seedRandom(7, true); wiggle(12, 100)"); } catch (e12) { trouble(tag, "s_seed7", e12); }
         try {
             S.s_3d.threeDLayer = true;
             dump(tag, comp, S.s_3d, tr(S.s_3d, "ADBE Position"), "wiggle(12, 100)");
             dump(tag, comp, S.s_3d, tr(S.s_3d, "ADBE Orientation"), "wiggle(12, 100)");
             dump(tag, comp, S.s_3d, tr(S.s_3d, "ADBE Rotate X"), "wiggle(12, 100)");
             dump(tag, comp, S.s_3d, tr(S.s_3d, "ADBE Rotate Y"), "wiggle(12, 100)");
-        } catch (e13) { note(tag, "s_3d", e13); }
+        } catch (e13) { trouble(tag, "s_3d", e13); }
         try {
             S.s_start2.startTime = 2;
             dump(tag, comp, S.s_start2, tr(S.s_start2, "ADBE Position"), "wiggle(12, 100)");
-        } catch (e14) { note(tag, "s_start2", e14); }
+        } catch (e14) { trouble(tag, "s_start2", e14); }
         try {
             dump(tag, comp, S.s_other, tr(S.s_other, "ADBE Anchor Point"), "wiggle(12, 100)");
             dump(tag, comp, S.s_other, tr(S.s_other, "ADBE Scale"), "wiggle(12, 100)");
             dump(tag, comp, S.s_other, tr(S.s_other, "ADBE Rotate Z"), "wiggle(12, 100)");
             dump(tag, comp, S.s_other, tr(S.s_other, "ADBE Opacity"), "wiggle(12, 30)");
-        } catch (e15) { note(tag, "s_other", e15); }
+        } catch (e15) { trouble(tag, "s_other", e15); }
         // the time that an expression sees at each frame, in seconds (no wiggle)
-        try { dump(tag, comp, S.s_time, tr(S.s_time, "ADBE Rotate Z"), "time"); } catch (e16) { note(tag, "s_time", e16); }
+        try { dump(tag, comp, S.s_time, tr(S.s_time, "ADBE Rotate Z"), "time"); } catch (e16) { trouble(tag, "s_time", e16); }
     }
-    if (failed) return;
 
     // 4. Other frame rates: one solid, layer 1, and the time itself.
     fpsList = [23.976, 29.97, 30, 25];
@@ -239,8 +275,7 @@
             L = c2.layers.addSolid(GRAY, "s", 200, 100, 1.0, 10);
             dump(tag, c2, L, tr(L, "ADBE Position"), "wiggle(12, 100)");
             dump(tag, c2, L, tr(L, "ADBE Rotate Z"), "time");
-        } catch (e17) { note(tag, "fps " + fpsList[k], e17); }
-        if (failed) return;
+        } catch (e17) { trouble(tag, "fps " + fpsList[k], e17); }
     }
 
     // 5. Many layers: the same expression on layers 1 to 6 of one comp (the seed comes from the place of the layer).
@@ -248,26 +283,42 @@
         c2 = proj.items.addComp(tag + "_layers", 1280, 720, 1.0, 10, 24);
         for (k = 0; k < 6; k++) c2.layers.addSolid(GRAY, "m" + k, 200, 100, 1.0, 10);
         for (k = 1; k <= 6; k++) dump(tag, c2, c2.layer(k), tr(c2.layer(k), "ADBE Position"), "wiggle(8, 100)");
-    } catch (e18) { note(tag, "layers", e18); }
-    if (failed) return;
+    } catch (e18) { trouble(tag, "layers", e18); }
 
     // ---- the first check, for the person who runs this ----
     var verdict, plain;
     if (fits(main, OLD)) {
         verdict = "OLD noise";
-        plain = "This After Effects gives the OLD noise (the noise of versions before June 2014), with the numbers that the rebuilt 2014 function gives.";
+        plain = "OLD noise: the noise of versions before June 2014, with the numbers of the rebuilt 2014 function.";
     } else if (fits(main, NEW)) {
         verdict = "NEW noise";
-        plain = "This After Effects gives the NEW noise (the noise of CC 2014 and later), with the numbers that the rebuilt 2026 function gives.";
+        plain = "NEW noise: the noise of CC 2014 and later, with the numbers of the rebuilt 2026 function.";
     } else if (!main) {
         verdict = "no values";
-        plain = "The main line gave no values (see the NOTE or ERROR text in the file). The file is still useful: please send it.";
+        plain = "the main line gave no values (see the NOTE or error text in the box). Please send the text.";
     } else {
         verdict = "NEITHER";
-        plain = "The main line matches NEITHER the old nor the new numbers. That is the most useful result of all: please send the file.";
+        plain = "NEITHER the old nor the new numbers. That is the most useful result: please send the text.";
     }
-    log("# first check (frames 36 to 39 of the first line): " + verdict);
-    log("# done, " + lines.length + " lines");
-    if (failed) return;
-    alert("verify_wiggle: done.\n\n" + plain + "\n\nThe file to send:\n" + OUT.fsName);
+    note("first check (frames 36 to 39 of the first line): " + verdict);
+    put(["{done=" + blocks + " lines}"]);
+
+    var summary = ["After Effects " + app.version + build,
+                   "First check: " + plain,
+                   "wiggle(12, 1) on X Rotation of layer 2, frames 36 to 43:",
+                   "      " + eight(main),
+                   "wiggle(13, 1) on Y Rotation of layer 3, frames 36 to 43:",
+                   "      " + eight(second)];
+    if (OUT && canWrite) {
+        summary.push("The text below was also written to this file:");
+        summary.push("      " + OUT.fsName);
+    } else {
+        summary.push("No file was written: After Effects does not allow it with the present setting.");
+        summary.push("Please copy the text below and send it.");
+    }
+    try {
+        show(summary, os);
+    } catch (e19) {
+        alert("verify_wiggle: done.\n\n" + summary.join("\n") + "\n\nA screenshot or a photo of this message is enough for the main check.");
+    }
 })();

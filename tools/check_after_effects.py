@@ -23,8 +23,11 @@ layers in THREE_D always keep it.
 This tests the 2026 noise and the formula of wiggle(), which the 2014 version shares. It cannot test the 2014
 noise: that needs a running After Effects CC 12.2.1.
 
-A file from an old version: aftereffects/verify_wiggle.jsx writes a file of the same form in any version of After
-Effects (docs/VERIFY_2014.md asks for such a run). With --version 2014 this program predicts each line with the
+A file from an old version: aftereffects/verify_wiggle.jsx gives the same values in any version of After Effects
+(docs/VERIFY_2014.md asks for such a run). Its text has another form, made to survive a paste into an e-mail or a
+web form: every item is in braces, and {line} ... {end} holds one tested property. This program reads both forms,
+also a text with the quote marks of an e-mail, with other line ends, or with wrapped lines. It reports a property
+with too few values, and a text whose end is missing, as DAMAGED. With --version 2014 this program predicts each line with the
 rebuilt 2014 function, and with --version both it compares the file with each version and says which noise the file
 has. For 2014 the readings are those of the list above, with one difference that was read in the 2014 code: Anchor
 Point has the fixed number 2. A line with the expression "time" holds the time that an expression sees at each frame;
@@ -62,6 +65,61 @@ def path_hash(names):
     return h
 
 
+NUMBERS = re.compile(r"^-?\d+(\.\d+)?(,-?\d+(\.\d+)?)*$")
+
+
+def to_braces(rows, notes=("made text",)):
+    """Tab-separated lines written in the form of aftereffects/verify_wiggle.jsx (for the self-test)."""
+    out = ["{note=%s}" % x for x in notes]
+    keys = ("engine", "comp", "fps", "layer", "name", "start", "path", "index", "expr", "base")
+    for r in rows:
+        f = r.split("\t")
+        vals = f[10:]
+        out += ["{line}"] + ["{%s=%s}" % kv for kv in zip(keys, f[:10])] + ["{count=%d}" % len(vals)]
+        per = 1 if vals and "," in vals[0] else 5
+        out += [" ".join(vals[k:k + per]) for k in range(0, len(vals), per)] + ["{end}"]
+    return "\n".join(out + ["{done=%d lines}" % len(rows)]) + "\n"
+
+
+def load(path):
+    """The lines of a file of values, in the tab-separated form of aftereffects/wiggle_dump.txt.
+
+    A text of aftereffects/verify_wiggle.jsx (items in braces) is turned into that form. A damaged item becomes a
+    line that the check counts as not matching."""
+    text = open(path, encoding="utf-8", errors="replace").read()
+    if "{line}" not in text and "{note=" not in text:
+        return text.split("\n")
+    text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\u00a0", " ")
+    text = re.sub(r"(?m)^[ \t]*(?:>[ \t]*)+", "", text)             # the quote marks of an e-mail reply
+    squeeze = lambda x: " ".join(x.split())
+    damaged = lambda what: "\t".join(["?", "?_text", "0", "0", "?", "0", "?", "0", "?", "0", "ERROR DAMAGED: " + what])
+    out, blocks, done = [], 0, None
+    for m in re.finditer(r"\{note=(.*?)\}|\{line\}(.*?)\{end\}|\{done=(.*?)\}", text, re.S):
+        if m.group(1) is not None:
+            out.append("# " + squeeze(m.group(1)))
+        elif m.group(3) is not None:
+            done = squeeze(m.group(3))
+        else:
+            blocks += 1
+            body = m.group(2)
+            tok = {k: squeeze(v) for k, v in re.findall(r"\{(\w+)=(.*?)\}", body, re.S)}
+            vals = [t for t in re.sub(r"\{.*?\}", " ", body, flags=re.S).split() if NUMBERS.match(t)]
+            row = [tok.get(k, d) for k, d in (("engine", "?"), ("comp", "?_?"), ("fps", "0"), ("layer", "0"), ("name", "?"),
+                                              ("start", "0"), ("path", "?"), ("index", "0"), ("expr", "?"), ("base", "0"))]
+            if "error" in tok:
+                row.append("ERROR " + tok["error"])
+            elif not tok.get("count", "").isdigit() or len(vals) != int(tok["count"]):
+                row.append("ERROR DAMAGED: %d values, and the text says %s" % (len(vals), tok.get("count", "nothing")))
+            else:
+                row += vals
+            out.append("\t".join(row))
+    if done is None:
+        out.append(damaged("the text has no {done=} item, so its end is missing"))
+    elif done.split()[0] != str(blocks):
+        out.append(damaged("%d properties found, and the text says %s" % (blocks, done)))
+    return out
+
+
 def parse_expr(e):
     a = [x.strip() for x in re.search(r"wiggle\(([^)]*)\)", e).group(1).split(",")]
     d = dict(freq=float(a[0]), amp=float(a[1]), octaves=float(a[2]) if len(a) > 2 else 1.0, mult=float(a[3]) if len(a) > 3 else 0.5,
@@ -82,7 +140,7 @@ def predict(e, prop, seed, t, ndim):
 def check(path, made=False):
     ok = bad = 0
     rig = {}
-    for ln in open(path, encoding="utf-8"):
+    for ln in load(path):
         if ln.startswith("#") or "\tNOTE" in ln or not ln.strip():
             if ln.startswith("#"):
                 print(ln.rstrip())
@@ -92,7 +150,7 @@ def check(path, made=False):
         vals = f[10:]
         tag = "%s %-12s layer %s %-9s %-34s %s" % (eng, comp.split("_", 1)[1], lidx, lname, mpath.split("/", 1)[-1][-34:], expr)
         if vals and vals[0].startswith("ERROR"):
-            print("EXPRESSION ERROR  %s | %s" % (tag, vals[0]))
+            print("%s  %s | %s" % ("DAMAGED TEXT    " if "DAMAGED" in vals[0] else "EXPRESSION ERROR", tag, vals[0]))
             bad += 1
             continue
         fps, lidx, start = round(float(fps), 3), int(lidx), float(start)     # reported 23.975998 is 23.976: a frame lasts 1 / 23.976 s
@@ -230,8 +288,23 @@ def selftest():
     VERSION = "2026"
     assert not check(made, made=True) and LAST == (1, len(old) - 1), LAST
     assert check_both(made)
+    # the same lines in the form of verify_wiggle.jsx: clean, then as an e-mail reply would leave them (quote marks,
+    # other line ends, lines wrapped at 60 characters), then cut before the end
+    import textwrap
+    VERSION = "2014"
+    clean_text = to_braces(old)
+    mailed = "\r\n".join("> " + w for ln in clean_text.split("\n") for w in (textwrap.wrap(ln, 60, break_long_words=False) or [""]))
+    cut = clean_text[:clean_text.index("{done=")]
+    short = clean_text.replace("{count=48}", "{count=47}", 1)
+    for name, text, want_ok in (("clean", clean_text, True), ("mailed", mailed, True), ("cut", cut, False), ("short", short, False)):
+        pth = os.path.join(tempfile.mkdtemp(), name + ".txt")
+        open(pth, "w", newline="").write(text)
+        got = check(pth, made=True)
+        assert got == want_ok and (LAST == (len(old), 0) if want_ok else LAST[1] >= 1), (name, got, LAST)
+    VERSION = "2026"
     print("selftest passed: %d made lines match, %d corrupted lines do not (this checks the reader, not After Effects)" % (len(good), len(bad)))
     print("                 a made file of the 2014 function matches the 2014 function only (%d lines, with one time line)" % len(old))
+    print("                 the text form of verify_wiggle.jsx reads the same, also after the damage of an e-mail; a cut text fails")
 
 
 def check_both(path):

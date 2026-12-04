@@ -3,6 +3,25 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-04, fourth: the script runs without the right to write files
+
+- **Why.** The script needed the setting "Allow Scripts to Write Files and Access Network". Mick West said that
+  some people will not want to turn that on, and asked for a way without it.
+- **Changed: [`aftereffects/verify_wiggle.jsx`](aftereffects/verify_wiggle.jsx), version 2.** It no longer needs the
+  setting. It ends with a window that gives the first check, sixteen numbers, and all the values as text to copy.
+  With the setting off it writes nothing; with the setting on it also writes the same text to a file. A picture of
+  the window is enough for the main check. The text has a new form (items in braces, short lines), so that a paste
+  into a web form or an e-mail does not break it. It is shorter: 276 frames for the two settings of the video, 12
+  for most of the other properties, about 25,000 characters.
+- **Changed: [`tools/check_after_effects.py`](tools/check_after_effects.py)** reads that form as well as the old
+  one. It also reads a text with the quote marks of an e-mail, with other line ends or with wrapped lines, and it
+  reports a text whose end is missing. Its self-test covers each of these.
+- **Changed: [`docs/VERIFY_2014.md`](docs/VERIFY_2014.md)** gives the steps in two ways: without the setting
+  (nothing is written) and with it (one file). The issue form takes the pasted text or the file.
+- **Tested:** against a stand-in for After Effects only, as before: a file allowed, a file refused in two ways,
+  Windows line ends, and no window support. The window is the part that a stand-in tests least.
+- **Not changed:** any result.
+
 ## 2026-12-04, late: the request is for people who have an old After Effects installed
 
 - **Why.** Mick West ran Adobe's Mac update installer of After Effects CC 12.2.1 on an old Mac with no After

@@ -2,17 +2,20 @@
 
 **In short.** If you still have a version of Adobe After Effects from 2014 or earlier installed (CC 12 or CS6, for
 example), you can do the one check of this work that nobody has done. Run one small script, which takes a few
-seconds, and send us the text file that it writes. A result that disagrees with ours is as welcome as one that
+seconds, and send us the text that it shows. A result that disagrees with ours is as welcome as one that
 agrees.
 
 - **Time:** about 10 minutes.
 - **You need:** After Effects in a version before CC 2014 (before 18 June 2014), **already installed**, on a Mac or
   on Windows. Adobe's old update installers will almost certainly not install it on a computer that lacks it
   ([below](#you-need-a-copy-that-is-already-installed)).
-- **You do:** steps 1 to 6 [below](#the-steps).
-- **You send:** one text file, as a [GitHub issue](#how-to-send-the-file) or by e-mail to mick@mickwest.com.
+- **You do:** six steps, [below](#the-steps). No setting of After Effects has to change: the script can run
+  without the right to write files.
+- **You send:** the text that the script shows, as a [GitHub issue](#how-to-send-the-result) or by e-mail to
+  mick@mickwest.com.
 
-A second check, for versions from CC 2014 (13.0) to 17.6, is [further down](#a-second-check-the-hidden-switch-versions-130-to-176).
+A second check, for versions from CC 2014 (13.0) to 17.6, is
+[further down](#a-second-check-the-hidden-switch-versions-130-to-176).
 
 ## Why we ask
 
@@ -79,46 +82,83 @@ them. We read these addresses on 4 December 2026; each answered with the size an
 
 ## The steps
 
+The script runs in two ways, and the result is the same text. Choose one.
+
+| | Way 1: nothing is written | Way 2: one file is written |
+|---|---|---|
+| The setting "Allow Scripts to Write Files and Access Network" | stays off | you turn it on |
+| What the script does | reads values inside After Effects and shows them in a window | the same, and it writes one text file |
+| What you send | the text that you copy from the window, or a picture of the window | the file |
+
+Two steps come first in both ways:
+
 1. **Get the script.** Save
    [`verify_wiggle.jsx`](https://raw.githubusercontent.com/MickWest/MH370x-Camera-Shake/main/aftereffects/verify_wiggle.jsx)
-   to a folder that you can write to, such as the Desktop (right-click the link, then "Save Link As" or "Download
-   Linked File"). It is a text file of about 270 lines, and you can read it first:
+   to a folder of your own, such as the Desktop (right-click the link, then "Save Link As" or "Download Linked
+   File"). It is a text file of about 320 lines, and you can read it first:
    [`aftereffects/verify_wiggle.jsx`](../aftereffects/verify_wiggle.jsx).
 2. **Start After Effects, and save your work.** The script makes a new, empty project. After Effects asks to save an
    open project first.
+
+### Way 1: without the setting (nothing is written)
+
+Use this way if you do not want to let a script write files. The setting "Allow Scripts to Write Files and Access
+Network" is off unless you once turned it on (step 3 of way 2 says where it is). With it off, After Effects does not
+let a script write a file or use the network: that is what the setting is for.
+
+3. **Run the script.** Choose **File > Scripts > Run Script File...** and pick `verify_wiggle.jsx`.
+4. **Wait a few seconds.** A window appears. Its first lines say which noise this After Effects has, and give
+   sixteen numbers. Under them is a box with all the numbers as text.
+5. **Copy the text.** Click in the box, then press Ctrl+A and Ctrl+C (Cmd+A and Cmd+C on a Mac).
+6. **Send us the text** ([below](#how-to-send-the-result)). It ends with `{done=33 lines}`. If your copy does not
+   end that way, a part is missing.
+
+If the copy does not work in your version, take a screenshot or a photo of the window. Its first lines hold the main
+result.
+
+### Way 2: with the setting (one text file is written)
+
 3. **Allow scripts to write files.** Turn on "Allow Scripts to Write Files and Access Network".
    - Versions up to about 2018: **Preferences > General**. (Preferences is in the **After Effects** menu on a Mac and
      in the **Edit** menu on Windows.)
    - Later versions: **Preferences** (or **Settings**) **> Scripting & Expressions**.
 4. **Run the script.** Choose **File > Scripts > Run Script File...** and pick `verify_wiggle.jsx`.
-5. **Wait a few seconds.** A message appears. It says which noise this After Effects has, and where the file is.
-6. **Send us the file.** Its name starts with `wiggle_values_`. It is beside the script, or on the Desktop if the
-   script could not write there.
+5. **Wait a few seconds.** The same window appears, and it names the file that the script wrote. The name of the
+   file starts with `wiggle_values_`. It is beside the script, or on the Desktop if the script could not write there.
+6. **Send us the file** ([below](#how-to-send-the-result)). You can then turn the setting off again.
 
-You can then close the project without saving, and turn the setting of step 3 off again.
+In both ways you can close the project without saving.
+
+### What the script does, and what the window says
 
 **What the script does.** It makes eight small compositions with plain layers, puts one `wiggle()` expression on each
 tested property, and asks After Effects for the value at each frame. It renders nothing, reads none of your files,
-saves no project and does not use the network. The file that it writes holds the version of After Effects, the name
-of the operating system, the date and time, and the numbers. It holds no name and no folder path.
+saves no project and does not use the network. In way 1 it writes nothing at all; in way 2 it writes one text file.
+The text holds the version of After Effects, the name of the operating system, the date and time, and the numbers.
+It holds no name and no folder path. (In way 2 the window shows where the file is. Leave that line out of a picture
+if you do not want your folder names seen.)
 
-**What the message says.** One of three things:
+**What the window says.** Its second line is one of three things:
 
-| Message | Meaning |
+| First check | Meaning |
 |---|---|
 | "OLD noise" | The numbers are those of our rebuilt 2014 function. This is what we expect before CC 2014 |
 | "NEW noise" | The numbers are those of our rebuilt 2026 function. This is what we expect from CC 2014 on |
 | "NEITHER" | The numbers are neither. This is the most useful result: the program does something that we did not read |
 
-**If something goes wrong,** send us what you have: the text of an error message, or a file that stops early. The
-script writes the file again after every line, so a run that stops still leaves the lines before the stop.
+**The form of the text.** Every item is in braces, and the lines are short, so that the text survives a paste into
+a web form or an e-mail. Quote marks, wrapped lines and other line ends do not matter to our reader.
 
-## How to send the file
+**If something goes wrong,** send us what you have: the text of an error message, a picture of the window, or a text
+that stops early.
+
+## How to send the result
 
 - **On GitHub (preferred, because it is public):**
   [open an issue with the form "Wiggle values from an old After Effects"](https://github.com/MickWest/MH370x-Camera-Shake/issues/new?template=old_version_run.md).
-  Drag the text file into the text box to attach it, fill in the version and the system, and submit.
-- **By e-mail:** send the file to mick@mickwest.com, with the version of After Effects and the system.
+  Paste the text into the form where it says so, or drag the file into the box to attach it. Fill in the version and
+  the system, and submit.
+- **By e-mail:** send the text or the file to mick@mickwest.com, with the version of After Effects and the system.
 
 Tell us if you want to be named. We record each result in [`CHANGES.md`](../CHANGES.md), with credit unless you ask
 for none.
@@ -135,7 +175,8 @@ We write this before any result, so that a result can be read against it.
 | Old (2014) | +0.629239 +0.437110 -0.103944 +0.115804 -0.283781 +0.241251 -0.437059 -0.566815 | +0.134808 -0.297272 +0.397674 +0.709596 +0.097085 -0.119639 -0.921980 -0.216757 |
 | New (2026) | -0.878539 -0.403692 -0.018406 -0.124754 -0.014044 -0.403201 +0.182142 +0.357871 | -0.341132 -0.009632 -0.684896 -0.309795 +0.125353 +0.356805 +1.108736 +0.624714 |
 
-These are the first two lines of the file, at the 37th to 44th value. The numbers come from
+The window shows these eight values for each of the two. In the text they are the 37th to 44th value of the first
+two properties. The numbers come from
 `python3 tools/ae_wiggle.py` ([`EXPECTED.md`](EXPECTED.md), step 1, has the first column).
 
 1. **CC 12 (12.0 to 12.2.1):** the old numbers, on every line with `wiggle()`. The other lines of the file test what
@@ -147,19 +188,20 @@ These are the first two lines of the file, at the 37th to 44th value. The number
 3. **CC 2014 (13.0) to 17.6:** the new numbers, and the old numbers with the hidden switch on (below).
 4. **17.7 and later:** the new numbers.
 
-**If a result differs.** The file tells us where. If the first two lines differ, the settings that we name for the
+**If a result differs.** The text tells us where. If the first two lines differ, the settings that we name for the
 video are wrong for that version, and we will say so at the top of the README. If only other lines differ, one
 reading of an input is wrong for that version, and we will correct it in [`ALGORITHM.md`](ALGORITHM.md). In each
 case the result goes into [`CHANGES.md`](../CHANGES.md) as it is.
 
-**How we read a file.** With a tool of this repository, which anyone can run:
+**How we read a result.** With a tool of this repository, which anyone can run on the file, or on the text saved
+as a file:
 
 ```bash
 python3 tools/check_after_effects.py wiggle_values_YOUR_FILE.txt --version both
 ```
 
-It compares each line with the rebuilt 2014 function and with the rebuilt 2026 function, and says which one the
-file follows. For the first two lines it also gives the correlation with the shake that we measured in the video:
+It compares each property with the rebuilt 2014 function and with the rebuilt 2026 function, and says which one
+the text follows. For the first two lines it also gives the correlation with the shake that we measured in the video:
 0.98 and -0.91 with the old noise, -0.56 and 0.67 with the new.
 
 ## A second check: the hidden switch (versions 13.0 to 17.6)
@@ -170,7 +212,7 @@ setting, `UseBuggyWiggleMath`, and settings files of versions up to 17.6 (Februa
 switch the old noise on. **We have not tested it,** because we have no version with the switch. If you have a
 version from 13.0 to 17.6 installed, you can.
 
-1. Run the script as above. Keep the file. We expect "NEW noise".
+1. Run the script as above. Keep the text or the file. We expect "NEW noise".
 2. Quit After Effects.
 3. Find the file `Debug Database.txt` in the settings folder of that version:
    - Mac: `~/Library/Preferences/Adobe/After Effects/<version>/`
@@ -181,7 +223,7 @@ version from 13.0 to 17.6 installed, you can.
 6. Start After Effects and run the script again. If the switch works, the message now says "OLD noise".
 7. Quit After Effects and put your copy of `Debug Database.txt` back.
 
-Send us both files, and say which run had the switch on. Tell us also if the line was not there, or if the change
+Send us both results, and say which run had the switch on. Tell us also if the line was not there, or if the change
 did nothing: that answers the question too. Some versions have a console panel with a "Debug Database View" that
 may change the same setting; we have not used it.
 
@@ -190,8 +232,9 @@ may change the same setting; we have not used it.
 - **4 December 2026:** the request is open. No run of an old version has reached us.
 - **4 December 2026, later:** the author ran the Mac update installer of 12.2.1 on an old Mac with no After Effects
   on it. It did not work. The request is now for people who have an old version installed already.
-- **The script** was written for this request and was run only against a stand-in for After Effects: it runs to its
-  end there, it stops with a message when it cannot write, and the checker reads every line that it writes. It has
-  not yet run in After Effects itself. If it fails in your version, the error message is what we need.
+- **The script** (version 2) was written for this request and was run only against a stand-in for After Effects.
+  There it runs to its end with and without the right to write files, and the checker reads the text of the file
+  and of the window, also after the damage of an e-mail. It has not yet run in After Effects itself, and the
+  window is the part that we could test least. If it fails in your version, the error message is what we need.
 - **Related:** the list of all checks, with and without our tools, is in [`VERIFY.md`](VERIFY.md). How we handle
   reports is in [`CONTRIBUTING.md`](../CONTRIBUTING.md).
