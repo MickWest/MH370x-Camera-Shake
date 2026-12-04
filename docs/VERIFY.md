@@ -36,8 +36,9 @@ with `wiggle(12, a)` on the X Rotation of layer 2 and `wiggle(13, b)` on the Y R
 or a camera), in a 24 fps composition (and, to compare, a 23.976 one). Its picture must move as [`data/measured_shake.csv`](../data/measured_shake.csv) does from frame
 36 on. If you have such a version, a table of the two rotation values for frames 36 to 275 is enough.
 [`aftereffects/verify_wiggle.jsx`](../aftereffects/verify_wiggle.jsx) writes such a table, and it was written for
-old versions. **[`VERIFY_2014.md`](VERIFY_2014.md) is the request for this run:** the steps, the installers of
-CC 12.2.1 on Adobe's own server for Mac and Windows, and how to send the result. (The older
+old versions. **[`VERIFY_2014.md`](VERIFY_2014.md) is the request for this run,** to people who still have such a
+version installed: the steps, and how to send the result. Adobe's update installers of that time need the program
+to be there already: one of them did not work on a Mac with no After Effects on it. (The older
 [`aftereffects/dump_wiggle.jsx`](../aftereffects/dump_wiggle.jsx) is for today's versions.) The noise routine of
 that version has been run in a CPU emulator by the second AI audit ([`ALGORITHM.md`](ALGORITHM.md), section 6) and
 again by AI agents in two outside replications (the README, "Status"), but the application has not been run.

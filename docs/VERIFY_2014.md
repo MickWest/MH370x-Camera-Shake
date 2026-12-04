@@ -1,11 +1,14 @@
 # A request: run one script in an old After Effects
 
-**In short.** If you have a version of Adobe After Effects from 2014 or earlier (CC 12 or CS6, for example), you can
-do the one check of this work that nobody has done. Run one small script, which takes a few seconds, and send us the
-text file that it writes. A result that disagrees with ours is as welcome as one that agrees.
+**In short.** If you still have a version of Adobe After Effects from 2014 or earlier installed (CC 12 or CS6, for
+example), you can do the one check of this work that nobody has done. Run one small script, which takes a few
+seconds, and send us the text file that it writes. A result that disagrees with ours is as welcome as one that
+agrees.
 
 - **Time:** about 10 minutes.
-- **You need:** After Effects in a version before CC 2014 (before 18 June 2014), on a Mac or on Windows.
+- **You need:** After Effects in a version before CC 2014 (before 18 June 2014), **already installed**, on a Mac or
+  on Windows. Adobe's old update installers will almost certainly not install it on a computer that lacks it
+  ([below](#you-need-a-copy-that-is-already-installed)).
 - **You do:** steps 1 to 6 [below](#the-steps).
 - **You send:** one text file, as a [GitHub issue](#how-to-send-the-file) or by e-mail to mick@mickwest.com.
 
@@ -42,16 +45,24 @@ video. If the old program gives other numbers for these settings, we will say so
 The version is in the About box: **After Effects > About After Effects** on a Mac, **Help > About After Effects** on
 Windows.
 
-## Where to get the version of 2014
+## You need a copy that is already installed
+
+**This request is for people who still have an old After Effects installed:** on an old computer, in a studio that
+kept its old versions, or beside a newer version. If that is you, you need no download: go to
+[the steps](#the-steps).
+
+**If you do not have it installed, we know of no way to get it today.** Adobe's download server still holds the
+update installers of that time, but an update needs the program to be there already. On 4 December 2026 the author
+ran the Mac update installer of 12.2.1 on an old Mac with no After Effects on it, and it did not work. So these
+files will almost certainly not put After Effects on a computer that lacks it. Please do not spend your time on
+that route: a copy that is installed already is what counts.
 
 Use only a copy that you have a licence for. We do not ask anyone to get round a licence check, and please do not
 send us any file of Adobe's.
 
-**If the version is installed already,** on an old computer or beside a new version, use that. This is the easy
-case, and you need no download.
-
-**Adobe's own download server** still holds the update installers of that time. We read these addresses on
-4 December 2026; each answered with the size and the date shown.
+**The update installers, for the record.** They are of use only on a computer that has After Effects CC 12 (or
+CC 2014, for 13.2) and lacks the last update. Any version 12 serves this request, so even there you do not need
+them. We read these addresses on 4 December 2026; each answered with the size and the date shown.
 
 | Version | Mac | Windows |
 |---|---|---|
@@ -59,17 +70,12 @@ case, and you need no download.
 | CC 12.2 | [AfterEffects_CC_12_2_ftr.dmg](https://download.adobe.com/pub/adobe/aftereffects/mac/12.x/AfterEffects_CC_12_2_ftr.dmg) (415,308,861 bytes, 13 December 2013) | [AfterEffects_CC_12_2_ftr.zip](https://download.adobe.com/pub/adobe/aftereffects/win/12.x/AfterEffects_CC_12_2_ftr.zip) (305,859,907 bytes, 13 December 2013) |
 | CC 2014.2 (13.2), for the second check | [AfterEffects_CC_13_2_ftr.dmg](https://download.adobe.com/pub/adobe/aftereffects/mac/13.x/AfterEffects_CC_13_2_ftr.dmg) (528,691,637 bytes, 15 December 2014) | [AfterEffects_CC_13_2_ftr.zip](https://download.adobe.com/pub/adobe/aftereffects/win/13.x/AfterEffects_CC_13_2_ftr.zip) (461,774,114 bytes, 15 December 2014) |
 
-What to know about these files:
-
-- **They are update installers.** Each one updates an After Effects of the same main version (CC 12, or CC 2014 for
-  13.2) that is installed already. We have not installed any of them, so we do not know whether one of them installs
-  the program with nothing there before.
+- **Only the Mac file of 12.2.1 was tried,** on a Mac with no After Effects, as said above. We have not tried the
+  Windows files or the other Mac files.
 - **The Mac file of 12.2.1 has a known fingerprint:** its SHA-256 is in [`SOURCES.md`](SOURCES.md), and an outside
   replication got the same value from its own download. We have no such value for the other five files.
 - **A Creative Cloud subscription** may offer older versions in the Creative Cloud app (the "Other versions" entry
   of an app). We do not know how far back that list goes today.
-- **An old program needs an old enough system.** We do not know which systems of today still start a version of
-  2014.
 
 ## The steps
 
@@ -162,7 +168,7 @@ Adobe changed the noise in CC 2014 (13.0, June 2014). Version 13.2 still holds t
 setting, `UseBuggyWiggleMath`, and settings files of versions up to 17.6 (February 2021) still list that setting
 ([`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md), section 5.5). We think that a user who knew the name could
 switch the old noise on. **We have not tested it,** because we have no version with the switch. If you have a
-version from 13.0 to 17.6, you can.
+version from 13.0 to 17.6 installed, you can.
 
 1. Run the script as above. Keep the file. We expect "NEW noise".
 2. Quit After Effects.
@@ -182,6 +188,8 @@ may change the same setting; we have not used it.
 ## Status
 
 - **4 December 2026:** the request is open. No run of an old version has reached us.
+- **4 December 2026, later:** the author ran the Mac update installer of 12.2.1 on an old Mac with no After Effects
+  on it. It did not work. The request is now for people who have an old version installed already.
 - **The script** was written for this request and was run only against a stand-in for After Effects: it runs to its
   end there, it stops with a message when it cannot write, and the checker reads every line that it writes. It has
   not yet run in After Effects itself. If it fails in your version, the error message is what we need.

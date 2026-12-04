@@ -74,7 +74,8 @@ both noises ([`ALGORITHM.md`](ALGORITHM.md), section 7).
 
 The Windows update installers of 12.2.1 and 13.2, and those of 12.2 for both systems, are on the same server.
 [`VERIFY_2014.md`](VERIFY_2014.md) lists all six addresses with the sizes and dates that the server gave on
-4 December 2026.
+4 December 2026. They are updates, and they need the program to be installed already: the author ran the Mac file
+of 12.2.1 on an old Mac with no After Effects on it, and it did not work.
 
 **Adobe's notice of the change:** "what's new and changed in the next major update to After Effects CC, coming
 soon", a post by Todd Kopriva on Adobe's After Effects blog, 1 April 2014, as the Wayback Machine captured it on 6

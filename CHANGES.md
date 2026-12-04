@@ -3,6 +3,20 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-04, late: the request is for people who have an old After Effects installed
+
+- **Why.** Mick West ran Adobe's Mac update installer of After Effects CC 12.2.1 on an old Mac with no After
+  Effects on it. It did not work. The request page had listed the update installers under "Where to get the
+  version of 2014" and said only that we did not know whether one installs the program from nothing.
+- **Corrected: [`docs/VERIFY_2014.md`](docs/VERIFY_2014.md).** It now says at the top that the old version must be
+  installed already, and that the update installers will almost certainly not put it on a computer that lacks it.
+  The six addresses stay, for the record, with that warning. Only the Mac file of 12.2.1 was tried.
+- **Corrected:** the README (the request near the top, the question on the 2014 program, which said that "anyone
+  with the 2014 installer can run" the test, and the layout table), [`docs/VERIFY.md`](docs/VERIFY.md),
+  [`docs/ALGORITHM.md`](docs/ALGORITHM.md) (section 7), [`docs/METHOD.md`](docs/METHOD.md) (section 5, which said
+  that the installer means the test "can be done") and [`docs/SOURCES.md`](docs/SOURCES.md).
+- **Not changed:** any result, the script or the steps.
+
 ## 2026-12-04, later: the frame rate is not fixed apart from the frequency
 
 - **Why.** A review by an AI assistant (Grok), which Mick West passed on, said that the README still gave "25 frames

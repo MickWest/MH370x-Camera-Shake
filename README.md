@@ -12,8 +12,8 @@ function, wrote the code and wrote the texts. Codex (OpenAI's AI) audited the wo
 repository was published: a second AI, not a person. The author ran After Effects 2026 for the check of the rebuilt
 function and made the decisions. Details: [Status](#status-who-made-this-and-who-checked-it) below.
 
-**A request:** nobody has run the After Effects of 2014 itself for this work. If you have a version from 2014 or
-earlier, one run of a small script does that check in about 10 minutes:
+**A request:** nobody has run the After Effects of 2014 itself for this work. If you still have a version from
+2014 or earlier installed, one run of a small script does that check in about 10 minutes:
 [`docs/VERIFY_2014.md`](docs/VERIFY_2014.md).
 
 > **In memory of the 239 people aboard Malaysia Airlines Flight 370**, 227 passengers and 12 crew, lost on 8 March 2014
@@ -394,8 +394,10 @@ Four things tie the rebuilt 2014 function to the 2014 program:
   (next question).
 - It also predicts a step between odd and even frames of the measured shake (0.61 px predicted, 0.58 px measured).
 
-What has not been done is to run After Effects CC 12.2.1 itself. The dump script above is the test: anyone with the
-2014 installer can run it and compare its output with [`tools/ae_wiggle.py`](tools/ae_wiggle.py). Every step of the
+What has not been done is to run After Effects CC 12.2.1 itself. That needs someone who still has such a version
+installed: Adobe's update installer of 2014 did not work on a Mac with no After Effects on it. The script
+[`aftereffects/verify_wiggle.jsx`](aftereffects/verify_wiggle.jsx) is the test, and
+[`docs/VERIFY_2014.md`](docs/VERIFY_2014.md) asks for that run and gives the steps. Every step of the
 reading, with short fragments of the machine code (hex, disassembly, C++ and the matching Python):
 [`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md).
 
@@ -790,7 +792,7 @@ searched for earlier descriptions of the noise table of `wiggle()`.
 | [`tools/search_wiggle.py`](tools/search_wiggle.py) | Steps 4 and 5: the search, the hold-out, the planted control |
 | [`tools/holdout_blocks.py`](tools/holdout_blocks.py) | Step 4: the hold-out block test of frames 120-239, with no model of chance |
 | [`tools/check_after_effects.py`](tools/check_after_effects.py), [`aftereffects/dump_wiggle.jsx`](aftereffects/dump_wiggle.jsx), [`aftereffects/wiggle_dump.txt`](aftereffects/wiggle_dump.txt) | The rebuilt function against After Effects itself: the check, the script, and the values that After Effects 26.5 gave |
-| [`docs/VERIFY_2014.md`](docs/VERIFY_2014.md), [`aftereffects/verify_wiggle.jsx`](aftereffects/verify_wiggle.jsx) | A request for one run in an After Effects of 2014 or earlier: the steps, the installers on Adobe's server, and a script made for old versions. `tools/check_after_effects.py FILE --version both` reads the file that it writes |
+| [`docs/VERIFY_2014.md`](docs/VERIFY_2014.md), [`aftereffects/verify_wiggle.jsx`](aftereffects/verify_wiggle.jsx) | A request to people who still have an After Effects of 2014 or earlier installed: the steps, and a script made for old versions. `tools/check_after_effects.py FILE --version both` reads the file that it writes |
 | [`tools/run.sh`](tools/run.sh), [`tools/compare_expected.py`](tools/compare_expected.py) | Run the steps into `out/`; compare with [`docs/EXPECTED.md`](docs/EXPECTED.md) |
 | [`tools/make_figures.py`](tools/make_figures.py), [`tools/common.py`](tools/common.py) | The figures; shared helpers |
 | [`.github/workflows/verify.yml`](.github/workflows/verify.yml) | The steps on GitHub's machines |

@@ -282,8 +282,9 @@ below. It changes a name or a date limit, not the match.
   routine, are read from the 2014 code only. The same step was measured in the 2026 program, and the 2014 code has
   the same seven constants and the same seed routine (sections 4 and 6). The test is a run of the 2014 application with
   [`aftereffects/verify_wiggle.jsx`](../aftereffects/verify_wiggle.jsx), a script made for old versions. We ask
-  anyone who has such a version to make that run: [`VERIFY_2014.md`](VERIFY_2014.md) has the steps and the links to
-  the installers on Adobe's own server.
+  anyone who still has such a version installed to make that run: [`VERIFY_2014.md`](VERIFY_2014.md) has the
+  steps. Adobe's update installers of that time do not help on a computer without the program: the author tried
+  one, and it did not work.
 
   **The worst case** is that the 2014 step differs from our reading. The match stays, because the numbers at the
   480 points are Adobe's own. What can change is what we say made them: which property, which layer and which start

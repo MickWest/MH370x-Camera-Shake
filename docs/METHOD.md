@@ -330,17 +330,17 @@ What this section shows: tests that could have broken the match. Each point name
   old noise, and a later version still contains the old noise code. Settings files of versions up to 17.6 (February
   2021) still list that setting ([`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md), section 5.5). That a user could
   turn it on is probable and was not tested, so the noise alone cannot tell when the file was made.
-- **The check against the running program covers the 2026 version only.** The rebuilt 2026 version was written
-  twice from the machine code, by two AI agents separately, with the same numbers, and it gives the values of
-  After Effects 26.5 itself in 78 of 78 tested cases ([`ALGORITHM.md`](ALGORITHM.md), section 6). For 2014, the
-  noise routine of the program's own machine code was run in a CPU emulator by the second AI audit, and agrees
-  with the rebuilt 2014 noise (evidence, not only a limit). The step from a property, a layer and a time to a
-  noise point was not run for 2014: it is read from the 2014 code and measured in the 2026 program. The 2014
-  application was not run. Its installer is on Adobe's own server ([`SOURCES.md`](SOURCES.md)), so the test that
-  [`VERIFY.md`](VERIFY.md) names can be done; [`VERIFY_2014.md`](VERIFY_2014.md) asks for it, with the
-  steps. If the reading is wrong, the match with the video stays, and what can
-  change is what we say made the numbers: the property, the layer, the start frame and the function
-  ([`ALGORITHM.md`](ALGORITHM.md), section 7).
+- **The check against the running program covers the 2026 version only.** The rebuilt 2026 version was written twice
+  from the machine code, by two AI agents separately, with the same numbers, and it gives the values of After
+  Effects 26.5 itself in 78 of 78 tested cases ([`ALGORITHM.md`](ALGORITHM.md), section 6). For 2014, the noise
+  routine of the program's own machine code was run in a CPU emulator by the second AI audit, and agrees with the
+  rebuilt 2014 noise (evidence, not only a limit). The step from a property, a layer and a time to a noise point was
+  not run for 2014: it is read from the 2014 code and measured in the 2026 program. The 2014 application was not
+  run. Its update installer is on Adobe's own server ([`SOURCES.md`](SOURCES.md)), but it did not work on a Mac with
+  no After Effects on it (the author's test of 4 December 2026). So the test that [`VERIFY.md`](VERIFY.md) names
+  needs someone who still has the version installed; [`VERIFY_2014.md`](VERIFY_2014.md) asks for that run, with the
+  steps. If the reading is wrong, the match with the video stays, and what can change is what we say made the
+  numbers: the property, the layer, the start frame and the function ([`ALGORITHM.md`](ALGORITHM.md), section 7).
 - **The control videos.** They come from the author's case files and an earlier collection, not from a random
   sample; two of the 19 videos show one claimed sighting (Jerusalem, 2011), posted as views from two places. The
   power check adds the drone's own two wiggles, so it measures the power of the test with fixed settings, not of
