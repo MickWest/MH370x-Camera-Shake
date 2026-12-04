@@ -805,10 +805,14 @@ material measured from its frames, quotations of others, third-party software an
 
 ## Independent visualizations
 
-Pictures and videos of these results that other people made with their own tools are listed here, each with what it
-shows and what we checked. None is listed yet. To add one, post the link in an issue or in the Metabunk thread
-([`CONTRIBUTING.md`](CONTRIBUTING.md)). The cloud repository lists the first one:
-https://github.com/MickWest/MH370x-Drone-Clouds#independent-visualizations.
+Pictures and videos of these results that other people made with their own tools. Each one is its maker's work, and
+the link goes to the maker's own post. For each one we say what it shows and what we checked. A listing here is not a
+check of the maker's method, and it does not endorse anything else that the maker says. To add one, post the link in
+an issue or in the Metabunk thread ([`CONTRIBUTING.md`](CONTRIBUTING.md)).
+
+None is listed here yet. The other two repositories have lists of their own:
+[the grain](https://github.com/MickWest/MH370-Noise-Generator#independent-visualizations) and
+[the clouds](https://github.com/MickWest/MH370x-Drone-Clouds#independent-visualizations).
 
 ## Credits and responses
 
