@@ -25,7 +25,7 @@
 //   {done=N lines}                  the last item: if it is missing, the text was cut
 
 (function () {
-    var SCRIPT_VERSION = "2";
+    var SCRIPT_VERSION = "3";
     var NFRAMES = 12;          // values for each control line
     var NRIG = 276;            // values for the two lines with the settings of the video (frames 36 to 275 are compared)
     var GRAY = [0.5, 0.5, 0.5];
@@ -138,9 +138,11 @@
     function tr(layer, name) { return layer.property("ADBE Transform Group").property(name); }
     function trouble(tag, what, e) { note("NOTE " + tag + " " + what + ": " + e); }
 
-    // the frames 36 to 39 of wiggle(12, 1) on X Rotation of layer 2 in a 23.976 comp, in each noise (docs/EXPECTED.md, step 1)
-    var OLD = [0.629239, 0.437110, -0.103944, 0.115804];
-    var NEW = [-0.878539, -0.403692, -0.018406, -0.124754];
+    // the frames 36 to 39 of wiggle(12, 1) on X Rotation of layer 2 in a 23.976 comp, in each noise (docs/EXPECTED.md,
+    // step 1), for a frame of 1 / 23.976 s, as After Effects counts it. (Version 2 had the values for 1001 / 24000 s, and the
+    // second of the NEW values was then 0.000027 off: a version with the new noise would have shown NEITHER.)
+    var OLD = [0.629230, 0.437091, -0.103951, 0.115796];
+    var NEW = [-0.878535, -0.403665, -0.018409, -0.124745];
     function fits(v, want) {
         var i;
         if (!v || v.length < 40) return false;

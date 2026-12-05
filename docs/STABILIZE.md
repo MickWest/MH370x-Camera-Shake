@@ -1,7 +1,8 @@
 # The drone video stabilized with its own wiggle()
 
-**In short.** The camera shake of the 2014 "drone" video is two After Effects `wiggle()` expressions, number for
-number (the [README](../README.md)). So the shake of every frame can be computed, and taken out again. This page does
+**In short.** The camera shake of the 2014 "drone" video is two After Effects `wiggle()` expressions, frame by
+frame, with their sizes, a drift and the clock fitted (the [README](../README.md)). So the shake of every frame can
+be computed, and taken out again. This page does
 that for the first 62 seconds (frames 0-1488, to 1:02): each frame is moved back by the wiggle's offset for that frame,
 times the zoom of the camera at that frame. The shape of the shake is fixed by the two expressions. Only its size is
 fitted: two sizes on the wide shot, and the zoom of each later frame on the airliner. The zoom is one slowly changing
@@ -10,7 +11,9 @@ comes from the 2014 wiggle (next section). The airliner and the wing then mostly
 brackets and the grain, which are fixed to the screen, move instead.
 
 The same was done to a copy of the video with its Add Grain noise subtracted: the grain was taken out first, then the
-shake. That part is in the grain repository ([MH370-Noise-Generator, `docs/CLEAN.md`](https://github.com/MickWest/MH370-Noise-Generator/blob/main/docs/CLEAN.md)).
+shake. The grain removal is in the grain repository
+([MH370-Noise-Generator, `docs/CLEAN.md`](https://github.com/MickWest/MH370-Noise-Generator/blob/main/docs/CLEAN.md));
+the grain-free stabilized video is [below](#the-videos).
 
 The last section is a how-to: make the offsets with the Python `wiggle()` and apply them in After Effects 2026.
 

@@ -126,9 +126,9 @@ def selftest():
     assert (tables("2014")[1] == tables("2026")[1]).all()
     same = int(np.all(np.abs(g14 - g26) < 1e-12, 1).sum())
     assert same == 530 and g14.min() >= 0.0 and g26.min() < -0.99, (same, g14.min(), g26.min())
-    t = (np.arange(8) + 36) * 1001 / 24000.0
-    want = {"2026": [-0.878539, -0.403692, -0.018406, -0.124754, -0.014044, -0.403201, 0.182142, 0.357871],
-            "2014": [0.629239, 0.437110, -0.103944, 0.115804, -0.283781, 0.241251, -0.437059, -0.566815]}
+    t = (np.arange(8) + 36) / 23.976           # a frame of a 23.976 comp lasts 1 / 23.976 s, as in After Effects
+    want = {"2026": [-0.878535, -0.403665, -0.018409, -0.124745, -0.014052, -0.403203, 0.182181, 0.357824],
+            "2014": [0.629230, 0.437091, -0.103951, 0.115796, -0.283785, 0.241261, -0.437105, -0.566776]}
     for v in VERSIONS:
         got = wiggle(t, 12.0, 1.0, prop=10, seed=1, version=v)
         assert np.allclose(got, want[v], atol=2e-6), (v, got.tolist())
@@ -146,16 +146,15 @@ def main():
     ap.add_argument("--prop", type=int, default=10, help="property number: " + ", ".join("%d = %s" % (v, k) for k, v in PROPERTY.items()))
     ap.add_argument("--seed", type=float, default=1, help="the layer number minus 1 (0 = the top layer), or the seedRandom() value")
     ap.add_argument("--dim", type=int, default=0)
-    ap.add_argument("--fps", type=float, default=24000 / 1001.0)
+    ap.add_argument("--fps", type=float, default=23.976, help="frames a second; a frame lasts 1 / fps s, as in After Effects")
     ap.add_argument("--start", type=int, default=0, help="first frame")
     ap.add_argument("--frames", type=int, default=8)
     ap.add_argument("--version", default="2014", choices=VERSIONS)
     a = ap.parse_args()
     if a.selftest:
         return selftest()
-    fps = 24000 / 1001.0 if abs(a.fps - 23.976) < 1e-3 else a.fps
     n = np.arange(a.start, a.start + a.frames)
-    for k, v in zip(n, wiggle(n / fps, a.freq, a.amp, a.prop, a.seed, a.dim, version=a.version)):
+    for k, v in zip(n, wiggle(n / a.fps, a.freq, a.amp, a.prop, a.seed, a.dim, version=a.version)):
         print("frame %d: %+.6f" % (k, v))
 
 

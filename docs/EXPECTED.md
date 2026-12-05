@@ -9,12 +9,16 @@ r is a correlation: 1 means the same shape, 0 means no relation.
 ## Step 1: the rebuilt wiggle()
 
 `python3 tools/ae_wiggle.py --selftest` prints `selftest passed`. It compares with values stored in the tool.
-`wiggle(12, 1)` on X Rotation with seed 1 (layer 2), at frames 36 to 43 of a 23.976 fps timeline:
+`wiggle(12, 1)` on X Rotation with seed 1 (layer 2), at frames 36 to 43 of a 23.976 fps timeline, where a frame
+lasts 1 / 23.976 s, as in After Effects:
 
 | Version | Values |
 |---|---|
-| 2014 | +0.629239 +0.437110 -0.103944 +0.115804 -0.283781 +0.241251 -0.437059 -0.566815 |
-| 2026 | -0.878539 -0.403692 -0.018406 -0.124754 -0.014044 -0.403201 +0.182142 +0.357871 |
+| 2014 | +0.629230 +0.437091 -0.103951 +0.115796 -0.283785 +0.241261 -0.437105 -0.566776 |
+| 2026 | -0.878535 -0.403665 -0.018409 -0.124745 -0.014052 -0.403203 +0.182181 +0.357824 |
+
+Your own code should give each value to within 0.000002 (the self-test's tolerance). A frame of 1001 / 24000 s
+gives values up to 0.00005 away; until 5 December 2026 this table and the tool used it ([`CHANGES.md`](../CHANGES.md)).
 
 530 of the 4,096 gradients are the same in both versions. The smallest gradient number is 0.000 (2014) and -1.000
 (2026).

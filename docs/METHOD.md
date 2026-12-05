@@ -8,9 +8,10 @@ one, the command of this repository that repeats it. Sections 1 to 4 give the de
 
 **Before any search.** No step here compared the shake with a wiggle.
 
-1. **The grain gave the number 36 (28 November).** The other repository had found that the video's grain is After
-   Effects' Add Grain, with its frame counter 36 frames ahead of the video. The search did not use this number (step
-   10 gives the rule that picked the settings).
+1. **The grain gave the number 36 (28 November).** The grain repository,
+   [MH370-Noise-Generator](https://github.com/MickWest/MH370-Noise-Generator), had found that the video's grain is the
+   output of the Add Grain noise generator (in After Effects and other programs), with its frame counter 36 frames
+   ahead of the video. The search did not use this number (step 10 gives the rule that picked the settings).
 2. **The shake was measured** on the wing edge (up-down) and the nose edge (left-right) of frames 0-239 (section 1).
    With no model: the position in one frame is related to the next by +0.53 (up-down) and +0.45 (left-right), and odd
    frames sit 0.58 px lower than even frames. Any wiggle at half the frame rate (about 12 Hz at 24 frames a second)
@@ -148,8 +149,9 @@ wiggles fit; they leave open only where on the timeline the video starts.
 | Start frame | all (3,273 to 61,440, by candidate) |
 
 Each measured direction is compared with each candidate by a correlation r, after a slow drift (a parabola) is
-taken out of the measured series. The first search (in the order in which the work was done) used the noise of
-After Effects 2026, because the 2014 program was not yet at hand. It found the two settings at r 0.58 and 0.67
+taken out of the measured series. The first search that found the settings (step 9 of "How the settings were found",
+in the order in which the work was done) used the noise of After Effects 2026, because the 2014 program was not yet
+at hand. It found the two settings at r 0.58 and 0.67
 (0.56 and 0.67 with the search of this repository, which takes out less; "How the settings were found", above),
 with all unrelated candidates at 0.48 or less. The 2014 noise then raised the same two settings to 0.98 and 0.91.
 
@@ -288,8 +290,11 @@ What this section shows: tests that could have broken the match. Each point name
   With three quarters unrelated it finds it in one direction in our trial, and in both in 2 of 10 trials of the
   audit.
 - **The same start from another effect.** The first video frame is frame 36 of the timeline here. The grain of
-  the same video gives the same 36 (the other repository). That 36 was known before the shake search, and the same
-  AI agents did both searches. Within the first cycle of the noise the shake alone picks 36 of about 8,000 starts;
+  the same video gives the same 36 (the grain repository, MH370-Noise-Generator). That 36 was known before the shake
+  search, and the same AI agents did both searches. The two 36s are one offset only if the grain layer starts at frame
+  0 of the timeline and runs at Animation Speed 1: the wiggle counts the time of the timeline, and Add Grain the time
+  of its own layer (the README, "Why "36" again?"). That condition was not tested. Within the first cycle of the
+  noise the shake alone picks 36 of about 8,000 starts;
   beyond it, the grain decides (it fits at 36 and not at the far starts that fit the shake nearly as well).
 
 ## 5. Weak points and open questions
@@ -330,13 +335,16 @@ What this section shows: tests that could have broken the match. Each point name
   old noise, and a later version still contains the old noise code. Settings files of versions up to 17.6 (February
   2021) still list that setting ([`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md), section 5.5). That a user could
   turn it on is probable and was not tested, so the noise alone cannot tell when the file was made.
-- **The check against the running program covers the 2026 version only.** The rebuilt 2026 version was written twice
+- **The check against the running program covers the 2026 version, and two older versions with the old noise; not
+  CC 12.2.1.** The rebuilt 2026 version was written twice
   from the machine code, by two AI agents separately, with the same numbers, and it gives the values of After
   Effects 26.5 itself in 78 of 78 tested cases ([`ALGORITHM.md`](ALGORITHM.md), section 6). For 2014, the noise
   routine of the program's own machine code was run in a CPU emulator by the second AI audit, and agrees with the
   rebuilt 2014 noise (evidence, not only a limit). The step from a property, a layer and a time to a noise point was
-  not run for 2014: it is read from the 2014 code and measured in the 2026 program. The 2014 application was not
-  run. Its update installer is on Adobe's own server ([`SOURCES.md`](SOURCES.md)), but it did not work on a Mac with
+  not run in CC 12.2.1: it is read from the 2014 code. It was measured in the 2026 program, and on 5 December 2026 in
+  After Effects CS6 11.0.4 and CS5.5 10.5, older versions with the old noise: all 33 lines of each gave the numbers of
+  the rebuilt 2014 function ([`VERIFY_2014.md`](VERIFY_2014.md), "Status"). CC 12.2.1 itself was not run. Its update
+  installer is on Adobe's own server ([`SOURCES.md`](SOURCES.md)), but it did not work on a Mac with
   no After Effects on it (the author's test of 4 December 2026). So the test that [`VERIFY.md`](VERIFY.md) names
   needs someone who still has the version installed; [`VERIFY_2014.md`](VERIFY_2014.md) asks for that run, with the
   steps. If the reading is wrong, the match with the video stays, and what can change is what we say made the
@@ -371,8 +379,9 @@ What this section shows: tests that could have broken the match. Each point name
 
 An outside replication (pull request 4, by `jeremydmcgowan-dev`; AI-assisted and not blind, in its own words)
 measured the shake again with a new edge tracker and a separately written 2014 generator. It fitted the frame steps
-of frames 0-119 only, and predicted the steps of frames 120-239 with nothing refitted: r 0.986 and 0.997, RMS errors
-0.134 and 0.082 px. These numbers belong to its own tracker and model, not to the fit above. Its fitted gains, its
+of frames 0-119 only, and predicted the steps of frames 120-239 with nothing refitted: r 0.997 up-down and 0.986
+left-right, RMS errors 0.082 and 0.134 px. These numbers belong to its own tracker and model, not to the fit above.
+Its fitted gains, its
 controls and its limits are in its [report](../audit/replication_20261201/README.md). The report does not infer
 astronomical odds, a unique application or date, an author, or the scene under the shake.
 

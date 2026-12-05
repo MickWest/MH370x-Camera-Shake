@@ -157,8 +157,8 @@ seed, P is the property's number, and t is the time; the list below the formulas
 
 **A worked example:** the up-down wiggle of the video at its start frame, with amplitude 1 (the video's amplitude is
 not known). This is `wiggle(12, 1)` on X Rotation (P = 10; one number, so i = 0) with seed 1 (S = 1), at frame 36 of
-a 23.976 timeline, so t = 36 x 1001 / 24000 = 1.5015 s. Then a = 1.526, b = 0.812 and c = 27.665, and the point is
-(c, b, a) = (27.665, 0.812, 1.526). The 2014 noise there is +0.629239, so the wiggle adds 0.629 to the rotation
+a 23.976 timeline, so t = 36 / 23.976 = 1.5015 s. Then a = 1.526, b = 0.812 and c = 27.665, and the point is
+(c, b, a) = (27.665, 0.812, 1.526). The 2014 noise there is +0.629230, so the wiggle adds 0.629 to the rotation
 ([`EXPECTED.md`](EXPECTED.md), step 1). One frame later, t grows by 1 / 23.976 s, and c grows by 0.5005: about half
 a cell for each frame. Only c changes; a and b stay the same in every frame.
 
@@ -223,9 +223,13 @@ which holds the whole application. If you have one of these versions, you can ch
 
 - **The 2026 version: the whole function, against the running program.** After Effects 2026 itself computed the
   values, and the rebuilt function predicts all 78 lines.
-- **The 2014 version: the noise only, from Adobe's own 2014 machine code.** The table, the factor 3.0 and the noise
+- **The 2014 version: the noise, from Adobe's own 2014 machine code.** The table, the factor 3.0 and the noise
   function ran in an emulator, and they agree with the rebuilt 2014 noise. The step from a property, a layer and a
-  time to a noise point (section 4) was not run for 2014; it is read from the 2014 code.
+  time to a noise point (section 4) was not run in CC 12.2.1; it is read from the 2014 code.
+- **Two older versions with the old noise: the whole function, against the running program (5 December 2026).**
+  After Effects CS6 11.0.4 and CS5.5 10.5 ran [`aftereffects/verify_wiggle.jsx`](../aftereffects/verify_wiggle.jsx),
+  and all 33 lines of each gave the numbers of the rebuilt 2014 function, also Anchor Point as property number 2
+  ([`VERIFY_2014.md`](VERIFY_2014.md), "Status").
 
 An earlier version of [`aftereffects/dump_wiggle.jsx`](../aftereffects/dump_wiggle.jsx) was run in After Effects 26.5 (2026); the published script
 has not been run yet ([`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md), section 4). It puts `wiggle()` on 39 properties (positions,
@@ -245,8 +249,12 @@ goes into the formula were wrong, and the program's own values corrected them:
 - **A 2D layer** leaves the third part of a property alone.
 - **Opacity** is kept inside 0 to 100 (and an Orientation inside one full turn).
 - **A frame of a 23.976 composition lasts 1 / 23.976 s.** The program reports that rate as 23.975998. (The tools
-  of steps 3 to 5 use 24000/1001 frames a second for "23.976". The two differ by one part in a million, which no
-  result here can see.)
+  of steps 3 to 5 use 24000/1001 frames a second for "23.976". The two differ by one part in a million. That moves
+  the values of [`EXPECTED.md`](EXPECTED.md), step 1, by up to 0.00005, so since 5 December 2026 that step, the
+  self-test of `tools/ae_wiggle.py` and `aftereffects/verify_wiggle.jsx` use 1 / 23.976 s. In the fits of the 240
+  frames it does not change the r of start frame 36 in the third decimal. The difference grows with the frame
+  number: start frame 98,242, 68 minutes later on the timeline, gives r 0.974 and 0.907 with 24000/1001 and 0.952
+  and 0.877 with 1 / 23.976.)
 
 It also settled four things that the code alone had left open: t is the time of the composition, also for a layer
 that starts later; `seedRandom(n)` makes the seed n; the effect is counted from 0 and its parameter from 1; and
@@ -261,14 +269,15 @@ not (RMS error 0.742 on the random points; the RMS error is the typical size of 
 gives 0). No Adobe application was run, and no Adobe file is in this repository; the audit's
 scripts read them from the reader's own copy ([`audit/Audit.md`](../audit/Audit.md), "What actually runs in the
 historical software"). This is evidence for the 2014 table, the factor 3.0 and the noise function, from Adobe's own
-code. It does not test the step from a property, a layer and a time to a noise point (section 4): for 2014 that step
-is read from the code, and it was measured in the 2026 program.
+code. It does not test the step from a property, a layer and a time to a noise point (section 4): for CC 12.2.1 that
+step is read from the code. It was measured in the 2026 program, and in CS6 and CS5.5, which have the old noise.
 
 ## 7. What is not known
 
 **In short:** two things are not yet tested. First, `wiggle()` has two parts. One part chooses where to read the
-noise, from the property, the layer and the time. The other part is the noise itself. For 2014, the noise was run
-from Adobe's own code (section 6), but the first part was only read in the code. Second, later versions kept the
+noise, from the property, the layer and the time. The other part is the noise itself. For CC 12.2.1, the noise was
+run from Adobe's own code (section 6), but the first part was only read in the code; in CS6 and CS5.5, older versions
+with the same noise, the whole function was run and matched. Second, later versions kept the
 old noise behind a hidden setting, until at least 2021. A user who knew its name could probably turn it on, but
 that was not tested.
 
@@ -279,8 +288,9 @@ below. It changes a name or a date limit, not the match.
 
 - **The 2014 version in the running application.** After Effects CC 12.2.1 was not run as an application. Its
   noise ran in an emulator (section 6). The step from a property, a layer and a time to a noise point, and the seed
-  routine, are read from the 2014 code only. The same step was measured in the 2026 program, and the 2014 code has
-  the same seven constants and the same seed routine (sections 4 and 6). The test is a run of the 2014 application with
+  routine, are read from the 2014 code. The same step was measured in the 2026 program, and in CS6 11.0.4 and CS5.5
+  10.5, which have the old noise: all 33 lines of each matched the rebuilt 2014 function. The 2014 code has the same
+  seven constants and the same seed routine (sections 4 and 6). The test is a run of the 2014 application with
   [`aftereffects/verify_wiggle.jsx`](../aftereffects/verify_wiggle.jsx), a script made for old versions. We ask
   anyone who still has such a version installed to make that run: [`VERIFY_2014.md`](VERIFY_2014.md) has the
   steps. Adobe's update installers of that time do not help on a computer without the program: the author tried

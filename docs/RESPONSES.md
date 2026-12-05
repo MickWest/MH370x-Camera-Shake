@@ -16,7 +16,7 @@ pyevwry on X, 29 November 2026: https://x.com/pyevwry/status/2127144371040506345
 
 **Two claims.** (a) The match is made by fitting the frequency. (b) Nobody ran the same test on other videos. The
 second paragraph names the noise result and Alex Boge's check of it, which used the satellite and the drone video.
-That is the grain result of the other repository, and the grain test on other videos is answered there:
+That is the grain result of the grain repository, and the grain test on other videos is answered there:
 https://github.com/MickWest/MH370-Noise-Generator/blob/main/docs/RESPONSES.md. This page answers the camera shake.
 
 **(a) The frequency does not make the match.** The frequency is one of several settings, and the frequency alone
@@ -31,8 +31,11 @@ gives no match:
   where the video begins. The two start frames on each side of 36 are left out of that count: they give the same
   wiggle shifted by one or two frames, so they are not independent rivals (they reach 0.41 at most; entry 3, (c)).
   Within that cycle only start frame 36 gives the match. Far beyond it some starts fit nearly as well, and the grain
-  of the same video decides: its frame offset, found first and by a different method in the other repository
-  (https://github.com/MickWest/MH370-Noise-Generator), is 36, and it does not fit those far starts.
+  of the same video decides: its frame offset, found first and by a different method in the grain repository
+  (https://github.com/MickWest/MH370-Noise-Generator), is 36, and it does not fit those far starts. (The two 36s are
+  one offset only if the grain layer starts at frame 0 of the timeline and runs at Animation Speed 1: the wiggle
+  counts the time of the timeline, and Add Grain the time of its own layer. That condition was not tested; the
+  README, "Why "36" again?".)
 - 12.1 Hz in place of 12 Hz gives 0.36.
 
 Nothing about the shape of the wiggle is fitted: it comes from a fixed table in Adobe's program code. For each
@@ -172,7 +175,7 @@ would have seen the drone's wiggles, and it did not see them.
 
 Five more military airborne sensor videos gave the same chance values: the two AARO "South Asia" videos, a video
 shown at the Senate hearing of 19 April 2023, the Mexican Air Force FLIR video of 2004, and the Navy "Gimbal"
-video. All rows are in the table above. The grain test on the same videos is in the other repository
+video. All rows are in the table above. The grain test on the same videos is in the grain repository
 (https://github.com/MickWest/MH370-Noise-Generator/blob/main/docs/RESPONSES.md).
 
 **"Gorgon Stare".** We have no public video that is known to come from a Gorgon Stare system (a multi-camera drone

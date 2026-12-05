@@ -29,7 +29,7 @@ Effects, with the noise that After Effects had before June 2014 (the [README](..
 `wiggle()` has two parts. One part chooses where to read the noise, from the property, the layer and the time. The
 other part is the noise itself. We know the first part from today's After Effects, which we ran, and from a reading
 of the 2014 program's machine code. We know the old noise from Adobe's own 2014 code, which ran in an emulator (a
-program that executes another program's machine code). **But nobody has run the 2014 program itself.** So one thing
+program that executes another program's machine code). **But nobody has run the 2014 program (CC 12.2.1) itself.** So one thing
 is read and not tested: that the 2014 program puts the two parts together as we say
 ([`ALGORITHM.md`](ALGORITHM.md), section 7). Two older versions, CS6 and CS5.5, have now run the script and put them
 together in that way ([status](#status)); CC 12.2.1 is still not run.
@@ -188,7 +188,8 @@ frame of 1/23.976 s, as After Effects counts it and as `tools/check_after_effect
 1001/24000 s, because the command line of `tools/ae_wiggle.py` uses that for any rate near 23.976 (so do its
 self-test and [`EXPECTED.md`](EXPECTED.md), step 1). The first run gave the values for 1/23.976 s. The old values
 differed from these by at most 0.00005; for example, the old noise on X Rotation was +0.629239 +0.437110 -0.103944
-+0.115804 -0.283781 +0.241251 -0.437059 -0.566815. Nothing else in this section changed.
++0.115804 -0.283781 +0.241251 -0.437059 -0.566815. Nothing else in this section changed. (Later on 5 December the
+tool, its self-test, `EXPECTED.md` and the script were changed to 1/23.976 s too: [`CHANGES.md`](../CHANGES.md).)
 
 1. **CC 12 (12.0 to 12.2.1):** the old numbers, on every line with `wiggle()`. The other lines of the file test what
    goes into the formula: other properties, other layers, a layer that starts later, `seedRandom()`, octaves and
@@ -259,12 +260,19 @@ may change the same setting; we have not used it.
   of the CS6 run to the last printed digit; only the line with the version and the time differs. That is what one
   function gives. It also means that the text alone cannot show which version made it; the sender has offered a
   picture of the run. Both texts are in [`aftereffects/runs/`](../aftereffects/runs/): the CS6 file as attached
-  to issue 5, and the CS5.5 text as sent in the e-mail.
+  to issue 5, and the CS5.5 text as sent in the e-mail. We gave the CS5.5 file its name, in the form that the
+  script uses for its own files. Both texts give the system as "Windows 7/64 6.2", where the senders gave Windows
+  10. That is probably how these old versions see Windows 10: Windows reports version 6.2 to programs made before
+  Windows 8.1. We have not checked this.
 - **The script** (version 2) was written for this request. Before 5 December 2026 it ran only against a stand-in
   for After Effects. There it runs to its end with and without the right to write files, and the checker reads the
   text of the file and of the window, also after the damage of an e-mail. In After Effects it has run twice: way 2
   ran to its end in CS6 11.0.4 on Windows, and the window showed the result; CS5.5 10.5 on Windows gave the whole
   text (the way was not stated). Way 1 (without the right to write files) is not known to have run in After
   Effects. If it fails in your version, the error message is what we need.
+- **The script, version 3** (5 December 2026): only the four values that the window compares for its verdict
+  changed. Version 2 had the values for a frame of 1001/24000 s. They were near enough for the old noise, but in a
+  version with the new noise (CC 2014 and later) the window would have said NEITHER. The values that the script
+  writes, and the checker, did not change.
 - **Related:** the list of all checks, with and without our tools, is in [`VERIFY.md`](VERIFY.md). How we handle
   reports is in [`CONTRIBUTING.md`](../CONTRIBUTING.md).

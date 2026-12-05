@@ -1173,9 +1173,12 @@ Each line of evidence is given apart, with its source and its limit.
 
 ### 6.1 What was executed and what was read
 
-**In short.** Only the 2014 noise routine was run. The part around it, which turns a property, a layer and a time
-into a noise point (here called the "wrapper"), was only read. The same kind of reading got four inputs wrong in the
-2026 code until After Effects 26.5 corrected them (section 4).
+**In short.** Of CC 12.2.1, only the noise routine was run. The part around it, which turns a property, a layer and
+a time into a noise point (here called the "wrapper"), was only read. The same kind of reading got four inputs wrong
+in the 2026 code until After Effects 26.5 corrected them (section 4). On 5 December 2026 two older versions with the
+old noise, CS6 11.0.4 and CS5.5 10.5, ran the whole function: all 33 lines of
+[`aftereffects/verify_wiggle.jsx`](../aftereffects/verify_wiggle.jsx) in each gave the numbers of the rebuilt 2014
+function ([`VERIFY_2014.md`](VERIFY_2014.md), "Status").
 
 - **Executed: only the noise routine** (`BEEp_Noise3`, with its table set-up), in a CPU emulator (a program that
   imitates a processor, so that the machine code can run without After Effects), called directly with points that
@@ -1390,18 +1393,22 @@ from the same wiggles as the fit of section 6.6, and the limits of the second we
 ### 6.9 What is not shown, and the open tests
 
 - **No run of After Effects CC 12.2.1.** Nobody ran the 2014 application or its expression engine. Only its noise
-  routine ran (section 6.1). *Test:* run `aftereffects/verify_wiggle.jsx` in CC 12.2.1
+  routine ran (section 6.1). Two older versions with the old noise did run the whole function, CS6 11.0.4 and CS5.5
+  10.5, and matched on all 33 lines ([`VERIFY_2014.md`](VERIFY_2014.md), "Status"). *Test:* run
+  `aftereffects/verify_wiggle.jsx` in CC 12.2.1
   ([`VERIFY_2014.md`](VERIFY_2014.md) is the request for that run, with the steps), or emulate the 2014 block
   0xebe23 to 0xebfe5 with stubbed inputs.
-- **The 2014 wrapper** is read from the 2014 code (section 3.3) and measured in the 2026 program only (section 4).
-  That index 0 of the layer list is the top layer is measured in 2026 and inferred for 2014. *Worst case:* the 2014
+- **The 2014 wrapper** is read from the 2014 code (section 3.3). It was measured in the 2026 program (section 4), and
+  in CS6 and CS5.5 (above), not in CC 12.2.1. That index 0 of the layer list is the top layer is measured in 2026 and
+  inferred for 2014. *Worst case:* the 2014
   wrapper differs from the reading. The match stays: the emulated routine gave the noise at the 480 points of the
   shake, and those values give the published fit (section 6.3). What can change is what rests on the wrapper: the
   names of the settings (property, layer, start frame), the choice of `wiggle()` among the six functions that call
   the noise (section 2.8), and the tie of start frame 36 to the grain (section 6.5).
 - **The time in 2014** is clamped to ±10,800 s and rounded to the layer's time scale (section 2.7, read). The time
-  scale that a 23.976 comp had in 2014 is not known. The Python uses the exact time. In 26.5 a frame of such a comp
-  lasts 1 / 23.976 s (measured); the tools use 24000/1001, which differs by one part in a million.
+  scale that a 23.976 comp had in CC 12.2.1 is not known. The Python uses the exact time. In 26.5, CS6 and CS5.5 a
+  frame of such a comp lasts 1 / 23.976 s (measured); the fit tools use 24000/1001, which differs by one part in a
+  million (`tools/ae_wiggle.py` uses 1 / 23.976 s since 5 December 2026).
 - **The published dump script has never been run** (section 4). *Test:* run it in After Effects 26.5.
 - **The emulator runs were all made by AI agents.** The audit ran each test once. Two outside replications ran the
   2014 noise in an emulator again with their own code: pull request 4, and ChatGPT in issue 3, on the Windows builds

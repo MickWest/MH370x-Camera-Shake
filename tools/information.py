@@ -244,8 +244,8 @@ def main():
     print("   Check, the tail: of the %d random wiggles of step 1b, each counted at its own rate, the largest should hold about"
           " %.1f bits; it holds %.1f up-down (%s) and %.1f left-right (%s)" % (
               n_tail, math.log2(n_tail), tail["up-down"][0], tail["up-down"][1], tail["left-right"][0], tail["left-right"][1]))
-    print("   The bound for all the searches, with the fewest n of any rate: chance reaches at most about r %.2f up-down and %.2f"
-          " left-right" % (res["up-down"]["positions"]["r_chance_all"], res["left-right"]["positions"]["r_chance_all"]))
+    print("   The limit for all the searches under this model, with the fewest n of any rate: chance reaches about r %.2f up-down"
+          " and %.2f left-right" % (res["up-down"]["positions"]["r_chance_all"], res["left-right"]["positions"]["r_chance_all"]))
 
     print("\n3. The match: each wiggle at start frame 36 (23.976 timeline), nothing fitted")
     for axis in ("up-down", "left-right"):
@@ -261,7 +261,7 @@ def main():
             dp, ds = res[axis]["positions"], res[axis]["steps"]
             print("   %-10s %s noise: r %.3f -> %.0f bits at its own rate (n %.0f), %.0f bits with the fewest n (%.0f)%s" % (
                 axis, version, dp["r_%s" % version], dp["bits_%s" % version], dp["n_own"], dp["bits_%s_fewest" % version], dp["n_fewest"],
-                ": %.0f bits more than all the searches can reach by chance, a chance of at most 2^-%.0f" % (
+                ": %.0f bits more than all the searches can reach by chance, a chance of about 2^-%.0f under this model" % (
                     dp["bits_2014_fewest"] - budget, dp["bits_2014_fewest"] - budget) if version == "2014" else ""))
             print("   %-10s %s noise, frame steps: r %.3f, but at this rate only %.0f independent samples: %.0f bits" % (
                 axis, version, ds["r_%s" % version], ds["n_own"], ds["bits_%s" % version]))

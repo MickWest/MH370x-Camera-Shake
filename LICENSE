@@ -26,9 +26,10 @@ EXCEPTIONS (not covered by the MIT License)
    scholarship, research, criticism and commentary, so that anyone can repeat the analysis on the exact file that it
    describes. This repository grants no rights in it.
 
-2. Material measured from frames of that video, and its frames shown in figures: the table data/measured_shake.csv,
-   the "measured" lines of the figures in docs/figures/, and the video frames in docs/figures/ae3d_drone_frames.png. They are included as fair use on the same terms as the video; the rest of each figure
-   is covered by the MIT License.
+2. Material measured from frames of that video, and its frames shown in figures: the tables data/measured_shake.csv
+   and data/zoom_curve.csv, the "measured" lines of the figures in docs/figures/, and the video frames in
+   docs/figures/ae3d_drone_frames.png. They are included as fair use on the same terms as the video; the rest of each
+   figure is covered by the MIT License.
 
 3. Quotations of other people's words (posts, forum messages, manuals, articles), wherever they appear. They belong
    to their authors and are quoted for criticism, commentary and research, with sources.

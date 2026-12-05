@@ -31,7 +31,7 @@ The six claims in plain words:
 | **S5** The version | The noise of the 2025 and 2026 programs fits at 0.57 and 0.70 only, and makes no odd-even step; the 2014 noise makes the measured one (0.61 against 0.58 px) | `python3 tools/fit_wiggle.py` | The same as S3 with the other gradient table |
 | **S6** The same start as the grain | The start frame of the shake, 36, is the frame offset of the video's grain | compare with the drone search of https://github.com/MickWest/MH370-Noise-Generator | - |
 
-**The best test that has not been done:** a render from After Effects CC 12.2.1 itself (or another version of 2014)
+**The best test that has not been done:** a render from After Effects CC 12.2.1 itself (or another CC 12 version)
 with `wiggle(12, a)` on the X Rotation of layer 2 and `wiggle(13, b)` on the Y Rotation of layer 3 (3D layers
 or a camera), in a 24 fps composition (and, to compare, a 23.976 one). Its picture must move as [`data/measured_shake.csv`](../data/measured_shake.csv) does from frame
 36 on. If you have such a version, a table of the two rotation values for frames 36 to 275 is enough.
@@ -41,11 +41,14 @@ version installed: the steps, and how to send the result. Adobe's update install
 to be there already: one of them did not work on a Mac with no After Effects on it. (The older
 [`aftereffects/dump_wiggle.jsx`](../aftereffects/dump_wiggle.jsx) is for today's versions.) The noise routine of
 that version has been run in a CPU emulator by the second AI audit ([`ALGORITHM.md`](ALGORITHM.md), section 6) and
-again by AI agents in two outside replications (the README, "Status"), but the application has not been run.
+again by AI agents in two outside replications (the README, "Status"), but the application has not been run. Two
+older versions with the old noise have: on 5 December 2026 After Effects CS6 11.0.4 and CS5.5 10.5 ran the script, and
+all 33 lines of each gave the numbers of the rebuilt 2014 function ([`VERIFY_2014.md`](VERIFY_2014.md), "Status").
 
 **The next best:** a person's own code, written from [`ALGORITHM.md`](ALGORITHM.md) alone, that gives the eight
 values of [`EXPECTED.md`](EXPECTED.md), step 1 (the values of `wiggle(12, 1)` on X Rotation with seed 1 at frames 36
-to 43 of a 23.976 fps timeline, for each version), and then the fit of S3 with that person's own measurement of S1.
+to 43 of a 23.976 fps timeline, where a frame lasts 1 / 23.976 s, for each version, to within
+0.000002), and then the fit of S3 with that person's own measurement of S1.
 Every check so far was made by AI agents.
 
 ## Report form

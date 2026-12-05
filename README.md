@@ -12,9 +12,10 @@ function, wrote the code and wrote the texts. Codex (OpenAI's AI) audited the wo
 repository was published: a second AI, not a person. The author ran After Effects 2026 for the check of the rebuilt
 function and made the decisions. Details: [Status](#status-who-made-this-and-who-checked-it) below.
 
-**A request:** nobody has run the After Effects of 2014 itself for this work. If you still have a version from
-2014 or earlier installed, one run of a small script does that check in about 10 minutes:
-[`docs/VERIFY_2014.md`](docs/VERIFY_2014.md).
+**A request:** two readers ran our test script in older versions of After Effects (CS6 and CS5.5), and both gave
+our numbers on every line. Nobody has yet run it in CC 12.2.1, the version of the video's time. If you still have a
+CC 12 (or another version from 2014 or earlier) installed, one run of a small script does that check in about 10
+minutes: [`docs/VERIFY_2014.md`](docs/VERIFY_2014.md).
 
 > **In memory of the 239 people aboard Malaysia Airlines Flight 370**, 227 passengers and 12 crew, lost on 8 March 2014
 > on their way from Kuala Lumpur to Beijing. Their families have waited more than twelve years for a full answer, and
@@ -82,8 +83,11 @@ wiggle alone gives 0.98 and 0.91, and in the search no unrelated setting gave mo
 a second, with the wiggle sampled a quarter of a frame late, fits a little better and predicts later frames two to
 three times better ("Which frame rate?" below). The "..." stands for the amplitude, which the video does not give.
 
-The rebuilt 2026 version gives the same numbers as After Effects 2026 itself in 78 of 78 tested cases. No After
-Effects of 2014 was run. A second AI audit (by Codex) ran the 2014 program's own noise routine in a CPU emulator (a
+The rebuilt 2026 version gives the same numbers as After Effects 2026 itself in 78 of 78 tested cases. After
+Effects CC 12.2.1, the version of the video's time, was not run. Two older versions with the old noise ran our test
+script, CS6 11.0.4 and CS5.5 10.5, and all 33 lines of each gave the numbers of the rebuilt 2014 function, also the
+two lines with the settings of the video ([`docs/VERIFY_2014.md`](docs/VERIFY_2014.md), "Status"). A second
+AI audit (by Codex) ran the 2014 program's own noise routine in a CPU emulator (a
 program that runs another program's machine code without the application), and it agrees with our rebuilt 2014
 noise. So the 2014 noise was checked against Adobe's own code, not only against our reading of it.
 
@@ -94,11 +98,12 @@ Two more things come with it:
   frames comes from the 2014 table. Adobe announced the change on 1 April 2014, and the rebuilt 2014 function has
   the negative bias that Adobe's notice describes ("Why does the version matter?" below). The new version, CC 2014,
   was released on 18 June 2014, six days after the video was posted.
-- **The grain gives the same start.** The other repository on these videos,
-  https://github.com/MickWest/MH370-Noise-Generator, found that the video's grain is the output of After Effects'
-  Add Grain, with its frame counter 36 frames ahead of the video. That 36 was known before the shake search, and the
-  same AI agents did both. Within one cycle of the noise, the shake alone picks start frame 36 of about 8,000;
-  beyond that cycle, the grain decides.
+- **The grain gives the same start.** The grain repository on these videos,
+  [MH370-Noise-Generator](https://github.com/MickWest/MH370-Noise-Generator), found that the video's grain is the
+  output of the Add Grain noise generator (in After Effects and other programs), with its frame counter 36 frames
+  ahead of the video. That 36 was known before the shake search, and the same AI agents did both. Within one cycle of
+  the noise, the shake alone picks start frame 36 of about 8,000; beyond that cycle, the grain decides. The two 36s
+  are one offset only if the grain layer starts at frame 0 of the timeline ("Why "36" again?" below).
 
 **What this means.** A camera shake was added to the published drone video with two `wiggle()` expressions of
 After Effects' expression engine, with its noise of before CC 2014. Grain was added too; the second AI audit found
@@ -109,7 +114,7 @@ second, the same wiggles are found in later windows up to frame 1319. This repos
 video or what the picture under the shake was, and it says nothing about what happened to MH370.
 
 **What this adds.** Earlier work showed that the drone video is a composite: its portal is a stock explosion
-effect, and the airliner of one frame is pasted from another (see the other repository and its Timeline). This
+effect, and the airliner of one frame is pasted from another (see the grain repository and its Timeline). This
 shows that the camera shake, which makes the picture look like a real sensor, is software too.
 
 ![The measured shake and the two wiggles](docs/figures/wiggle_fit.png)
@@ -145,12 +150,12 @@ answer:
   nothing to do with `wiggle()`, the chance that our searches would find a match this good is about **1 in
   10<sup>47</sup>** up-down (roughly as unlikely as 157 heads in a row) and about **1 in 10<sup>23</sup>** left-right.
   These are figures of a model of chance, not bounds (Details: what the odds mean). Later frames of the video, which
-  no search saw, add their own: about **1 in 10<sup>23</sup>** up-down and **1 in 10<sup>15</sup>** left-right (79 and
+  no search saw, add their own: about **1 in 10<sup>24</sup>** up-down and **1 in 10<sup>16</sup>** left-right (79 and
   52 bits), if those windows are independent of each other, which is not checked. (Corrected on 2 December 2026: this
   bullet said "the chance that the match is luck is at most about", and it added the later windows of both directions
   into one figure, 1 in 10<sup>39</sup>; [`CHANGES.md`](CHANGES.md).)
 - **One start frame of about 8,000 fits, and it is 36,** the start that the grain of the video had already given
-  (the other repository).
+  (the grain repository, MH370-Noise-Generator).
 
 Here each wiggle is compared alone, with nothing fitted: r = 0.98 up-down and 0.91 left-right. The headline 0.99 and
 0.94 also fit two sizes and a slow drift for each direction.
@@ -276,8 +281,10 @@ It does not show:
 
 - **Who made the video.**
 - **What the picture under the shake was:** a computer-made scene, real footage, or a mix. A wiggle moves whatever
-  it is applied to. Other evidence addresses the scene (the stock explosion and the pasted airliner; see the other
-  repository and its Timeline). A test that could decide part of this was proposed: measure the zoom of the
+  it is applied to. Other evidence addresses the scene: the stock explosion and the pasted airliner (the grain
+  repository, https://github.com/MickWest/MH370-Noise-Generator, and its Timeline), and part of the distant clouds,
+  which is a stock photo that was online in 2010 (https://github.com/MickWest/MH370x-Drone-Clouds). A test that could
+  decide part of this was proposed: measure the zoom of the
   scene in each window and compare the size of the wiggle in pixels with it. One angle of wiggle for the whole clip
   would put the shake on the timeline's own camera, under its zoom; one pixel size across zoom changes would mean
   that a finished picture was shaken ([`docs/METHOD.md`](docs/METHOD.md), section 5). Since done in part: the
@@ -305,12 +312,15 @@ It does not show:
   replays repeat frames 1242-1284 and 1263-1288, each frame exactly 5 or 20 times, with the grain of the frame that
   they repeat, and the close-ups are enlargements of earlier frames (its `docs/ENDING.md`). We have not checked these
   results.
-- **A run of the 2014 program.** No 2014 program was run as an application. So for 2014 the step from a property, a
-  layer and a time to a noise point is read from the code, not tested; the noise itself was run in an emulator
+- **A run of CC 12.2.1.** The After Effects of the video's time was not run. Two older versions with the old noise
+  ran our test script, CS6 11.0.4 and CS5.5 10.5, and all 33 lines of each gave the numbers of the rebuilt 2014
+  function, also the two lines with the settings of the video (+0.976 and -0.912 against the shake). So the step
+  from a property, a layer and a time to a noise point, which we had read in the 2014 code, held in those two
+  versions. For CC 12.2.1 it is still read from the code, not tested; the noise itself was run in an emulator
   (above). If that reading is wrong, the match stays, because the noise numbers at the 480 points of the shake are
   Adobe's own. What can change is what we say made them: which property, layer and start frame, and that the
-  function is `wiggle()` ([`docs/ALGORITHM.md`](docs/ALGORITHM.md), section 7). We ask anyone with an old version
-  to make that run: [`docs/VERIFY_2014.md`](docs/VERIFY_2014.md) has the steps and the script.
+  function is `wiggle()` ([`docs/ALGORITHM.md`](docs/ALGORITHM.md), section 7). We ask anyone with a CC 12 to make
+  that run: [`docs/VERIFY_2014.md`](docs/VERIFY_2014.md) has the steps and the script.
 - **The satellite video.** It was not tested here, so whether one timeline made both videos is open.
 - **Anything about the fate of MH370.**
 
@@ -319,7 +329,8 @@ It does not show:
 What this section shows: if the shake is the wiggle, then taking the wiggle out must hold the scene still. In most of
 the clip, it does.
 
-Because the shake is known number for number, it can be taken out again. [`docs/STABILIZE.md`](docs/STABILIZE.md)
+Because the shake is known frame by frame (with its sizes, a drift and the clock fitted), it can be taken out again.
+[`docs/STABILIZE.md`](docs/STABILIZE.md)
 moves each of frames 0-1488 (the first 62 s) back by the wiggle's offset times the camera's zoom, which is measured on
 the airliner. The zoom is how much the view is magnified: the video zooms in and out, so one unit of the wiggle moves
 a close view by more pixels than a wide one. With the wiggle's shape fixed and only a scale fitted, the airliner's
@@ -394,8 +405,10 @@ Four things tie the rebuilt 2014 function to the 2014 program:
   (next question).
 - It also predicts a step between odd and even frames of the measured shake (0.61 px predicted, 0.58 px measured).
 
-What has not been done is to run After Effects CC 12.2.1 itself. That needs someone who still has such a version
-installed: Adobe's update installer of 2014 did not work on a Mac with no After Effects on it. The script
+What has not been done is to run After Effects CC 12.2.1 itself. Two older versions with the old noise, CS6 11.0.4
+and CS5.5 10.5, ran the test script and gave the numbers of the rebuilt 2014 function on all 33 lines. A run of CC
+12.2.1 needs someone who still has such a version installed: Adobe's update installer of 2014 did not work on a Mac
+with no After Effects on it. The script
 [`aftereffects/verify_wiggle.jsx`](aftereffects/verify_wiggle.jsx) is the test, and
 [`docs/VERIFY_2014.md`](docs/VERIFY_2014.md) asks for that run and gives the steps. Every step of the
 reading, with short fragments of the machine code (hex, disassembly, C++ and the matching Python):
@@ -517,6 +530,11 @@ noise the shake alone picks it; beyond that cycle the grain decides (see "How st
 did both searches, so this is not a check by a second team. The first frame of the published video is frame 36 of
 the timeline that held the wiggles. (After Effects counts the time of a wiggle from the start of the timeline, also
 for a layer that starts later; that was measured. What a timeline nested in another one does was not tested.)
+The two 36s are counted in different times. The wiggle reads the time of the timeline (the composition). Add Grain
+counts its frames in the time of its own layer: F = floor(Animation Speed x layer time in frames) (the grain
+repository's [`docs/ALGORITHM.md`](https://github.com/MickWest/MH370-Noise-Generator/blob/main/docs/ALGORITHM.md)).
+So they are one offset only if the grain layer starts at frame 0 of the timeline and runs at Animation Speed 1, the
+default. That condition was not tested.
 
 **Who checked this?** See "Status" below.
 
@@ -602,6 +620,7 @@ command fits on frames 0-119.
 ```bash
 python3 tools/fit_wiggle.py
 python3 tools/whole_clip.py
+python3 tools/information.py     # the count of information (docs/INFORMATION.md; about 1 minute)
 ```
 
 **Step 4. A small search, a hold-out, the hold-out block test, the planted control and seed 0** (about 1 minute).
@@ -614,6 +633,7 @@ python3 tools/search_wiggle.py --frames 0-119         # the search with half of 
 python3 tools/holdout_blocks.py                       # frames 120-239 in pieces, with no model of chance (20 seconds)
 python3 tools/search_wiggle.py --plant --seeds 1-40   # a known wiggle that the search must find
 python3 tools/search_wiggle.py --seeds 0-0 --props all  # the top layer (seed 0), which the other searches leave out
+python3 tools/test_other_video.py --drone             # the measure of the other-video test must find the wiggles here
 ```
 
 **Step 5. The full searches** (about 20 minutes each on one core; the tool uses up to 4):
@@ -625,9 +645,9 @@ python3 tools/search_wiggle.py --props position,anchor --seeds 1-300 --out out/s
 ```
 
 **Step 6. Compare.** Our numbers are in [`docs/EXPECTED.md`](docs/EXPECTED.md); to work blind, read it only after your own run.
-`python3 tools/compare_expected.py out/` checks the outputs in `out/`. [`tools/run.sh`](tools/run.sh) also saves what steps 1
-and 2 print, which the comparison needs; if you typed the commands by hand, those rows say NOT RUN. [`docs/VERIFY.md`](docs/VERIFY.md)
-has the claims one by one, with a check for each that does not need our tools.
+`python3 tools/compare_expected.py out/` checks the outputs in `out/`. [`tools/run.sh`](tools/run.sh) also saves what
+the tools of steps 1 to 4 print, which the comparison reads for several rows; if you typed the commands by hand,
+those rows say NOT RUN. [`docs/VERIFY.md`](docs/VERIFY.md) has the claims one by one, with a check for each that does not need our tools.
 
 **The check against After Effects itself.** [`aftereffects/wiggle_dump.txt`](aftereffects/wiggle_dump.txt) holds the values that After Effects
 26.5 (2026) gave on 29 November 2026 for 39 expressions, in each of its two expression engines: positions,
@@ -649,7 +669,8 @@ the 2014 version shares. It cannot check the 2014 noise table.
 
 ## Status: who made this, and who checked it
 
-**Author:** Mick West, Metabunk (https://www.metabunk.org). **Status: draft. No person outside the work has checked it.**
+**Author:** Mick West, Metabunk (https://www.metabunk.org). **Status: draft. No person outside the work has checked the
+analysis; two readers have run one test script in old versions of After Effects (below).**
 
 Most of the analysis, code, figures and text were produced by AI coding agents, directed by the author:
 
@@ -697,6 +718,11 @@ Most of the analysis, code, figures and text were produced by AI coding agents, 
 - **Claude**, as two agents with web search and a third that assembled their reports, wrote
   [`docs/AFTER_EFFECTS_3D_2014.md`](docs/AFTER_EFFECTS_3D_2014.md) (30 November 2026); it downloaded and viewed each
   archived image before use.
+- **Two readers** ran [`aftereffects/verify_wiggle.jsx`](aftereffects/verify_wiggle.jsx) in old versions of After
+  Effects, both reaching us on 5 December 2026: CS6 11.0.4 (one who asked not to be named,
+  [issue 5](https://github.com/MickWest/MH370x-Camera-Shake/issues/5)) and CS5.5 10.5 (Blue Gold Armory, by e-mail).
+  All 33 lines of each gave the numbers of the rebuilt 2014 function. A file cannot show which program made it, and
+  we did not check the versions ([`docs/VERIFY_2014.md`](docs/VERIFY_2014.md), "Status").
 - **The author** asked the question (is the camera shake an After Effects effect, and can it be reproduced?),
   found the After Effects update installer of January 2014 on Adobe's own server (by the link on MacUpdate's list
   of old versions) and downloaded it when the first fit, made with today's version, explained less than half of the
@@ -710,7 +736,9 @@ changed.
 The rebuilt 2026 version agrees with After Effects 2026 itself (78 of 78 tested cases). The first comparison
 matched 2 of 78: that test corrected four of our readings, the most important being that the seed is the layer
 number minus 1, not the layer number ([`CHANGES.md`](CHANGES.md)). The 2014 noise table was compared with Adobe's own 2014
-noise routine run in a CPU emulator (by the second AI audit), not with a running After Effects of 2014. No person
+noise routine run in a CPU emulator (by the second AI audit). CS6 11.0.4 and CS5.5 10.5, older versions with the same
+noise, ran our test script and gave the numbers of the rebuilt 2014 function on all 33 lines; CC 12.2.1, the version
+of the video's time, has not been run. No person
 has yet repeated the measurements by hand: the two outside replications above repeated them with their own code,
 written by AI agents that their authors directed.
 [`docs/VERIFY.md`](docs/VERIFY.md) asks for exactly that, and [`CONTRIBUTING.md`](CONTRIBUTING.md) says how to report it.
@@ -724,7 +752,7 @@ written by AI agents that their authors directed.
 | 12 Jun 2014 | "RegicideAnon" posts the drone video on YouTube |
 | 18 Jun 2014 | Adobe releases After Effects CC 2014 (13.0), with the new noise |
 | 7 Jan 2019 | The Wayback Machine captures the drone video (YouTube's re-encode of 2016), the copy used here |
-| 28 Nov 2026 | The grain of the video is traced to Add Grain, with a frame offset of 36 (the other repository) |
+| 28 Nov 2026 | The grain of the video is traced to Add Grain, with a frame offset of 36 (the grain repository, MH370-Noise-Generator) |
 | 29 Nov 2026 | The shake is measured; `wiggle()` is read from After Effects 2026 and fits in part; the 2014 installer, downloaded that day from Adobe's server, is read and the fit is nearly complete; the rebuilt function is checked against After Effects 26.5; this repository; the second AI audit (Codex) and its corrections; the test on other videos |
 | 30 Nov 2026 | Two AI reviews (a reporter role and AgentAshton); the wiggle is found up to frame 1319 with the better clock; the rebuilt 2014 function is tested against Adobe's notice |
 | 1 Dec 2026 | Two outside replications with AI agents and their own code: pull request 4 (merged on 2 December) and issue 3 (Alex Boge); both find the same two settings |

@@ -3,6 +3,60 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-05, third: a review against the case and the other two repositories
+
+- **Why.** A Claude agent reviewed this repository against the case notes and the two other repositories on these
+  videos ([MH370-Noise-Generator](https://github.com/MickWest/MH370-Noise-Generator), the grain, and
+  [MH370x-Drone-Clouds](https://github.com/MickWest/MH370x-Drone-Clouds), the clouds). It found pages that the two
+  runs of today had left behind, one script fault, and smaller points.
+- **Corrected: the runs in CS6 and CS5.5 were missing from most pages.** The README,
+  [`docs/ALGORITHM.md`](docs/ALGORITHM.md), [`docs/METHOD.md`](docs/METHOD.md), [`docs/VERIFY.md`](docs/VERIFY.md) and
+  [`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md) still said that the step from a property, a layer and a
+  time to a noise point was "not tested" for 2014, or "measured in the 2026 program only". They now say that it ran
+  and matched in CS6 11.0.4 and CS5.5 10.5, and that CC 12.2.1 is still not run. The README's Status lists the two
+  readers.
+- **Corrected: one frame time everywhere for step 1.** [`tools/ae_wiggle.py`](tools/ae_wiggle.py), its self-test and
+  [`docs/EXPECTED.md`](docs/EXPECTED.md) (step 1) used a frame of 1001/24000 s; After Effects uses 1/23.976 s. They
+  now use 1/23.976 s, and step 1 gives its values for that, with a tolerance (0.000002). The worked example of
+  [`docs/ALGORITHM.md`](docs/ALGORITHM.md) now gives +0.629230 (it gave +0.629239). ALGORITHM said that the difference
+  was one "which no result here can see". It moves step 1 in the fifth decimal, and at start frame 98,242 it moves r
+  from 0.974 and 0.907 to 0.952 and 0.877; the page now says so. The fit tools still use 24000/1001, so no number of
+  steps 2 to 5 changed: the quick run gives the same result files (apart from run times and the wording below). A
+  trial with 1/23.976 in the fits changed no r of start frame 36 in frames 0-239 in the third decimal.
+- **Corrected: [`aftereffects/verify_wiggle.jsx`](aftereffects/verify_wiggle.jsx), version 3.** Its window compares
+  four values to choose OLD noise, NEW noise or NEITHER. Version 2 had the values for 1001/24000 s. The old noise
+  passed (0.000019 against a limit of 0.00002), but the second new value was 0.000027 off, so a version with the new
+  noise (CC 2014 and later) would have shown NEITHER. Only those four values changed; the values that the script
+  writes, and the checker, did not.
+- **Corrected: "number for number"** was still in [`docs/STABILIZE.md`](docs/STABILIZE.md) and in the README's section
+  on the stabilized video, though it was withdrawn on 30 November. Both now say "frame by frame", with the sizes, a
+  drift and the clock fitted.
+- **Corrected: the grain.** The README and [`docs/METHOD.md`](docs/METHOD.md) said that the grain "is the output of
+  After Effects' Add Grain". The grain repository shows the Add Grain noise generator, which is in After Effects and
+  other programs; the pages now say that.
+- **Added: a condition on the two 36s.** The wiggle counts the time of the timeline; Add Grain counts the time of its
+  own layer (the grain repository's `docs/ALGORITHM.md`). So the two 36s are one offset only if the grain layer starts
+  at frame 0 of the timeline and runs at Animation Speed 1, the default. That was not tested. The README ("Why "36"
+  again?"), [`docs/METHOD.md`](docs/METHOD.md) and [`docs/RESPONSES.md`](docs/RESPONSES.md) now say so.
+- **Changed: "the other repository"** now names the repository that is meant, and the README's list of other evidence
+  on the scene adds the clouds: part of the distant clouds is a stock photo that was online in 2010
+  ([MH370x-Drone-Clouds](https://github.com/MickWest/MH370x-Drone-Clouds)).
+- **Changed: [`docs/STABILIZE.md`](docs/STABILIZE.md)** said that the version with the grain removed "is in the grain
+  repository". The grain removal is there; the grain-free stabilized video is on this page. The entry of 30 November
+  (night) below says the same as the old page; it is not changed.
+- **Changed: smaller points.** [`tools/information.py`](tools/information.py) printed "a chance of at most 2^-157" and
+  "2^-78", which the entry of 2 December corrected in the texts; it now prints "about ... under this model". The
+  README's odds for the later windows are now rounded to the nearest power of ten, as the others are: 79 bits is about
+  1 in 10<sup>24</sup> (it said 10<sup>23</sup>), 52 bits about 1 in 10<sup>16</sup> (it said 10<sup>15</sup>).
+  [`docs/METHOD.md`](docs/METHOD.md) gave pull request 4's results as "r 0.986 and 0.997" with no direction, in the
+  reverse of this repository's order; it now gives 0.997 up-down and 0.986 left-right. METHOD now says which search
+  "the first search" is (step 9). The README's steps by hand now include `tools/information.py` and
+  `tools/test_other_video.py --drone`, which the comparison reads. [`docs/VERIFY_2014.md`](docs/VERIFY_2014.md) says
+  that the run texts give the system as "Windows 7/64 6.2" (probably how these old versions see Windows 10; not
+  checked), and that we named the CS5.5 file. [`LICENSE`](LICENSE), exception 2, now also names
+  [`data/zoom_curve.csv`](data/zoom_curve.csv), which is measured from the video.
+- **Not changed:** any result. CC 12.2.1 is still not run.
+
 ## 2026-12-05, second: a second run, in After Effects CS5.5
 
 - **Why.** Blue Gold Armory (@BlueGoldArmory on X) ran [`aftereffects/verify_wiggle.jsx`](aftereffects/verify_wiggle.jsx)
