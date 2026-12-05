@@ -3,6 +3,30 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-05: the first run in an After Effects from before June 2014
+
+- **Why.** A reader, who asked not to be named, ran [`aftereffects/verify_wiggle.jsx`](aftereffects/verify_wiggle.jsx)
+  in After Effects CS6 11.0.4.2 on Windows 10 and sent the file that it wrote
+  ([issue 5](https://github.com/MickWest/MH370x-Camera-Shake/issues/5)).
+- **Result.** [`tools/check_after_effects.py`](tools/check_after_effects.py) `--version both` reads the file: all 33
+  lines give the numbers of the rebuilt 2014 function (largest difference 5e-10; the file prints 9 decimals). With
+  the 2026 function, 28 of the 33 lines do not match; the 5 that do print only the time. The two lines with the
+  settings of the video correlate with the measured shake at +0.976 and -0.912. So this version has the old noise,
+  and it puts the inputs together as we read them in the 2014 code, also Anchor Point as property number 2, which
+  we had read only in the code.
+- **Still open.** CC 12.2.1, the version that we read, has not run; CS6 is older. We did not check the reader's
+  version or system, and a file cannot show which program made it.
+- **Corrected: the table of expected values in [`docs/VERIFY_2014.md`](docs/VERIFY_2014.md).** It was made with a
+  frame of 1001/24000 s, because the command line of [`tools/ae_wiggle.py`](tools/ae_wiggle.py) uses that for any
+  rate near 23.976. After Effects uses 1/23.976 s (the dump of version 26.5 of 29 November showed it, and the
+  checker uses it). So the first result differed from the table in the fifth decimal (at most 0.00005). The table
+  now gives the values for 1/23.976 s, and the page says what it gave before. The expectations in words did not
+  change. `tools/ae_wiggle.py`, its self-test and [`docs/EXPECTED.md`](docs/EXPECTED.md) (step 1) still use
+  1001/24000 s; a change there changes values that GitHub's checks compare, so it is not part of this change.
+- **Changed: [`docs/VERIFY_2014.md`](docs/VERIFY_2014.md)**: the summary at the top, the CS6 row of "Which versions
+  help", and the status (this run; the script has run once in After Effects, with the setting; without it, not yet).
+- **Not changed:** any result. The README and the other pages still ask for a run of CC 12.2.1, which is still open.
+
 ## 2026-12-04, fourth: the script runs without the right to write files
 
 - **Why.** The script needed the setting "Allow Scripts to Write Files and Access Network". Mick West said that

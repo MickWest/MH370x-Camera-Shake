@@ -1,9 +1,12 @@
 # A request: run one script in an old After Effects
 
 **In short.** If you still have a version of Adobe After Effects from 2014 or earlier installed (CC 12 or CS6, for
-example), you can do the one check of this work that nobody has done. Run one small script, which takes a few
+example), you can do the one check of this work that is still open. Run one small script, which takes a few
 seconds, and send us the text that it shows. A result that disagrees with ours is as welcome as one that
 agrees.
+
+**One run has reached us** (CS6 11.0.4 on Windows, 5 December 2026). It gives our numbers on every line
+([status](#status)). A run of CC 12, the version of the video's time, is the one that we still need most.
 
 - **Time:** about 10 minutes.
 - **You need:** After Effects in a version before CC 2014 (before 18 June 2014), **already installed**, on a Mac or
@@ -27,7 +30,8 @@ other part is the noise itself. We know the first part from today's After Effect
 of the 2014 program's machine code. We know the old noise from Adobe's own 2014 code, which ran in an emulator (a
 program that executes another program's machine code). **But nobody has run the 2014 program itself.** So one thing
 is read and not tested: that the 2014 program puts the two parts together as we say
-([`ALGORITHM.md`](ALGORITHM.md), section 7).
+([`ALGORITHM.md`](ALGORITHM.md), section 7). An older version, CS6, has now run the script and puts them together
+in that way ([status](#status)); CC 12.2.1 is still not run.
 
 A run of this script in an old After Effects tests exactly that, with Adobe's own program, number by number.
 
@@ -41,7 +45,7 @@ video. If the old program gives other numbers for these settings, we will say so
 | Your version | What the run tests |
 |---|---|
 | **CC 12** (12.0 to 12.2.1, June 2013 to early 2014). Best: **12.2.1**, the version that we read | The request above: the whole function in the program of the video's time |
-| **CS6** (11.x) and earlier | The same, for an older version. We expect the old noise, but we read nothing of these versions ourselves |
+| **CS6** (11.x) and earlier | The same, for an older version. One run of CS6 11.0.4 on Windows gave the old noise on every line ([status](#status)). A run on a Mac or of another version still helps |
 | **CC 2014 (13.0) to 17.6** (2014 to early 2021) | The new noise, and the [hidden switch](#a-second-check-the-hidden-switch-versions-130-to-176) for the old one |
 | 17.7 and later | Nothing new: version 26.5 was run, and it gives the new noise. A run is still welcome as a check of the script |
 
@@ -172,12 +176,18 @@ We write this before any result, so that a result can be read against it.
 
 | Noise | X Rotation of layer 2 | Y Rotation of layer 3 |
 |---|---|---|
-| Old (2014) | +0.629239 +0.437110 -0.103944 +0.115804 -0.283781 +0.241251 -0.437059 -0.566815 | +0.134808 -0.297272 +0.397674 +0.709596 +0.097085 -0.119639 -0.921980 -0.216757 |
-| New (2026) | -0.878539 -0.403692 -0.018406 -0.124754 -0.014044 -0.403201 +0.182142 +0.357871 | -0.341132 -0.009632 -0.684896 -0.309795 +0.125353 +0.356805 +1.108736 +0.624714 |
+| Old (2014) | +0.629230 +0.437091 -0.103951 +0.115796 -0.283785 +0.241261 -0.437105 -0.566776 | +0.134800 -0.297265 +0.397701 +0.709587 +0.097062 -0.119669 -0.921983 -0.216736 |
+| New (2026) | -0.878535 -0.403665 -0.018409 -0.124745 -0.014052 -0.403203 +0.182181 +0.357824 | -0.341135 -0.009622 -0.684919 -0.309754 +0.125348 +0.356849 +1.108734 +0.624687 |
 
 The window shows these eight values for each of the two. In the text they are the 37th to 44th value of the first
-two properties. The numbers come from
-`python3 tools/ae_wiggle.py` ([`EXPECTED.md`](EXPECTED.md), step 1, has the first column).
+two properties. The numbers come from the rebuilt functions of [`tools/ae_wiggle.py`](../tools/ae_wiggle.py), with a
+frame of 1/23.976 s, as After Effects counts it and as `tools/check_after_effects.py` reads it.
+
+**Corrected on 5 December 2026, after the first result.** The table first gave the values for a frame of
+1001/24000 s, because the command line of `tools/ae_wiggle.py` uses that for any rate near 23.976 (so do its
+self-test and [`EXPECTED.md`](EXPECTED.md), step 1). The first run gave the values for 1/23.976 s. The old values
+differed from these by at most 0.00005; for example, the old noise on X Rotation was +0.629239 +0.437110 -0.103944
++0.115804 -0.283781 +0.241251 -0.437059 -0.566815. Nothing else in this section changed.
 
 1. **CC 12 (12.0 to 12.2.1):** the old numbers, on every line with `wiggle()`. The other lines of the file test what
    goes into the formula: other properties, other layers, a layer that starts later, `seedRandom()`, octaves and
@@ -232,9 +242,19 @@ may change the same setting; we have not used it.
 - **4 December 2026:** the request is open. No run of an old version has reached us.
 - **4 December 2026, later:** the author ran the Mac update installer of 12.2.1 on an old Mac with no After Effects
   on it. It did not work. The request is now for people who have an old version installed already.
-- **The script** (version 2) was written for this request and was run only against a stand-in for After Effects.
-  There it runs to its end with and without the right to write files, and the checker reads the text of the file
-  and of the window, also after the damage of an e-mail. It has not yet run in After Effects itself, and the
-  window is the part that we could test least. If it fails in your version, the error message is what we need.
+- **5 December 2026:** the first run, by a reader who asked not to be named
+  ([issue 5](https://github.com/MickWest/MH370x-Camera-Shake/issues/5)): After Effects CS6 11.0.4.2 on Windows 10,
+  with the setting (way 2). The window said "OLD noise". `tools/check_after_effects.py --version both` reads the
+  file: all 33 lines give the numbers of the rebuilt 2014 function (largest difference 5e-10; the file prints 9
+  decimals). With the 2026 function, 28 of the 33 lines do not match; the 5 that do print only the time. The two
+  lines with the settings of the video correlate with the measured shake at +0.976 and -0.912. So CS6 has the old
+  noise, and it puts the inputs together as we read them in the 2014 code, also Anchor Point as property number
+  2, which we had read only in the code. We did not check the version or the system, and a file cannot show which
+  program made it. A run of CC 12.2.1 is still open.
+- **The script** (version 2) was written for this request. Before 5 December 2026 it ran only against a stand-in
+  for After Effects. There it runs to its end with and without the right to write files, and the checker reads the
+  text of the file and of the window, also after the damage of an e-mail. In After Effects it has run once: way 2
+  ran to its end in CS6 11.0.4 on Windows, and the window showed the result. Way 1 (without the right to write
+  files) has not yet run in After Effects. If it fails in your version, the error message is what we need.
 - **Related:** the list of all checks, with and without our tools, is in [`VERIFY.md`](VERIFY.md). How we handle
   reports is in [`CONTRIBUTING.md`](../CONTRIBUTING.md).
