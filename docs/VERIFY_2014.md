@@ -5,8 +5,9 @@ example), you can do the one check of this work that is still open. Run one smal
 seconds, and send us the text that it shows. A result that disagrees with ours is as welcome as one that
 agrees.
 
-**One run has reached us** (CS6 11.0.4 on Windows, 5 December 2026). It gives our numbers on every line
-([status](#status)). A run of CC 12, the version of the video's time, is the one that we still need most.
+**Two runs have reached us** (CS6 11.0.4 and CS5.5 10.5, both on Windows, 5 December 2026). Both give our numbers
+on every line ([status](#status)). A run of CC 12, the version of the video's time, is the one that we still need
+most.
 
 - **Time:** about 10 minutes.
 - **You need:** After Effects in a version before CC 2014 (before 18 June 2014), **already installed**, on a Mac or
@@ -30,8 +31,8 @@ other part is the noise itself. We know the first part from today's After Effect
 of the 2014 program's machine code. We know the old noise from Adobe's own 2014 code, which ran in an emulator (a
 program that executes another program's machine code). **But nobody has run the 2014 program itself.** So one thing
 is read and not tested: that the 2014 program puts the two parts together as we say
-([`ALGORITHM.md`](ALGORITHM.md), section 7). An older version, CS6, has now run the script and puts them together
-in that way ([status](#status)); CC 12.2.1 is still not run.
+([`ALGORITHM.md`](ALGORITHM.md), section 7). Two older versions, CS6 and CS5.5, have now run the script and put them
+together in that way ([status](#status)); CC 12.2.1 is still not run.
 
 A run of this script in an old After Effects tests exactly that, with Adobe's own program, number by number.
 
@@ -45,7 +46,7 @@ video. If the old program gives other numbers for these settings, we will say so
 | Your version | What the run tests |
 |---|---|
 | **CC 12** (12.0 to 12.2.1, June 2013 to early 2014). Best: **12.2.1**, the version that we read | The request above: the whole function in the program of the video's time |
-| **CS6** (11.x) and earlier | The same, for an older version. One run of CS6 11.0.4 on Windows gave the old noise on every line ([status](#status)). A run on a Mac or of another version still helps |
+| **CS6** (11.x) and earlier | The same, for an older version. Runs of CS6 11.0.4 and CS5.5 10.5, both on Windows, gave the old noise on every line ([status](#status)). A run on a Mac or of another version still helps |
 | **CC 2014 (13.0) to 17.6** (2014 to early 2021) | The new noise, and the [hidden switch](#a-second-check-the-hidden-switch-versions-130-to-176) for the old one |
 | 17.7 and later | Nothing new: version 26.5 was run, and it gives the new noise. A run is still welcome as a check of the script |
 
@@ -251,10 +252,19 @@ may change the same setting; we have not used it.
   noise, and it puts the inputs together as we read them in the 2014 code, also Anchor Point as property number
   2, which we had read only in the code. We did not check the version or the system, and a file cannot show which
   program made it. A run of CC 12.2.1 is still open.
+- **5 December 2026, second run:** by Blue Gold Armory (@BlueGoldArmory on X), by e-mail, who keeps an old Creative
+  Suite installed "as a backup for legacy client projects": After Effects CS5.5 10.5.0.253 on Windows 10. The text
+  ends with "OLD noise". The checker gives the same result as for CS6: 33 of 33 lines match the rebuilt 2014
+  function, and the two lines with the settings of the video give +0.976 and -0.912. Every value equals the value
+  of the CS6 run to the last printed digit; only the line with the version and the time differs. That is what one
+  function gives. It also means that the text alone cannot show which version made it; the sender has offered a
+  picture of the run. Both texts are in [`aftereffects/runs/`](../aftereffects/runs/): the CS6 file as attached
+  to issue 5, and the CS5.5 text as sent in the e-mail.
 - **The script** (version 2) was written for this request. Before 5 December 2026 it ran only against a stand-in
   for After Effects. There it runs to its end with and without the right to write files, and the checker reads the
-  text of the file and of the window, also after the damage of an e-mail. In After Effects it has run once: way 2
-  ran to its end in CS6 11.0.4 on Windows, and the window showed the result. Way 1 (without the right to write
-  files) has not yet run in After Effects. If it fails in your version, the error message is what we need.
+  text of the file and of the window, also after the damage of an e-mail. In After Effects it has run twice: way 2
+  ran to its end in CS6 11.0.4 on Windows, and the window showed the result; CS5.5 10.5 on Windows gave the whole
+  text (the way was not stated). Way 1 (without the right to write files) is not known to have run in After
+  Effects. If it fails in your version, the error message is what we need.
 - **Related:** the list of all checks, with and without our tools, is in [`VERIFY.md`](VERIFY.md). How we handle
   reports is in [`CONTRIBUTING.md`](../CONTRIBUTING.md).

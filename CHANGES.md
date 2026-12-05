@@ -3,6 +3,22 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-05, second: a second run, in After Effects CS5.5
+
+- **Why.** Blue Gold Armory (@BlueGoldArmory on X) ran [`aftereffects/verify_wiggle.jsx`](aftereffects/verify_wiggle.jsx)
+  in After Effects CS5.5 10.5.0.253 on Windows 10 and sent the text by e-mail.
+- **Result.** [`tools/check_after_effects.py`](tools/check_after_effects.py) `--version both` gives the same result as
+  for CS6: all 33 lines give the numbers of the rebuilt 2014 function (largest difference 5e-10), 28 of 33 do not
+  match the 2026 function, and the two lines with the settings of the video correlate with the measured shake at
+  +0.976 and -0.912. Every value equals the value of the CS6 run to the last printed digit; only the line with the
+  version and the time differs. That is what one function gives, and it also means that the text alone cannot show
+  which version made it. The sender has offered a picture of the run.
+- **Added: [`aftereffects/runs/`](aftereffects/runs/)**, the texts of both runs: the CS6 file as attached to
+  [issue 5](https://github.com/MickWest/MH370x-Camera-Shake/issues/5), and the CS5.5 text as sent in the e-mail.
+- **Changed: [`docs/VERIFY_2014.md`](docs/VERIFY_2014.md)**: the summary at the top, the "Why we ask" section, the
+  CS6 row of "Which versions help", and the status.
+- **Not changed:** any result. CC 12.2.1, the version that we read, is still not run.
+
 ## 2026-12-05: the first run in an After Effects from before June 2014
 
 - **Why.** A reader, who asked not to be named, ran [`aftereffects/verify_wiggle.jsx`](aftereffects/verify_wiggle.jsx)
