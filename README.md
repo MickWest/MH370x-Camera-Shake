@@ -86,7 +86,9 @@ three times better ("Which frame rate?" below). The "..." stands for the amplitu
 The rebuilt 2026 version gives the same numbers as After Effects 2026 itself in 78 of 78 tested cases. After
 Effects CC 12.2.1, the version of the video's time, was not run. Two older versions with the old noise ran our test
 script, CS6 11.0.4 and CS5.5 10.5, and all 33 lines of each gave the numbers of the rebuilt 2014 function, also the
-two lines with the settings of the video ([`docs/VERIFY_2014.md`](docs/VERIFY_2014.md), "Status"). A second
+two lines with the settings of the video ([`docs/VERIFY_2014.md`](docs/VERIFY_2014.md), "Status"). A newer
+version, CC 2015 13.5, also ran it and gave the numbers of the rebuilt 2026 function on every line, as expected
+after the change. A second
 AI audit (by Codex) ran the 2014 program's own noise routine in a CPU emulator (a
 program that runs another program's machine code without the application), and it agrees with our rebuilt 2014
 noise. So the 2014 noise was checked against Adobe's own code, not only against our reading of it.

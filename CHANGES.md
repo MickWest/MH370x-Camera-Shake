@@ -3,6 +3,19 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-05, fourth: a run in After Effects CC 2015 (13.5)
+
+- **Why.** @frankcavallino on X ran the old-version script (version 2) in After Effects CC 2015 13.5.0.347 on
+  Windows, and posted the text and a picture of the About box.
+- **Added: [`aftereffects/runs/wiggle_values_13.5x347_20261206_111822.txt`](aftereffects/runs/wiggle_values_13.5x347_20261206_111822.txt)**,
+  the text, with the empty line that the copy added after each line taken out (no value changed).
+- **Result.** All 33 lines give the numbers of the rebuilt 2026 function (largest difference 5e-10). So 13.5 has the
+  new noise, as we expected for CC 2014 and later. The two settings of the video give -0.558 and +0.672 there.
+  [`docs/VERIFY_2014.md`](docs/VERIFY_2014.md) ("Which versions help", "Status") and the README say so.
+- **The window said NEITHER**, where it should have said "NEW noise". That is the fault of script version 2 that
+  version 3 corrects (the entry below); this run is the first that shows it in After Effects.
+- **Not changed:** any result. The hidden switch is not tested, and a run of CC 12.2.1 is still open.
+
 ## 2026-12-05, third: a review against the case and the other two repositories
 
 - **Why.** A Claude agent reviewed this repository against the case notes and the two other repositories on these

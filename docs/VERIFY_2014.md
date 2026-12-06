@@ -47,7 +47,7 @@ video. If the old program gives other numbers for these settings, we will say so
 |---|---|
 | **CC 12** (12.0 to 12.2.1, June 2013 to early 2014). Best: **12.2.1**, the version that we read | The request above: the whole function in the program of the video's time |
 | **CS6** (11.x) and earlier | The same, for an older version. Runs of CS6 11.0.4 and CS5.5 10.5, both on Windows, gave the old noise on every line ([status](#status)). A run on a Mac or of another version still helps |
-| **CC 2014 (13.0) to 17.6** (2014 to early 2021) | The new noise, and the [hidden switch](#a-second-check-the-hidden-switch-versions-130-to-176) for the old one |
+| **CC 2014 (13.0) to 17.6** (2014 to early 2021) | The new noise, and the [hidden switch](#a-second-check-the-hidden-switch-versions-130-to-176) for the old one. A run of CC 2015 13.5 on Windows gave the new noise on every line ([status](#status)); the switch is not yet tested |
 | 17.7 and later | Nothing new: version 26.5 was run, and it gives the new noise. A run is still welcome as a check of the script |
 
 The version is in the About box: **After Effects > About After Effects** on a Mac, **Help > About After Effects** on
@@ -264,6 +264,19 @@ may change the same setting; we have not used it.
   script uses for its own files. Both texts give the system as "Windows 7/64 6.2", where the senders gave Windows
   10. That is probably how these old versions see Windows 10: Windows reports version 6.2 to programs made before
   Windows 8.1. We have not checked this.
+- **5 December 2026, third run:** by @frankcavallino on X, with a picture of the About box ("Adobe After Effects
+  CC, 2015.0 Release, Version 13.5.0.347"): After Effects CC 2015 13.5.0.347 on Windows, with script version 2.
+  The window said "NEITHER". The checker reads the text: all 33 lines give the numbers of the rebuilt 2026
+  function (largest difference 5e-10), and with the 2014 function only the 5 lines that print the time match. So
+  13.5 has the new noise, as we expected for CC 2014 and later, and the rebuilt 2026 function holds in a program
+  of 2015. The two lines with the settings of the video correlate with the measured shake at -0.558 and +0.672,
+  not at +0.976 and -0.912 as in CS6 and CS5.5. The window should have said "NEW noise". The "NEITHER" is the
+  fault of version 2 that version 3 corrects (below): frame 37 was 0.0000267 from the value that version 2 stored,
+  and the limit is 0.00002. Every value differs from the CS6 text on the 28 lines with a wiggle, so this text is
+  not a copy of an earlier one. But anyone can compute these numbers with our tools, so only the picture of the
+  About box shows the version. The hidden switch was not tested in this run. The text is in
+  [`aftereffects/runs/`](../aftereffects/runs/), with the empty line that the copy added after each line taken out
+  (no value changed).
 - **The script** (version 2) was written for this request. Before 5 December 2026 it ran only against a stand-in
   for After Effects. There it runs to its end with and without the right to write files, and the checker reads the
   text of the file and of the window, also after the damage of an e-mail. In After Effects it has run twice: way 2
@@ -272,7 +285,7 @@ may change the same setting; we have not used it.
   Effects. If it fails in your version, the error message is what we need.
 - **The script, version 3** (5 December 2026): only the four values that the window compares for its verdict
   changed. Version 2 had the values for a frame of 1001/24000 s. They were near enough for the old noise, but in a
-  version with the new noise (CC 2014 and later) the window would have said NEITHER. The values that the script
-  writes, and the checker, did not change.
+  version with the new noise (CC 2014 and later) the window would have said NEITHER. The run of 13.5 above shows
+  it. The values that the script writes, and the checker, did not change.
 - **Related:** the list of all checks, with and without our tools, is in [`VERIFY.md`](VERIFY.md). How we handle
   reports is in [`CONTRIBUTING.md`](../CONTRIBUTING.md).
