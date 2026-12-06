@@ -274,9 +274,10 @@ may change the same setting; we have not used it.
   fault of version 2 that version 3 corrects (below): frame 37 was 0.0000267 from the value that version 2 stored,
   and the limit is 0.00002. Every value differs from the CS6 text on the 28 lines with a wiggle, so this text is
   not a copy of an earlier one. But anyone can compute these numbers with our tools, so only the picture of the
-  About box shows the version. The hidden switch was not tested in this run. The text is in
-  [`aftereffects/runs/`](../aftereffects/runs/), with the empty line that the copy added after each line taken out
-  (no value changed).
+  About box shows the version. The same reader then ran version 3 in the same program: the window said "NEW
+  noise", and every value is the same as in the version-2 run. The hidden switch was not tested in these runs.
+  Both texts are in [`aftereffects/runs/`](../aftereffects/runs/), with the empty line that the copy added after
+  each line taken out (no value changed).
 - **The script** (version 2) was written for this request. Before 5 December 2026 it ran only against a stand-in
   for After Effects. There it runs to its end with and without the right to write files, and the checker reads the
   text of the file and of the window, also after the damage of an e-mail. In After Effects it has run twice: way 2
@@ -286,6 +287,7 @@ may change the same setting; we have not used it.
 - **The script, version 3** (5 December 2026): only the four values that the window compares for its verdict
   changed. Version 2 had the values for a frame of 1001/24000 s. They were near enough for the old noise, but in a
   version with the new noise (CC 2014 and later) the window would have said NEITHER. The run of 13.5 above shows
-  it. The values that the script writes, and the checker, did not change.
+  it, and version 3 in the same 13.5 says "NEW noise". The values that the script writes, and the checker, did not
+  change.
 - **Related:** the list of all checks, with and without our tools, is in [`VERIFY.md`](VERIFY.md). How we handle
   reports is in [`CONTRIBUTING.md`](../CONTRIBUTING.md).

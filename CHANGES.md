@@ -14,6 +14,9 @@ Each entry: the date, what prompted the change, and what changed. Withdrawn or c
   [`docs/VERIFY_2014.md`](docs/VERIFY_2014.md) ("Which versions help", "Status") and the README say so.
 - **The window said NEITHER**, where it should have said "NEW noise". That is the fault of script version 2 that
   version 3 corrects (the entry below); this run is the first that shows it in After Effects.
+- **Added: the run with script version 3** in the same program, by the same reader
+  ([`aftereffects/runs/wiggle_values_13.5x347_20261206_124225.txt`](aftereffects/runs/wiggle_values_13.5x347_20261206_124225.txt)).
+  The window said "NEW noise", and every value is the same as in the version-2 run.
 - **Not changed:** any result. The hidden switch is not tested, and a run of CC 12.2.1 is still open.
 
 ## 2026-12-05, third: a review against the case and the other two repositories
