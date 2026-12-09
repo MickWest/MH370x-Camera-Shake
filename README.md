@@ -569,6 +569,12 @@ Criticisms posted in public, quoted and linked, with the answer and the work tha
   post's own segment of the drone video (seconds 44 to 54), the two fixed settings rank first of about 8,000 start
   frames, with the clock of 24 frames a second that was fixed on the first 10 seconds. A new tool repeats each test
   ([`tools/challenge_tests.py`](tools/challenge_tests.py)).
+- **"A yes-man": the settings given to the checker, and agents steered to After Effects** (Calliagh on X, 8 December
+  2026, https://x.com/Calliagh/status/2130321324815847467). Right on the facts: [`docs/VERIFY.md`](docs/VERIFY.md)
+  and every other page give the settings, the author directed the work and found the 2014 installer, and every later
+  agent read the claim; no check is blind. But the search is not given the settings: over 150,000 settings it returns
+  the same two, with the 2014 noise (0.976 and 0.912) and with today's (0.558 and 0.672), so the installer changed no
+  setting. Found on frames 0-119, they give 0.961 and 0.947 on frames 120-239. The entry proposes a blind check.
 
 The parts of these posts about the grain are answered in the grain repository,
 https://github.com/MickWest/MH370-Noise-Generator/blob/main/docs/RESPONSES.md.

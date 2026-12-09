@@ -564,3 +564,78 @@ will run the same tests on it and add the result here.
 **The work.** [`tools/challenge_tests.py`](../tools/challenge_tests.py). Each command is named beside our numbers
 for it in [`EXPECTED.md`](EXPECTED.md) ("The tests of the challenge of 30 November 2026"). `bash tools/run.sh
 challenge` runs the three commands that need no other video.
+
+## 4. "A yes-man": the settings given to the checker, and agents steered to After Effects
+
+The post, as received:
+
+```text
+And since you have no idea what I tasked you to look at, check for yourself:
+
+1. MH370x-Camera-Shake/docs/VERIFY.md (Claim S3)
+The verification table hands the checker the exact target model up front (wiggle(12, ...) on X Rotation seed 1, wiggle(13, ...) on Y Rotation seed 2, frame 36, 24 fps at +0.25 frame) and tells them to check whether it matches.
+
+2. MH370x-Camera-Shake/README.md (lines 310–325)
+This is where West explicitly describes steering the agents into the After Effects hypothesis… including handing Claude his 2014 installer when the 2026 version didn't fit.. and letting every follow-up agent see the prior claim first.
+
+These models are designed to pattern-match and reach the narrow goal that the user requests. Ie; this is a yes-man.
+```
+
+Calliagh on X, 8 December 2026: https://x.com/Calliagh/status/2130321324815847467
+
+**What the post gets right.**
+
+- S3 of [`VERIFY.md`](VERIFY.md) gives the settings and asks the checker to test them. So does every other page of
+  this repository, also the worked example of [`ALGORITHM.md`](ALGORITHM.md). A reader of these pages cannot check S3
+  blind.
+- The author asked whether the shake is an After Effects effect. When the fit with the noise of today's program
+  explained less than half of the shake, he found the 2014 update installer on Adobe's server and downloaded it for
+  the agent to read. Every agent after the first read the claim before it worked. The README says each of these
+  (section "Status", which holds the text that the post describes), and it calls none of the checks blind. No person
+  has yet made a blind check.
+
+**Why the match does not rest on those.** The search numbers below are from new runs of the tools on 8 December 2026,
+and they are the same as in [`EXPECTED.md`](EXPECTED.md).
+
+- **The search is not given the settings.** [`tools/search_wiggle.py`](../tools/search_wiggle.py) gets only the
+  measured shake. It tries 150,000 settings (6 properties, seeds 1 to 200, 25 frequencies from 2 to 30 Hz, 5 frame
+  rates), each at every start frame of one cycle of the noise, and prints the best. It returns X Rotation, seed 1, 12
+  Hz, start frame 36 up-down (r 0.976), and Y Rotation, seed 2, 13 Hz, start frame 36 left-right (r 0.912). Of the
+  settings that are not near relatives of these (the same frequency for each frame, a seed within 1), the best gives
+  0.474 and 0.496. The searches on other properties (Position and Anchor Point, 75,000 settings; best 0.547 and
+  0.472, the first a weak relative of the X Rotation setting) are in [`EXPECTED.md`](EXPECTED.md), and
+  [`INFORMATION.md`](INFORMATION.md) counts every search in its level of chance.
+- **The settings predict frames that the search did not see.** Searched on frames 0-119 alone (7,500 settings, seeds
+  1 to 10), the same two settings come first. With nothing fitted again (the sign of r too is taken from frames
+  0-119), they give r 0.961 and 0.947 on frames 120-239 ([`tools/holdout_blocks.py`](../tools/holdout_blocks.py)).
+- **The 2014 installer did not choose the settings.** With the noise of After Effects 2026, the same search of
+  150,000 settings returns the same two settings first, at 0.558 and 0.672 (the best others: 0.463 and 0.484). The
+  2014 noise, with no setting changed, gives 0.976 and 0.912. Adobe's programs have two versions of this noise, not a
+  family to choose from: the old one, and the one that Adobe fixed in After Effects CC 2014 (18 June 2014). They
+  differ in how one number is read (unsigned in the old one) and in one factor ([`ALGORITHM.md`](ALGORITHM.md),
+  section 3). The video was posted on 12 June 2014, when the old noise was the default.
+- **The numbers of some checks come from Adobe's programs, not from an AI.** After Effects 26.5 itself gave 78
+  values, and the rebuilt 2026 function gives all 78. Two readers ran our script in After Effects CS6 11.0.4 and
+  CS5.5 10.5, which have the old noise: all 33 lines of each gave the numbers of the rebuilt 2014 function (we did
+  not check their versions; [`VERIFY_2014.md`](VERIFY_2014.md)).
+- **An agent cannot raise a correlation.** For one setting, r is computed from the measured motion and a function
+  with no free value (r does not change with the wiggle's amplitude). A wrong setting gives a low r, whoever computes
+  it: the other start frames of the same settings give at most 0.33 and 0.29 (entry 1), and with the drone's settings
+  a real MQ-9 video gives at most 0.28 (entry 2). Results that went against the hypothesis are published too: 0.57
+  and 0.70 with today's noise, and a first comparison with After Effects 2026 that matched 2 of 78 lines and
+  corrected four of our readings ([`../CHANGES.md`](../CHANGES.md)).
+
+**A blind check.** Give a person (or an agent) who has not read this repository the video and `wiggle()`, from After
+Effects or from sections 1 to 4 of [`ALGORITHM.md`](ALGORITHM.md) without the worked example. Ask them to measure the
+shake with their own code, to search settings of their own choice, and to report the ranges that they searched before
+they read our settings. Such a report is welcome ([`../CONTRIBUTING.md`](../CONTRIBUTING.md)). It would also test
+whether our choice of ranges hides a better setting.
+
+To repeat the runs (about 2 minutes with 5 workers; 20 minutes on one core):
+
+```bash
+python3 tools/search_wiggle.py --seeds 1-200 --workers 5
+python3 tools/search_wiggle.py --seeds 1-200 --version 2026 --workers 5
+python3 tools/search_wiggle.py --frames 0-119
+python3 tools/holdout_blocks.py
+```
