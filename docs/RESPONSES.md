@@ -639,3 +639,139 @@ python3 tools/search_wiggle.py --seeds 1-200 --version 2026 --workers 5
 python3 tools/search_wiggle.py --frames 0-119
 python3 tools/holdout_blocks.py
 ```
+
+## 5. "Without those post-hoc filters, the whole-clip correlation collapses"
+
+The X user @arwenevenstarr_ published an audit of this repository on GitHub on 11 December 2026:
+https://github.com/arwenevenstarmh370x/MW-Repo-Audit-Camera-Shake (we read its commit `d52493e`). It audits the
+repository as it was on 1 December 2026, in two parts. The first part says that our texts steer human and AI readers:
+the memorial at the top, AI reviews that look like peer review, strong summaries before the limits, and the start
+frame 36 that the grain repository gave first. The second part measures the video with the audit's own code (not
+public) and three control videos (a tripod clip, and two flight clips from YouTube). In our words, its main finding
+on the video: the shake match is real in frames 0-239, but over the whole video, without what it calls our post-hoc
+adjustments (the fixed edge boxes, the blur, the drift removal, the rule for wrong steps and the windows left out),
+it falls to r +0.157 and -0.076 (3,282 frames), and to +0.075 and -0.022 in the second half. The heading quotes its
+sentence on this.
+
+### In short
+
+**The audit's own code finds the match.** With none of our code and none of our filters, the audit finds start frame
+36 first of 8,183 start frames up-down and of 7,554 left-right in frames 0-239 (r +0.80 and -0.72). Its three control
+videos give at most 0.102 at start frame 36, and at most 0.275 at any start frame outside 34-38. A blind search of
+its own (144 settings, every start frame, on frames 0-118) finds our settings and start frame 36, and on the frames
+that the search did not see (120-238) they give +0.86 and -0.84. A larger search on its tripod video finds 0.58 and
+0.56, which fall to 0.01 and 0.10 on the frames that it did not see. This is the test of entries 1 and 3, made by a
+critic with a measure and controls of their own.
+
+**The collapse over the whole video has two causes, and neither is a filter.**
+
+1. **The clock.** The audit computes the wiggle at 23.976 frames a second, at each frame time. That clock drifts away
+   from the clock that fits (24 frames a second, sampled 0.25 frame late, fitted on frames 0-119 only) by 0.001 frame
+   for each frame, and with it start frame 36 is lost after about frame 720. The README says so in "Which frame
+   rate?" and in its list "It does not show"; its summary (point 4) gives the clock that fits and the end at
+   frame 1319. The audit's own best start over its first half, 35, is this drift: under the 23.976 clock, the
+   start that matches start 36 of the 24 clock is 36.2 at frame 0, 35.5 at frame 700 and 35.0 at frame 1200 (a
+   calculation).
+2. **The replays.** After frame 1488 the video shows two slow replays and enlargements of earlier frames (an outside
+   replication reports this; README). 1,262 of the 1,793 frame steps after frame 1488 are below 0.02 px in both
+   directions: the frame is repeated. A shake with one start frame cannot go on there, and the README does not say
+   that it does. The audit's second half (steps 1640-3280, from 68 s to the end at 137 s) is all in this part. The
+   audit does not mention the replays: it explains the fall by "rapid camera pans, zooms, scene/angle cuts, and
+   cloud/airliner parallax".
+
+**Measured with the audit's method.** [`../tools/plain_phase.py`](../tools/plain_phase.py) repeats the measure that the audit describes:
+NumPy's FFT phase correlation over the middle 90 % of a 640-px frame under a Hann window, a parabola for the
+sub-pixel peak, and no blur, no step left out and no drift taken out. With the audit's clock it gives the audit's
+numbers. With the clock that fits, and still nothing left out, start frame 36 comes first over the whole part at
+normal speed.
+
+| Frames | Clock | Up-down: r at start 36, rank | Left-right: r at start 36, rank | The audit |
+|---|---|---|---|---|
+| 0-239 | 23.976 | 0.797, 1st of 8,184 | 0.710, 1st of 7,554 | 0.800 and 0.716, 1st |
+| steps 0-1639 (the audit's half 1) | 23.976, start 35 | 0.385 | 0.218 | 0.390 and 0.199 |
+| steps 1640-3280 (the audit's half 2) | 23.976, start 35 | 0.068 | 0.021 | 0.075 and 0.022 |
+| 0-3281 (the whole video) | 23.976, start 35 | 0.153 | 0.081 | 0.157 and 0.076 |
+| 0-1488 (normal speed) | 23.976 | 0.021, 7,357th | 0.038, 1,294th | |
+| 0-1488 (normal speed) | 24, +0.25 frame | 0.511, 1st of 8,192 | 0.307, 1st of 7,562 | |
+| 1489-3281 (replays) | 24, +0.25 frame | 0.014, 6,989th | 0.013, 4,668th | |
+| 0-3281 (the whole video) | 24, +0.25 frame | 0.125, 1st of 8,192 | 0.096, 1st of 7,562 | |
+
+(The sign of r depends on the direction in which a measure counts a step; the table gives r without it. One noise
+cycle at 23.976 is 8,183.8 start frames: the audit counts 8,183, our tool 8,184.) The audit says that windows of 120
+frames will show "where the signal holds", but it gives no window result. Our copy of its measure gives them: with
+the clock that fits and nothing left out, start frame 36 ranks first up-down in 10 of the 11 windows from frame 0 to
+frame 1319 (not 960-1079, where it is 16th), and left-right in 9 of the 11 (not 240-359, 1,180th, and 960-1079, 2nd).
+After frame 1319 it is first in no window. This plain measure finds the wiggle in more windows than
+[`../tools/whole_clip.py`](../tools/whole_clip.py) does with its rule for wrong steps (up-down 9 of 14, left-right 7). So the result does not
+need that rule.
+
+### What the audit gets right
+
+- **The checks were AI checks, not blind, and no person outside the work has checked the result.** Right. The first
+  lines of the README say that no person outside the work has checked it by hand, that the two outside replications
+  were made with AI agents, and that the checker was a second AI, not a person (the first lines of the versions of 1
+  December say the same of the checker). Entry 4 says that no check was blind.
+- **The rule that leaves out wrong steps (6 robust SDs) came after a failed run on GitHub** (CHANGES.md, 30 November
+  2026). Right. On the plain measure's steps, that rule leaves out up to 53 of 119 steps in a window before frame
+  1320, and start frame 36 then loses its first place in three windows in each direction. The plain measure finds the
+  wiggle with no rule (above).
+- **No After Effects of the video's time (CC 12.2.1) was run.** Right. Since the audit's copy of 1 December, two
+  readers ran our test script in CS6 11.0.4 and CS5.5 10.5 (on Windows), older versions with the same old noise, and
+  both got our numbers on every line ([`VERIFY_2014.md`](VERIFY_2014.md)). A second AI audit ran the noise routine of the 2014
+  program in a CPU emulator (README).
+- **The published dump script did not make the dump file.** Right: [`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md) says so, and names the
+  earlier script that made it.
+- **The match does not date the video, name the program, tell what the picture under the shake was, or show how the
+  file was passed on.** Right. The README says that the match does not name the program that rendered the file ("What
+  this shows, and what it does not show"), and its list "It does not show" names the date and the picture under the
+  shake. The copy used here is YouTube's re-encode of 2016, and the README says that too. The README says nothing
+  about how the file was passed on before the upload of 2014: that is open.
+- **The odds far out in the tail are a formula, not a test.** Right; the README says "assumed, not tested".
+- **Changes after runs and challenges** (a wider tolerance between computers, fewer bits after a challenge, a
+  threshold set after runs). Right; [`../CHANGES.md`](../CHANGES.md) lists each with its reason.
+
+### Where the audit is wrong
+
+- **That the fall comes from leaving out our filters.** The fall is real: with the clock that fits and no filter, the
+  whole video gives only 0.125 and 0.096, because the replays, more than half of the steps, give 0.014 and 0.013. But
+  start frame 36 is still first of about 8,000 there, and our copy of the audit's measure, with no filter, finds it
+  first over frames 0-1488 and in 10 (up-down) and 9 (left-right) of the 11 windows up to frame 1319 (table above).
+  The causes of the fall are the clock and the replays, not the filters.
+- **That the repository relied on filters to make the match look continuous over the whole clip.** The repository
+  does not say that the match is continuous: the README's list "It does not show" names the frames after 1319 and
+  three gaps.
+- **That a parabola taken out of the drift, and windows left out, came after GitHub's failed run.** The parabola
+  (`flat` in [`../tools/common.py`](../tools/common.py)) is in the first public commit (`a175630`, 29 November 2026), and it is used on
+  the edge measure of frames 0-239; `whole_clip.py` does not use it. The end of `whole_clip.py` at frame 1680 is in
+  its first version (`15b6e98`, 30 November, 01:35 Pacific). Only the rule for wrong steps came after the failed run
+  (`ca44e4f`, 03:23 Pacific).
+- **That the fixed boxes of `measure_shake.py` overfit.** The audit's own measure, with no boxes, finds the same
+  match in frames 0-239.
+- **That start frame 36 is circular.** The grain gives 36 from its noise pattern, and the shake gives 36 from the
+  camera motion; the audit's own blind search found 36 from the motion. It is right that the same agents did both and
+  that 36 was known before the shake search, and the README says so.
+
+The memorial at the top and the order of the summaries are the author's choices. No number rests on them, and this
+entry does not answer them.
+
+### The limits
+
+- **Our copy of the audit's measure is a reconstruction** from its description; its code is not public. It gives the
+  audit's numbers to within 0.02 in each case of the table.
+- **The clock that fits was fitted** on frames 0-119, after the first search had given 23.976, by an AI agent that
+  knew the result. Nothing was fitted on later frames.
+- **Frames 1320-1488**, the clouds after the flash: this measure does not find the wiggle there. An outside
+  replication reports the up-down wiggle in frames 1290-1488 (README).
+- **Predictions.** We wrote five in our working notes before the run, after we had read the audit's numbers (they are
+  not in this repository; here they are in short). (1) Frames 0-239 with the audit's clock give its r to within 0.05,
+  at rank 1: held (within 0.01). (2) The whole video with that clock gives |r| below 0.25: held. (3) The replays give
+  |r| below 0.1: held. (4) Frames 0-1488 with the clock that fits give a larger |r| than (2): held (0.511 and 0.307).
+  (5) A few large steps decide the whole-video r, so that the largest 1 % of the steps change |r| by more than 0.1:
+  failed. With them set to the median, |r| changed by less than 0.03.
+- **An AI agent (Claude) made these runs and wrote this entry.** No person has checked them.
+
+To repeat it (about 11 seconds on our computer):
+
+```bash
+python3 tools/plain_phase.py
+```

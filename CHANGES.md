@@ -3,6 +3,21 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-11: the whole video, measured with a plain measure, after an outside audit
+
+- **Why.** An audit by the X user @arwenevenstarr_, published on GitHub on 11 December 2026, measured the frame
+  steps of the whole video with its own code and found that the match falls to r 0.16 and 0.08 over 3,282 frames and
+  to 0.08 and 0.02 in the second half. In its words: "Without those post-hoc filters, the whole-clip correlation
+  collapses."
+- **Found.** A copy of the audit's measure, made from its description (no blur, no step left out), gives the audit's
+  numbers to within 0.02. The fall has two causes: the 23.976 clock, which drifts away from the clock that fits by
+  0.001 frame for each frame, and the slow replays after frame 1488, where 1,262 of 1,793 frame steps are below
+  0.02 px (repeated frames). With the clock that fits (24, +0.25 frame) and nothing left out, start frame 36 ranks
+  first of 8,192 up-down and of 7,562 left-right over frames 0-1488, and up-down in 10 of the 11 windows of 120
+  frames up to frame 1319 (9 of 11 left-right). No result of this repository changed.
+- **Added.** [`tools/plain_phase.py`](tools/plain_phase.py), the plain measure by segment, clock and window, and
+  [`docs/RESPONSES.md`](docs/RESPONSES.md), entry 5, which answers the audit point by point.
+
 ## 2026-12-05, fourth: a run in After Effects CC 2015 (13.5)
 
 - **Why.** @frankcavallino on X ran the old-version script (version 2) in After Effects CC 2015 13.5.0.347 on
