@@ -3,6 +3,20 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-11, later: 24 frames a second is the file's own clock, and 23.976 is ours
+
+- **Why.** The owner asked us to check the clock of entry 5 of [`docs/RESPONSES.md`](docs/RESPONSES.md) again.
+- **Corrected.** Entry 5 and the entry below called 24 frames a second "the clock that fits", and entry 5 said that
+  it was fitted. It is the file's own rate: all 3,281 frame steps of `videos/drone.mp4` are 1/24 s. Only the delay of
+  0.25 frame was fitted (on frames 0-119), and over frames 0-1488 start frame 36 ranks first at any delay from -0.25
+  to +0.5 frame.
+- **Added to entry 5.** The audit's clock, 23.976 frames a second at the frame time, is the default of our own tools
+  ([`tools/common.py`](tools/common.py)); the audit took it from us. With it, start frame 36 ranks first up-down in 5
+  of the 6 windows of 120 frames up to frame 719 and left-right in 3, and in no window from frame 720 to frame 1319.
+  The runs in old After Effects cannot decide the clock: they end at frame 239.
+- **Changed.** [`tools/plain_phase.py`](tools/plain_phase.py) now prints the file's frame times, the sweep of the
+  delay, and the rank with the 23.976 clock in each window.
+
 ## 2026-12-11: the whole video, measured with a plain measure, after an outside audit
 
 - **Why.** An audit by the X user @arwenevenstarr_, published on GitHub on 11 December 2026, measured the frame

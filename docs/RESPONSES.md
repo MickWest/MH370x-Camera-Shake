@@ -665,13 +665,22 @@ critic with a measure and controls of their own.
 
 **The collapse over the whole video has two causes, and neither is a filter.**
 
-1. **The clock.** The audit computes the wiggle at 23.976 frames a second, at each frame time. That clock drifts away
-   from the clock that fits (24 frames a second, sampled 0.25 frame late, fitted on frames 0-119 only) by 0.001 frame
-   for each frame, and with it start frame 36 is lost after about frame 720. The README says so in "Which frame
-   rate?" and in its list "It does not show"; its summary (point 4) gives the clock that fits and the end at
-   frame 1319. The audit's own best start over its first half, 35, is this drift: under the 23.976 clock, the
-   start that matches start 36 of the 24 clock is 36.2 at frame 0, 35.5 at frame 700 and 35.0 at frame 1200 (a
-   calculation).
+1. **The clock.** The audit computes the wiggle at 23.976 frames a second, at each frame time. It took that clock
+   from us: our tools still compute the settings at 23.976 ([`../tools/common.py`](../tools/common.py)), the rate at which the first
+   search found them. The file itself has 24 frames a second: all 3,281 of its frame steps are 1/24 s.
+   [`../tools/whole_clip.py`](../tools/whole_clip.py) reads the wiggle at 24 frames a second, 0.25 frame after each frame time (a delay that
+   [`../tools/fit_wiggle.py`](../tools/fit_wiggle.py) fits on frames 0-119 only); below, "the file's clock" is this clock. The delay does not
+   decide the result: over frames 0-1488, start frame 36 ranks first at 24 frames a second with any delay from -0.25
+   to +0.5 frame. The two clocks drift apart by 0.001 frame for each frame. With 23.976, start frame 36 ranks first
+   up-down in 5 of the 6 windows of 120 frames up to frame 719 and left-right in 3, and from frame 720 to frame 1319
+   in none (842nd to 6,702nd). The README says that the 23.976 clock loses the wiggle after about frame 720, in
+   "Which frame rate?" and in its list "It does not show"; its summary (point 4) gives the 24 clock and the end at
+   frame 1319. The audit's own best start over its first half, 35, is this drift: under the 23.976 clock, the start
+   that matches start 36 of the file's clock is 36.2 at frame 0, 35.5 at frame 700 and 35.0 at frame 1200 (a
+   calculation). The runs of our script in old After Effects (CS6 and CS5.5) give the values of our function at
+   23.976 frames a second up to frame 239 of the video, and at 24 frames a second for 24 frames ([`VERIFY_2014.md`](VERIFY_2014.md)).
+   Up to frame 239 the two clocks differ by less than 0.3 frame (a calculation), so these runs cannot tell the clocks
+   apart.
 2. **The replays.** After frame 1488 the video shows two slow replays and enlargements of earlier frames (an outside
    replication reports this; README). 1,262 of the 1,793 frame steps after frame 1488 are below 0.02 px in both
    directions: the frame is repeated. A shake with one start frame cannot go on there, and the README does not say
@@ -682,7 +691,7 @@ critic with a measure and controls of their own.
 **Measured with the audit's method.** [`../tools/plain_phase.py`](../tools/plain_phase.py) repeats the measure that the audit describes:
 NumPy's FFT phase correlation over the middle 90 % of a 640-px frame under a Hann window, a parabola for the
 sub-pixel peak, and no blur, no step left out and no drift taken out. With the audit's clock it gives the audit's
-numbers. With the clock that fits, and still nothing left out, start frame 36 comes first over the whole part at
+numbers. With the file's clock, and still nothing left out, start frame 36 comes first over the whole part at
 normal speed.
 
 | Frames | Clock | Up-down: r at start 36, rank | Left-right: r at start 36, rank | The audit |
@@ -699,7 +708,7 @@ normal speed.
 (The sign of r depends on the direction in which a measure counts a step; the table gives r without it. One noise
 cycle at 23.976 is 8,183.8 start frames: the audit counts 8,183, our tool 8,184.) The audit says that windows of 120
 frames will show "where the signal holds", but it gives no window result. Our copy of its measure gives them: with
-the clock that fits and nothing left out, start frame 36 ranks first up-down in 10 of the 11 windows from frame 0 to
+the file's clock and nothing left out, start frame 36 ranks first up-down in 10 of the 11 windows from frame 0 to
 frame 1319 (not 960-1079, where it is 16th), and left-right in 9 of the 11 (not 240-359, 1,180th, and 960-1079, 2nd).
 After frame 1319 it is first in no window. This plain measure finds the wiggle in more windows than
 [`../tools/whole_clip.py`](../tools/whole_clip.py) does with its rule for wrong steps (up-down 9 of 14, left-right 7). So the result does not
@@ -732,7 +741,7 @@ need that rule.
 
 ### Where the audit is wrong
 
-- **That the fall comes from leaving out our filters.** The fall is real: with the clock that fits and no filter, the
+- **That the fall comes from leaving out our filters.** The fall is real: with the file's clock and no filter, the
   whole video gives only 0.125 and 0.096, because the replays, more than half of the steps, give 0.014 and 0.013. But
   start frame 36 is still first of about 8,000 there, and our copy of the audit's measure, with no filter, finds it
   first over frames 0-1488 and in 10 (up-down) and 9 (left-right) of the 11 windows up to frame 1319 (table above).
@@ -758,14 +767,15 @@ entry does not answer them.
 
 - **Our copy of the audit's measure is a reconstruction** from its description; its code is not public. It gives the
   audit's numbers to within 0.02 in each case of the table.
-- **The clock that fits was fitted** on frames 0-119, after the first search had given 23.976, by an AI agent that
-  knew the result. Nothing was fitted on later frames.
+- **The delay of 0.25 frame was fitted** on frames 0-119, after the first search had given 23.976, by an AI agent
+  that knew the result. The rate, 24 frames a second, is the file's own, and the result does not depend on the delay
+  (above). Nothing was fitted on later frames.
 - **Frames 1320-1488**, the clouds after the flash: this measure does not find the wiggle there. An outside
   replication reports the up-down wiggle in frames 1290-1488 (README).
 - **Predictions.** We wrote five in our working notes before the run, after we had read the audit's numbers (they are
   not in this repository; here they are in short). (1) Frames 0-239 with the audit's clock give its r to within 0.05,
   at rank 1: held (within 0.01). (2) The whole video with that clock gives |r| below 0.25: held. (3) The replays give
-  |r| below 0.1: held. (4) Frames 0-1488 with the clock that fits give a larger |r| than (2): held (0.511 and 0.307).
+  |r| below 0.1: held. (4) Frames 0-1488 with the file's clock give a larger |r| than (2): held (0.511 and 0.307).
   (5) A few large steps decide the whole-video r, so that the largest 1 % of the steps change |r| by more than 0.1:
   failed. With them set to the median, |r| changed by less than 0.03.
 - **An AI agent (Claude) made these runs and wrote this entry.** No person has checked them.

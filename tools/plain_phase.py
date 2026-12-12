@@ -9,8 +9,9 @@ correlated with the steps of the two wiggle() expressions (tools/ae_wiggle.py, t
 of one noise cycle, and the tool prints r at start frame 36 and its rank (1 = no start frame fits better).
 
 It does this with two clocks: 23.976 frames a second at the frame time (the audit's clock, and the clock with which
-the other tools compute the settings), and 24 frames a second with the wiggle sampled 0.25 frame late (the clock that
-tools/fit_wiggle.py fits on frames 0-119; README, "Which frame rate?"). It reports the frames 0-239, the frames
+the other tools compute the settings), and 24 frames a second, the file's own rate, with the wiggle sampled 0.25 frame
+late (the delay that tools/fit_wiggle.py fits on frames 0-119; README, "Which frame rate?"). It prints the file's
+frame times, and frames 0-1488 at 24 frames a second with other sampling delays. It reports the frames 0-239, the frames
 0-1488 (the video at normal speed), the frames 1489 to the end (two slow replays and enlargements of earlier frames),
 the two halves of the audit's split, the whole video, and windows of 120 frames. It also counts the steps of zero
 (repeated frames) after frame 1488, and gives r at start frame 35, the audit's best start, with the 23.976 clock.
@@ -58,6 +59,18 @@ def frames(path, width=640):
     finally:
         p.stdout.close()
         p.wait()
+
+
+def frame_time_steps(path):
+    """The time steps between the frames of `path` as stored in the file: {step in s, rounded to 1 us: count}."""
+    tb = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=time_base",
+                         "-of", "csv=p=0", path], capture_output=True, text=True, check=True).stdout.strip()
+    num, den = (int(v) for v in tb.split("/"))
+    pts = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "packet=pts",
+                          "-of", "csv=p=0", path], capture_output=True, text=True, check=True).stdout.split()
+    pts = np.sort(np.array([int(v) for v in pts if v.strip().lstrip("-").isdigit()]))
+    steps, counts = np.unique(np.round(np.diff(pts) * num / den, 6), return_counts=True)
+    return {float(k): int(c) for k, c in zip(steps, counts)}
 
 
 def vertex(a, b, c):
@@ -148,6 +161,18 @@ def main():
                 cells.append("%+.3f, %5d of %d (%+.3f)" % (v["r36"], v["rank36"], v["starts"], v["r35"]))
             res["segments"]["%s | %s" % (label, ck)] = row
             print("%-36s | %-26s | %s | %s" % (label, ck, cells[0], cells[1]))
+    ft = frame_time_steps(a.video)
+    res["frame_time_steps_s"] = {str(k): c for k, c in ft.items()}
+    print("\nThe file's own frame times: " + ", ".join("%d steps of %.6f s (%.3f frames a second)" % (c, k, 1 / k)
+                                                       for k, c in ft.items() if k > 0))
+    print("\nFrames 0-%d, 24 frames a second, start frame 36, with other sampling delays (the tools use +0.25):"
+          % NORMAL_SPEED_END)
+    res["delay_sweep_normal_speed"] = {}
+    for d in (-0.25, 0.0, 0.125, 0.25, 0.375, 0.5):
+        u, l = (score(st[:NORMAL_SPEED_END], axis, 0, 24.0, d) for axis, st in (("up-down", Y), ("left-right", X)))
+        res["delay_sweep_normal_speed"]["%+.3f" % d] = {"up-down": u, "left-right": l}
+        print("  %+6.3f frame | up-down %+.3f, %d of %d | left-right %+.3f, %d of %d"
+              % (d, u["r36"], u["rank36"], u["starts"], l["r36"], l["rank36"], l["starts"]))
     print("\nThe whole video with its largest 1 % of steps set to the median:")
     res["largest_1pct_set_to_median"] = {}
     for ck, fps, ph in CLOCKS:
@@ -167,23 +192,30 @@ def main():
             NORMAL_SPEED_END, zero.sum(), len(zero)))
     fps, ph = 24.0, 0.25
     print("\nWindows of %d frames, clock 24, +0.25 frame: |r| at start frame 36 and its rank; in brackets, for"
-          " comparison, the rank with the rule of whole_clip.py and the steps that it leaves out" % a.win)
+          " comparison, the rank with the rule of whole_clip.py and the steps that it leaves out; in braces, the rank"
+          " with the clock 23.976 at the frame time" % a.win)
     found = {"up-down": [], "left-right": []}
+    found_23 = {"up-down": [], "left-right": []}
     for w0 in range(0, n - a.win + 2, a.win):
         cells, row = [], dict(window_start=w0, window_end=w0 + a.win - 1)
         for axis, st in (("up-down", Y), ("left-right", X)):
             v = score(st[w0:w0 + a.win - 1], axis, w0, fps, ph)
             w = st[w0:w0 + a.win - 1]
             _, v["rank36_6sd"], _, _, v["left_out_6sd"] = whole_clip.rank_of_36(w, axis, w0, fps, ph)
+            v["rank36_23976"] = score(w, axis, w0, common.FPS, 0.0)["rank36"]
             row[axis] = v
             if v["rank36"] == 1:
                 found[axis].append(w0)
-            cells.append("%5.2f %5d [%5d, %2d out]" % (abs(v["r36"]), v["rank36"], v["rank36_6sd"], v["left_out_6sd"]))
+            if v["rank36_23976"] == 1:
+                found_23[axis].append(w0)
+            cells.append("%5.2f %5d [%5d, %2d out] {%5d}" % (abs(v["r36"]), v["rank36"], v["rank36_6sd"],
+                                                            v["left_out_6sd"], v["rank36_23976"]))
         res["windows"].append(row)
         print("  %4d-%4d | up-down %s | left-right %s" % (w0, w0 + a.win - 1, cells[0], cells[1]))
-    for axis in found:
-        print("Start frame 36 ranks first %s in %d windows: %s" % (axis, len(found[axis]), ", ".join(
-            "%d-%d" % (w, w + a.win - 1) for w in found[axis])))
+    for ck, fnd in (("clock 24, +0.25", found), ("clock 23.976", found_23)):
+        for axis in fnd:
+            print("%s: start frame 36 ranks first %s in %d windows: %s" % (ck, axis, len(fnd[axis]), ", ".join(
+                "%d-%d" % (w, w + a.win - 1) for w in fnd[axis])))
     with open(a.out, "w") as fo:
         json.dump(res, fo, indent=1)
     print("Written: %s" % os.path.relpath(a.out, common.ROOT))
