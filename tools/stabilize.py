@@ -40,6 +40,10 @@ Steps (each writes into --out, default out/stabilize):
   python3 tools/stabilize.py ae --video V --out D   # a second script for another copy (ae always writes
                                                     # stabilize_drone.jsx, so give it another folder)
   python3 tools/stabilize.py render --video ../MH370-Noise-Generator/out/clean/cleaned.mp4 --tag _cleaned
+  python3 tools/stabilize.py render --read-time 0 --out out/stabilize_frame_time
+                                                    # the wiggles read at the frame time, not 0.25 frame later: this
+                                                    # holds the airliner's contrails still, and the airliner shakes
+                                                    # (docs/CONTRAILS.md, Result 6). Sizes and zoom as published
 """
 import os
 import sys
@@ -273,6 +277,27 @@ def read_offsets(out):
     return g("frame").astype(int), g("zoom"), np.array([r["zoom_source"] for r in rows]), g("offset_x_px"), g("offset_y_px")
 
 
+def step_offsets_at(out, read_time, zoom_csv=ZOOM_DATA):
+    """offsets.csv for the wiggles read `read_time` frames after each frame time. The sizes are the published ones
+    (fitted on the wide shot with the reading 0.25 frame late) and the zoom is that of `zoom_csv`: only the time at
+    which the two wiggles are read changes."""
+    global PHASE
+    gy, gx = base_sizes()
+    rows = list(csv.DictReader(open(zoom_csv)))[:END + 1]
+    zoom = np.array([float(r["zoom"]) for r in rows])
+    keep, PHASE = PHASE, read_time
+    w = wiggle_units(np.arange(len(rows)))
+    PHASE = keep
+    ox, oy = zoom * gx * w["left-right"], zoom * gy * w["up-down"]
+    with open(os.path.join(out, "offsets.csv"), "w", newline="") as fo:
+        cw = csv.writer(fo)
+        cw.writerow(["frame", "zoom", "zoom_source", "offset_x_px", "offset_y_px"])
+        for f in range(len(rows)):
+            cw.writerow([f, "%.4f" % zoom[f], rows[f]["source"], "%.3f" % ox[f], "%.3f" % oy[f]])
+    print("render: offsets with the wiggles read %+.3f frame after each frame time (published: %+.2f); sizes %.3f px "
+          "(up-down) and %.3f px (left-right), zoom of %s" % (read_time, keep, gy, gx, os.path.relpath(zoom_csv, common.ROOT)))
+
+
 # ------------------------------------------------------------------------------------------- render
 def graph_image(frames, zoom, src, ox, oy, W=1920, H=460):
     """The three graphs (x offset, y offset, zoom) as an RGB image, and a function frame -> pixel column."""
@@ -324,7 +349,7 @@ def label(img, text, x, y, scale=0.8):
     cv2.putText(img, text, (x, y), cv2.FONT_HERSHEY_SIMPLEX, scale, (255, 255, 255), 1, cv2.LINE_AA)
 
 
-def step_render(out, video=None, tag=""):
+def step_render(out, video=None, tag="", read_time=None):
     import cv2
     cv2.setNumThreads(2)
     frames, zoom, src, ox, oy = read_offsets(out)
@@ -345,7 +370,8 @@ def step_render(out, video=None, tag=""):
         g[gtop:gbot, max(c - 1, 0):c + 1] = (220, 40, 40)
         canvas[620:620 + g.shape[0], :g.shape[1]] = g
         label(canvas, "Original" if not video else "Grain removed", 16, 29)
-        label(canvas, "Stabilized: the wiggle x the zoom removed" if not video else "Grain removed and stabilized", 976, 29)
+        label(canvas, ("Stabilized: the wiggle x the zoom removed" if not video else "Grain removed and stabilized") + (
+            "" if read_time is None else "; wiggle read %+.2f frame" % read_time), 976, 29)
         label(canvas, "frame %4d   %6.2f s   zoom %5.1f   offset x %+6.1f px   y %+6.1f px   %s" % (
             f, f / 24.0, zoom[f], ox[f], oy[f], "zoom interpolated (nothing to measure)" if src[f] == "interpolated" else
             "zoom from: " + src[f]), 16, 608, 0.66)
@@ -752,8 +778,18 @@ def main():
     ap.add_argument("--video", default=None, help="render, check, ae: another copy of the drone video (for example the grain-free one)")
     ap.add_argument("--tag", default="", help="render, check: a suffix for the output names, for example _cleaned")
     ap.add_argument("--zoom", default=ZOOM_DATA, help="ae: the zoom curve (default data/zoom_curve.csv)")
+    ap.add_argument("--read-time", type=float, default=None,
+                    help="render: read the wiggles this many frames after each frame time, in place of 0.25. With 0 "
+                         "the contrails are held still and the airliner is not (docs/CONTRAILS.md). Needs another --out")
     a = ap.parse_args()
+    if a.read_time is not None:
+        if a.step != "render":
+            sys.exit("--read-time works with the render step only")
+        if os.path.abspath(a.out) == os.path.abspath(os.path.join(common.ROOT, "out", "stabilize")):
+            sys.exit("--read-time: give another folder with --out, so that the published offsets stay as they are")
     os.makedirs(a.out, exist_ok=True)
+    if a.read_time is not None:
+        step_offsets_at(a.out, a.read_time, a.zoom)
     if a.step in ("track", "zoom", "all"):
         common.check_video(common.VIDEO)
     if a.step in ("track", "all"):
@@ -761,7 +797,7 @@ def main():
     if a.step in ("zoom", "all"):
         step_zoom(a.out)
     if a.step in ("render", "all"):
-        step_render(a.out, a.video, a.tag)
+        step_render(a.out, a.video, a.tag, a.read_time)
     if a.step in ("check", "all"):
         step_check(a.out, a.tag)
     if a.step in ("figures", "all"):

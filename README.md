@@ -270,6 +270,16 @@ It shows:
   (more than 6 robust SDs from the median of the window; a robust SD is a standard deviation that a few wild values
   do not inflate) are left out, in the same way for every start frame; without that, one wrong step decided some
   windows, and which ones changed with the computer.
+- **The contrails, frames 590-920:** the airliner's two contrails jump up and down against the airliner, by up to
+  15 px from one frame to the next, as if they had a second shake. They have not. Both follow the same up-down
+  wiggle, read at two times in each frame: the contrails at the frame time, and the airliner about a quarter of a
+  frame later. The difference of the two readings gives the motion of the contrails against the airliner at r 0.99
+  in frames 590-680 and 0.98 in frames 710-920 (0.91 in the 14 steps that could be measured before frame 590). This
+  is a check, not a blind prediction: the size of the contrails' shake and the two reading times were measured in
+  the same frames; no size and no time is fitted on the difference. The cause that fits the quarter frame is motion
+  blur: the airliner's upper edge is wider in the frames in which the wiggle moves the picture more across it. The
+  length of that blur is open, and none of this was tested in After Effects
+  ([`docs/CONTRAILS.md`](docs/CONTRAILS.md)).
 - **The 2014 noise, run:** the second AI audit ran the noise routines of the Mac and the Windows build of CC 12.2.1
   in a CPU emulator, on 4,096 random points and on the 480 points of the two shake series. Both agree with the
   rebuilt 2014 noise: the Mac run with [`tools/ae_wiggle.py`](tools/ae_wiggle.py) directly, the Windows run with the
@@ -293,7 +303,10 @@ It does not show:
   stabilization measured the wiggle's pixel size in each stretch, and it grows about 40 times into the close views, so
   the shake does not have one pixel size. A 3D camera that zooms and a shaken picture that is enlarged afterwards both
   fit; the zoom of the scene apart from the shake, which could separate them, was not measured
-  ([`docs/AFTER_EFFECTS_3D_2014.md`](docs/AFTER_EFFECTS_3D_2014.md), section 3).
+  ([`docs/AFTER_EFFECTS_3D_2014.md`](docs/AFTER_EFFECTS_3D_2014.md), section 3). One more part is done: in frames
+  590-920 the airliner and its contrails take the same shake at two different times inside each frame, a quarter of
+  a frame apart. So there the airliner and the contrails were not one finished picture that was shaken as a whole;
+  they were drawn separately, each moved by the same wiggle ([`docs/CONTRAILS.md`](docs/CONTRAILS.md)).
 - **A date.** The old noise was the default until CC 2014 (18 June 2014). After Effects CC 2014.2 (13.2, December
   2014) still contains it behind a debug setting (`UseBuggyWiggleMath`, a hidden switch, off by default; audit).
   Settings files of After Effects 15.1 to 17.6 still list that switch, the last in February 2021; the versions
@@ -346,6 +359,45 @@ screen-fixed overlay and grain move instead. They did not shake with the scene, 
 they take on the shake. The page shows the original and the stabilized video side by side, also a version with the
 grain removed first (made with the grain repository), and how to do the same in After Effects 2026 with
 [`tools/stabilize.py`](tools/stabilize.py).
+
+## The contrails and the airliner: one shake, read at two times
+
+What this section shows: the contrails seem to shake on their own, against the airliner. They do not. One wiggle
+moves both, at two moments inside each frame.
+
+From about frame 480 to frame 920 the airliner trails two contrails, and the contrails jump up and down against it.
+[`docs/CONTRAILS.md`](docs/CONTRAILS.md) measures both in frames 590-920 and tests four explanations. The contrails
+follow the up-down wiggle of this page, read at each frame time (0.007 ± 0.004 frame after it). The airliner follows
+the same wiggle, read 0.243 ± 0.004 frame after it. The two times stay the same when each is measured in the other
+color plane, in each stretch of the video, and near to or far from the airliner. The difference of the two readings
+gives the motion of the contrails against the airliner at r 0.99 (frames 590-680) and 0.98 (frames 710-920). One
+number in it is new: the size of the contrails' shake, 2.512 px for one unit of the wiggle, which was fitted on the
+contrails' own steps in the same frames. No size, no time and no constant is fitted on the difference itself, and
+the size from one of the two stretches gives the same result on the other. So this is a check, not a blind
+prediction. The 15 second wiggles on the contrails that were tried, contrails that do not shake, and a shake of
+another size all fail.
+
+The stabilized video shows the same ([`docs/CONTRAILS.md`](docs/CONTRAILS.md), Result 6). Its offsets, with the wiggle
+read a quarter of a frame after each frame time, hold the airliner: 1.4 px RMS of its 15.5 px up-down frame steps are
+left, with the slow drift taken out. That is by construction, because the zoom was fitted on the airliner. They do not
+hold the contrails: 5.8 px of 15.6 px are left. The same offsets with the wiggle read at the frame time hold the
+contrails (1.5 px) and not the airliner (5.7 px). Halfway between the two times, each keeps about 3 px. No number of
+the offsets was fitted on the contrails. This is the measurement of the paragraph above with the offsets subtracted,
+not a new one.
+
+The cause that fits the quarter frame is motion blur on the airliner. Its upper edge is wider in the frames in
+which the wiggle moves the picture more across that edge (r 0.77 over 120 pairs of neighboring frames; 0.03 and 0.15
+with the motion of other frames). In the 24 pairs where that travel differs most, the frame with more travel has the
+wider edge in all 24. The edge widens for travel across it and not for travel along it, as a smear along the path
+makes it. The middle of the smear is about a quarter of a frame after the frame time. The orbs are read at the
+airliner's time, not at the contrails'.
+
+What follows: there is one camera shake, and the quarter frame of the clock
+([Questions](#questions), "Which frame rate?") has a cause that fits. One exposure of one real camera cannot give
+two parts of its picture two reading times, so the airliner and the contrails were drawn separately. Three things
+are open. None of this was tested in After Effects. The length of the airliner's smear is not fixed: three measures
+give about 0.26, 0.38, and 0.40 to 0.56 of a frame. And the contrails may have a short blur of their own, centered
+on the frame time: a smear over half a frame is excluded, a shorter one is not.
 
 ## What 3D graphics After Effects could make in 2014
 
@@ -453,11 +505,17 @@ frames a second (the rate of the file), sampled 0.25 frame late, predicts them t
 0.11 px against 0.22 and 0.22 px (three times up-down, two times left-right). Why does 23.976 fit nearly as well?
 The two rates differ by only 0.1 %. Over 240 frames, 23.976 at the frame time imitates 24 with a time shift, but
 that shift changes along the clip. So the timeline most likely ran at 24 frames a second. Step 3 prints this test.
-A shift of a quarter frame can come from motion blur over the first half of each frame, or from another timing
-setting; the data do not say which. Over the whole clip the difference grows: the two clocks drift apart by 0.001
+Over the whole clip the difference between the two rates grows: the two clocks drift apart by 0.001
 frame for each frame. With the 24 clock the wiggles are found up to frame 1319; with the 23.976 clock they are lost
 after about frame 720 ([`tools/whole_clip.py`](tools/whole_clip.py)). The tools still compute the settings at
 23.976, as the search found them, so that the published numbers stay checkable.
+
+Where does the quarter frame come from? The first texts said that the data could not tell. Since 4 December 2026 a
+cause fits, on the airliner in frames 590-920: motion blur. The airliner's picture is smeared along the wiggle's
+path, with the middle of the smear about a quarter of a frame after the frame time, so the airliner sits where the
+wiggle is on average during the smear. Its contrails are drawn at the frame time
+([`docs/CONTRAILS.md`](docs/CONTRAILS.md)). For the wing and the nose of frames 0-239 the same cause is likely, but
+their own smear was not measured.
 
 **Why is the fit not exactly 1?** The edge positions are read from a compressed video to a few hundredths of a
 pixel; the left-right edge is harder to read and has one fault; and the tools compute the wiggle at 23.976 frames
@@ -594,9 +652,10 @@ You do not need to run anything to follow the result. These steps are for reader
 computer. A successful run of `bash tools/run.sh all` ends with the comparison of step 6, which marks each check
 PASS.
 
-You need Python 3.10 or later, FFmpeg 5.1 or later (for step 2 only; the tool uses its option `-fps_mode`), and the
+You need Python 3.10 or later, FFmpeg 5.1 or later (for step 2 and for the contrails tool; they use its option
+`-fps_mode`), and the
 packages in [`requirements.txt`](requirements.txt), in a fresh Python environment (the headless OpenCV package, which
-only the test for other videos needs, clashes with a normal `opencv-python` in the same environment). This command
+the tools that follow the picture need, clashes with a normal `opencv-python` in the same environment). This command
 makes a separate Python environment in the folder `.venv`, switches to it, and installs the packages:
 `python3 -m venv .venv && . .venv/bin/activate && python3 -m pip install -r requirements.txt`. Run every command
 from this folder. `bash tools/run.sh quick` runs steps 1 to 4 (about 2 minutes), `bash tools/run.sh all` runs
@@ -675,6 +734,10 @@ the 2014 version shares. It cannot check the 2014 noise table.
 
 `python3 tools/make_figures.py` makes the figures of this page.
 
+**The contrails.** `python3 tools/contrail_blur.py all` (about 2 minutes; also `bash tools/run.sh contrails`) makes
+the numbers and the figures of [`docs/CONTRAILS.md`](docs/CONTRAILS.md), and ends with three PASS lines. It is not part
+of the comparison of step 6; our numbers for it are in [`docs/EXPECTED.md`](docs/EXPECTED.md).
+
 ## Status: who made this, and who checked it
 
 **Author:** Mick West, Metabunk (https://www.metabunk.org). **Status: draft. No person outside the work has checked the
@@ -726,6 +789,12 @@ Most of the analysis, code, figures and text were produced by AI coding agents, 
 - **Claude**, as two agents with web search and a third that assembled their reports, wrote
   [`docs/AFTER_EFFECTS_3D_2014.md`](docs/AFTER_EFFECTS_3D_2014.md) (30 November 2026); it downloaded and viewed each
   archived image before use.
+- **Claude** measured the contrails against the airliner and wrote [`docs/CONTRAILS.md`](docs/CONTRAILS.md) and its
+  tool (4 December 2026), after the author saw that the two do not move together. A reader, who asked not to be
+  named, had proposed the explanation that the page tests: the same wiggle a quarter of a frame apart, from motion
+  blur on the airliner. The reader worked with an AI model (ChatGPT); we did not check the reader's numbers. Two
+  more Claude agents reviewed the first version of the page, one as a first-time reader and one against the tool's
+  output; the page has their corrections ([`CHANGES.md`](CHANGES.md)).
 - **Two readers** ran [`aftereffects/verify_wiggle.jsx`](aftereffects/verify_wiggle.jsx) in old versions of After
   Effects, both reaching us on 5 December 2026: CS6 11.0.4 (one who asked not to be named,
   [issue 5](https://github.com/MickWest/MH370x-Camera-Shake/issues/5)) and CS5.5 10.5 (Blue Gold Armory, by e-mail).
@@ -764,6 +833,7 @@ written by AI agents that their authors directed.
 | 29 Nov 2026 | The shake is measured; `wiggle()` is read from After Effects 2026 and fits in part; the 2014 installer, downloaded that day from Adobe's server, is read and the fit is nearly complete; the rebuilt function is checked against After Effects 26.5; this repository; the second AI audit (Codex) and its corrections; the test on other videos |
 | 30 Nov 2026 | Two AI reviews (a reporter role and AgentAshton); the wiggle is found up to frame 1319 with the better clock; the rebuilt 2014 function is tested against Adobe's notice |
 | 1 Dec 2026 | Two outside replications with AI agents and their own code: pull request 4 (merged on 2 December) and issue 3 (Alex Boge); both find the same two settings |
+| 4 Dec 2026 | The motion of the contrails against the airliner is traced to one wiggle read at two times, a quarter of a frame apart; motion blur on the airliner fits ([`docs/CONTRAILS.md`](docs/CONTRAILS.md)) |
 
 **What is new here:** the measurement of the shake, the algorithm of `wiggle()` in two versions and the difference
 between them, the settings that reproduce the shake, and tools that let anyone repeat all of it. We have not
@@ -836,6 +906,7 @@ searched for earlier descriptions of the noise table of `wiggle()`.
 | [`audit/replication_20261201/`](audit/replication_20261201/README.md), [`tools/replication_20261201_figure.py`](tools/replication_20261201_figure.py) | The outside replication of 1 December 2026 (pull request 4), with its own tools and results |
 | [`docs/RESPONSES.md`](docs/RESPONSES.md) | Public criticisms, quoted and linked, with the answers and the work they led to |
 | [`docs/STABILIZE.md`](docs/STABILIZE.md), [`tools/stabilize.py`](tools/stabilize.py), [`data/zoom_curve.csv`](data/zoom_curve.csv) | The video stabilized with the wiggle and the measured zoom: the method, the videos, the check, and the After Effects script |
+| [`docs/CONTRAILS.md`](docs/CONTRAILS.md), [`tools/contrail_blur.py`](tools/contrail_blur.py) | The contrails against the airliner in frames 590-920: one wiggle read at two times, and the motion blur on the airliner; the method, the tests of other explanations, and the figures |
 | [`docs/AFTER_EFFECTS_3D_2014.md`](docs/AFTER_EFFECTS_3D_2014.md), [`tools/make_3d_figures.py`](tools/make_3d_figures.py), [`docs/archived/`](docs/archived/) | What 3D graphics After Effects and its plug-ins could make in 2014, and what that means for the drone video; its figures; the archived images of 2012-2014 that it shows, with their sources and SHA-256 |
 | [`tools/test_other_video.py`](tools/test_other_video.py) | The shake test on any other video, with the power check |
 | [`tools/challenge_tests.py`](tools/challenge_tests.py) | The tests of entry 3 of [`docs/RESPONSES.md`](docs/RESPONSES.md): made vibrations, a hold-out on any video, a motion run backward, the fixed settings in any segment of the drone video |

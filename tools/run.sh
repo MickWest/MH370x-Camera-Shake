@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run the steps of README.md and save their output in out/, under the names that tools/compare_expected.py reads.
-#   bash tools/run.sh quick | search-full | search-2026 | search-position | long | all | compare | challenge
+#   bash tools/run.sh quick | search-full | search-2026 | search-position | long | all | compare | challenge | contrails
 # quick: the self-test, the check against After Effects' own values, the check of Adobe's notice, the measurement, the
 #        fit, the whole clip, the count of information, a small search, a hold-out search, the hold-out block test, the planted control, the
 #        search of seed 0 and the test for other videos on the drone video (about 2 minutes).
@@ -8,6 +8,8 @@
 # all: quick, long, then compare. The GitHub workflow runs the same steps.
 # challenge: the tests of docs/RESPONSES.md, entry 3, that need only this repository (seconds). Not part of "all" or of
 #        the comparison; our numbers for them are in docs/EXPECTED.md.
+# contrails: the contrails against the airliner, docs/CONTRAILS.md (about 2 minutes; ends with three PASS lines). Not part
+#        of "all" or of the comparison; our numbers for it are in docs/EXPECTED.md.
 set -euo pipefail
 SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 cd "$(dirname "$SELF")/.."
@@ -58,8 +60,11 @@ case "${1:-}" in
         step challenge_oddeven "$PY" tools/challenge_tests.py oddeven
         step challenge_window "$PY" tools/challenge_tests.py window
         ;;
+    contrails)
+        step contrails "$PY" tools/contrail_blur.py all
+        ;;
     *)
-        sed -n '2,9p' "$SELF"
+        sed -n '2,12p' "$SELF"
         exit 2
         ;;
 esac

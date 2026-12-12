@@ -5,7 +5,7 @@ title: "Challenge: "
 labels: challenge
 ---
 
-**The claim** (a claim number S1-S6 from `docs/VERIFY.md`, or the file and the sentence, quoted):
+**The claim** (a claim number S1-S7 from `docs/VERIFY.md`, or the file and the sentence, quoted):
 
 
 **What is wrong with it** (for example: fitted but presented as predicted; a control without the same freedom; another

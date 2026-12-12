@@ -113,6 +113,144 @@ Each entry: the date, what prompted the change, and what changed. Withdrawn or c
   help", and the status (this run; the script has run once in After Effects, with the setting; without it, not yet).
 - **Not changed:** any result. The README and the other pages still ask for a run of CC 12.2.1, which is still open.
 
+## 2026-12-04, fifth: the contrails follow the same shake, read at another time
+
+- **Why.** Mick West saw that in frames 590-920 the contrails and the airliner do not move together, and asked
+  whether the contrails have a shake of their own. A reader, who asked not to be named, had proposed an answer in a
+  private message: both follow the same wiggle, a quarter of a frame apart, because the airliner has motion blur and
+  the contrails have none. The reader had worked with an AI model (ChatGPT). We did not check the reader's numbers;
+  we measured the question with our own tool.
+- **Added: [`docs/CONTRAILS.md`](docs/CONTRAILS.md) and [`tools/contrail_blur.py`](tools/contrail_blur.py).** The
+  contrails follow the up-down wiggle read at the frame time (0.007 ± 0.004 frame after it), and the airliner
+  follows it 0.243 ± 0.004 frame after it. The difference of the two readings gives the motion of the contrails
+  against the airliner at r 0.989 (frames 590-680), 0.976 (710-920) and 0.915 (481-553, 14 steps); on the grain-free
+  copy 0.996, 0.992 and 0.995. No size, time or constant is fitted on that difference. The size of the contrails'
+  shake (2.512 px) was fitted on the contrails' own steps in the same frames, and the size from one stretch gives
+  the same result on the other. So this is a check, not a blind prediction. The 15 second wiggles that were tried,
+  contrails that do not shake, another size, and a blur centered on the frame time all fail. The orbs are read at
+  the airliner's time.
+- **Added: the cause that fits is motion blur on the airliner.** Its upper edge is wider in the frames in which the
+  wiggle moves the picture more across it: over 120 pairs of neighboring frames the change of the edge's spread
+  follows the change of the path's spread (r 0.77; with the paths of other frames 0.03 and 0.15), and in the 24
+  pairs with a large difference the frame with more travel has the wider edge every time. The edge gains from
+  travel across it (+0.21 ± 0.04) and not from travel along it (−0.05 ± 0.03), as a smear along the path makes it.
+  The middle of the smear is about a quarter of a frame after the frame time.
+- **Corrected: the cause of the quarter frame.** The README ("Which frame rate?") said that the quarter-frame shift
+  could come from motion blur or from another timing setting, and that the data did not say which. It now says that
+  motion blur fits on the airliner of frames 590-920, and that for the wing and the nose of frames 0-239 it is
+  inferred. [`docs/METHOD.md`](docs/METHOD.md) ("The clock", "The frame rate") says the same.
+- **Corrected before publication, after a first round of two AI reviews** (one Claude agent as a first-time
+  reader, one against the tool's output and code):
+  - The first version compared "an average over half a frame" with "one late reading" at the contrails' size, and
+    counted the result several times as evidence for a blur. The comparison now gives both the same freedom (a time
+    and a size each): the late reading leaves 0.116 ± 0.048 px more [0.164 ± 0.038 on the grain-free copy]. The
+    page says that the evidence for a smear is the airliner's picture, then the shape of its steps, then their
+    size.
+  - It said that the contrails are not blurred. A reading at the frame time cannot tell no blur from a blur that is
+    centered on the frame time. The page now says so, and bases "drawn separately" on the two reading times.
+  - It said that a wrong exposure makes two smeared frames differ more than before. Any blur lowers the difference
+    a little; the controls show how much. A row for a smear centered on the frame time was added (0.967).
+  - It gave reading times as "0.000 ± 0.005" from a grid of 0.01 frame, and exposure lengths from a grid with no
+    cell at 0.50. The times are now refined between grid points, and the exposure grid is finer (start every 0.01,
+    length every 0.02 frame).
+  - It wrote "frames 481-920" for steps that do not cover those frames, "the whole motion" for 95 to 98 %, and
+    "nothing fitted" without naming the fitted size.
+  - Added on their request: the size from one stretch used on the other, the noise of the contrail measure, the
+    edge-width measure with a planted smear, a figure that shows how the contrails are measured, and a list of the
+    words that the page uses.
+- **Corrected before publication, after a second round** (one more Claude agent, on the corrected page; 24 points):
+  - The page said that the steps reject the exposure that the picture gives (2.0 px left against 1.1 px). That came
+    from a coarse grid. The two-frame picture test has grid steps of 0.125 frame, and its best grid point has its
+    middle at +0.31 frame. A fit between the grid points puts the middle at +0.25 ± 0.02 frame, where the steps put
+    it. With that exposure the steps leave 1.106 px against 1.043 px. The three measures now agree on the middle
+    of the smear; only its length is open.
+  - The page counted "half a frame" from the steps as a fact of its own. With the contrails' size given to the
+    airliner, that length follows the ratio of the two sizes. The page now says so, gives the length with the size
+    free (0.50 ± 0.05; 0.40 to 0.56 in 9 of 10 draws), and shows that an error of 1 % in either measure moves the
+    length by 0.04 frame. It also says that the length assumes sharp contrails.
+  - There was no control for the way of measuring. The airliner is measured in brightness and the contrails in the
+    blue color plane, at different places. Each is now also measured in the other plane (airliner +0.243, contrails
+    +0.016 frame), in three stretches, near to and far from the airliner, and with one zoom for all frames. The two
+    reading times hold. One thing changed: the contrails' size is 1.5 % smaller in brightness, so the size ratio is
+    0.965 or 0.981, and the page now calls the size weak evidence.
+  - Frames in which an orb crosses the airliner were in the measurement, and one was in a figure. A rule now leaves
+    them out. The frame steps fell from 237 to 192, and every number moved a little (r 0.990, 0.975 to 0.989,
+    0.976).
+  - The page could not say whether the airliner's blur is a smear along the wiggle's path or a round blur that
+    grows with the motion. The edge test now fits the travel across the edge and along it separately. A control
+    with a round blur was added to the two-frame test, which cannot tell the two apart (0.767 against 0.747).
+  - The test of the contrails' own blur compared calm frames with fast frames across the whole clip. It now
+    compares neighboring frames and has a planted smear as its calibration: a smear of the contrails over half a
+    frame is excluded (+0.01 ± 0.10 of a full smear), one over a quarter of a frame is unlikely (+0.04 ± 0.36;
+    −0.23 ± 0.20 on the grain-free copy).
+  - The computed steps are 6 % too large (slope 0.939 ± 0.020). The page now says so, and why: the two reading
+    times are 0.236 frame apart, not 0.25.
+  - Added on its request: five more second wiggles (on other properties), two rows that use no wiggle at all,
+    uncertainties from blocks of neighbors for every picture test, the meaning of each ±, and definitions of the
+    words "spread", "width", "travel", "calm frames", "size", "SD" and "median". "Predicted" became "computed", and
+    the summaries now say "a check, not a blind prediction".
+- **Added on 5 December 2026, before publication: the wiggle taken out at other reading times
+  ([`docs/CONTRAILS.md`](docs/CONTRAILS.md), Result 6).** The same reader proposed it in a second message: run the
+  stabilization with the wiggle read at the frame time, and keep everything else. The reader sent a short script that
+  does this with [`tools/stabilize.py`](tools/stabilize.py), and a render. We checked the script (its offsets are the
+  same as our tool's) and measured the question with a new step, `held`, of
+  [`tools/contrail_blur.py`](tools/contrail_blur.py). In frames 590-920, with the slow drift taken out, the airliner's
+  up-down frame steps are 15.5 px RMS and the contrails' 15.6 px. With the wiggle taken out a quarter of a frame after
+  each frame time (the published stabilization), 1.4 px of the airliner's and 5.8 px of the contrails' are left. With
+  the wiggle taken out at the frame time, 1.5 px of the contrails' and 5.7 px of the airliner's are left. Halfway, 3.0
+  and 3.2 px [grain-free copy: 1.4 and 5.7; 1.3 and 5.6; 2.9 and 3.1]. No number of the offsets was fitted on the
+  contrails. The airliner's value at its own time is by construction, because the zoom was fitted on it. The test is
+  the series of Results 1 and 2 with the offsets subtracted, not a new measurement.
+  [`tools/stabilize.py`](tools/stabilize.py) has a new option, `--read-time`, which renders the stabilized video with
+  another reading time. [`docs/STABILIZE.md`](docs/STABILIZE.md) and the page said that this "was not measured"; both
+  now give the numbers. The tool moves the frames in memory; we also rendered the versions as video files and measured
+  those, with the same result within 0.1 px (that check is not part of the tool's output). The other output lines of
+  the tool did not change.
+- **Corrected before publication, after a third round** (one more Claude agent, on Result 6 and its code only). It
+  found no fault in the code or in the numbers. It found these faults in the text:
+  - The first version said "nothing is fitted in this test". The zoom of each frame was fitted on the airliner's
+    up-down steps in these frames, against the wiggle read a quarter of a frame late, so the airliner's value at that
+    time follows by construction. The page now says that no number was fitted on the contrails, and that the
+    airliner's value is not a test. A control was added: with one zoom for all frames, 2.4 and 2.3 px are left at each
+    one's own time in place of 1.5 and 1.5 px (by subtraction).
+  - It said "no one reading time holds both", with two reading times run. Halfway between them each keeps about 3 px,
+    which the tool's first rule would have called "held". The halfway time is now a row of the table, a scan of the
+    reading times from -0.30 to +0.60 frame is a figure, and the sentence is "no one time holds both as well as its
+    own time does".
+  - It did not say that moving the frames adds only a check of the tracker: the same numbers come from the steps of
+    Result 1 minus the steps of the offsets (to 0.16 px for one step of the airliner and 0.36 px for one step of the
+    contrails). The page now gives both, and says that the two correlations follow from the table.
+  - It did not say what the slow drift is, or that the amounts depend on how it is taken out. With the drift left in,
+    3.7 px of the airliner's 16.1 px and 3.2 px of the contrails' 16.0 px are left at each one's own time, which is
+    close to the 94 % and 96 % of Result 1's fit. A table now gives four ways. The order does not change; the amounts
+    do.
+  - Added on its request: five wrong offsets (all leave more than the video as it is), the contrails' own size as a
+    control for what they keep at the frame time, the left-right steps by stretch, the steps that could not be
+    measured in a moved version, and a check in the tool that `--video` is the video of the track. "The same steps
+    with the sign turned" became "nearly the same steps". The comparison video of `--read-time` now shows the reading
+    time.
+  - The same agent then read the corrected Result 6 once more. It found no fault in the code or the numbers, and eight
+    places where the wording was not exact. The main four: the comparison with the shares of Result 1 used other steps
+    (the page now gives both on the same steps, from the tool: 94.2 % and 95.8 % for the offsets, 94.2 % and 96.0 %
+    for the fit); the summary at the top of the page did not say that the slow drift is taken out; the row of
+    [`docs/VERIFY.md`](docs/VERIFY.md) had lost "by construction"; and "the contrails' column is a test" did not say
+    of what. Those are corrected, and no reviewer has read them again.
+- **Open, and said so on the page:** the length of the airliner's smear. Its steps give 0.40 to 0.56 of a frame;
+  its picture gives 0.38 frame (two frames, each smeared with the other's path) and about 0.26 frame (the edge's
+  width).
+- **Added to the README:** a section on the contrails, a point under "It shows", a sentence under "What the picture
+  under the shake was" (the airliner and its contrails were drawn separately, each moved by the same wiggle), and
+  lines in the layout, the status and the timeline.
+- **Added:** a limit in [`docs/STABILIZE.md`](docs/STABILIZE.md) (the contrails still shake where the airliner is
+  held still; measured in Result 6), our numbers in
+  [`docs/EXPECTED.md`](docs/EXPECTED.md), three sources on After Effects' shutter settings in
+  [`docs/SOURCES.md`](docs/SOURCES.md), claim S7 in [`docs/VERIFY.md`](docs/VERIFY.md) (and "S1-S7" in
+  [`CONTRIBUTING.md`](CONTRIBUTING.md) and in the challenge form), and `bash tools/run.sh contrails`.
+- **Not tested:** nothing was rendered in After Effects. The page gives the exposure in After Effects' terms from
+  published descriptions, not from a run. The tool was run on macOS only, with the system Python and in a fresh
+  environment made from `requirements.txt`; not on Linux.
+- **Not changed:** any earlier result, the settings of the video, or the steps of the comparison.
+
 ## 2026-12-04, fourth: the script runs without the right to write files
 
 - **Why.** The script needed the setting "Allow Scripts to Write Files and Access Network". Mick West said that

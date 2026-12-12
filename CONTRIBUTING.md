@@ -23,7 +23,7 @@ Every challenge gets a written answer, and every change that follows from one is
 
 A challenge does not need code. It needs to be specific enough that it can be tested.
 
-1. **Name the claim.** Use the claim numbers S1-S6 of [`docs/VERIFY.md`](docs/VERIFY.md), or quote the sentence and give the file.
+1. **Name the claim.** Use the claim numbers S1-S7 of [`docs/VERIFY.md`](docs/VERIFY.md), or quote the sentence and give the file.
 2. **Say what is wrong with it.** For example: a value was fitted but is presented as predicted; a control does not get
    the same freedom as the claim; another process could give the same numbers; a source is misquoted; the text says more
    than the test shows.

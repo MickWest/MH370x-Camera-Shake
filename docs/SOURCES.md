@@ -88,6 +88,27 @@ layer operator, and various other features that use this form of noise will rend
 After Effects." We read the capture on 29 November 2026. The rebuilt 2014 function shows the negative bias
 ([`ALGORITHM.md`](ALGORITHM.md), section 3; [`tools/check_adobe_notice.py`](../tools/check_adobe_notice.py)).
 
+## Motion blur
+
+[`CONTRAILS.md`](CONTRAILS.md) measures a motion blur on the airliner and gives it in After Effects' terms. What it
+says about those terms comes from three published pages. A program read them for us on 4 December 2026; the
+statements below are in our words. Adobe's own help site refused our automated request, so the current help pages
+were not checked. Nothing here was tested in After Effects.
+
+- Adobe After Effects CS4 User Manual (last updated 21 December 2009), the section on motion blur, in a copy at
+  https://www.manualsdir.com/manuals/753846/adobe-after-effects-cs4.html?page=234 . It says that the shutter angle
+  is in degrees and stands for the exposure of a rotating shutter, that the shutter phase is the offset of the
+  shutter's opening against the start of a frame, and that a phase of -90 with an angle of 180 gives a blur centered
+  on the object. Our program gave us this page as a summary, so we did not compare its wording.
+- Chris and Trish Meyer, "Motion Blur Musings", ProVideo Coalition, 6 February 2008:
+  https://www.provideocoalition.com/motion_blur/ . It says that After Effects CS3 changed the default shutter phase:
+  before, it was 0 degrees, and the blur started at the frame and ran forward in time; since CS3 it is minus half
+  the shutter angle, so that half of the blur is before the frame time and half after it.
+- Mark Christiansen, "Tip: Create Cinematic Motion Blur in After Effects (and in life)", ProVideo Coalition, 3 April
+  2009: https://www.provideocoalition.com/tip_create_cinematic_motion_blur_in_after_effects_and_in_life/ . It says
+  that with a phase of -90 and an angle of 180 the shutter opens 90 degrees before the frame time and stays open 90
+  degrees after it.
+
 ## The second AI audit (Codex)
 
 [`audit/`](../audit/): the report of an audit by Codex (OpenAI's AI coding agent; a second AI, not a person) of the

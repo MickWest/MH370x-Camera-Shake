@@ -268,6 +268,15 @@ end of a stretch.*
   20.0 px before, 13.2 px after. Frames 336-383, where the zoom is mostly interpolated: 8.0 px before, 6.8 px after. In
   frames 576-623 and 768-815 the correlation after is -0.32 and -0.36, so the zoom there is off.
 - **Left-right is less sure than up-down.** The zoom comes from up-down, and left-right uses the same zoom.
+- **The contrails still shake.** The offsets take out the wiggle a quarter of a frame after each frame time. That is
+  where the airliner is drawn; the cause that fits is motion blur. Its contrails are drawn at the frame time itself
+  ([`CONTRAILS.md`](CONTRAILS.md)). So where the airliner is held still, the contrails still move, by the difference
+  of the two readings. Measured in frames 590-920, on frames moved by these offsets, with the slow drift taken out:
+  the airliner's up-down frame steps fall from 15.5 px RMS to 1.4 px (the zoom was fitted on them, so that is by
+  construction), and the contrails' only from 15.6 px to 5.8 px. With the same offsets read at the frame time it is
+  the other way round: the contrails keep 1.5 px and the airliner 5.7 px. No number of the offsets was fitted on the
+  contrails ([`CONTRAILS.md`](CONTRAILS.md), Result 6).
+  `python3 tools/stabilize.py render --read-time 0 --out out/stabilize_frame_time` makes that video.
 - **Only frames 0-1488** (the first 62 s) were done.
 
 ## Do it in After Effects 2026

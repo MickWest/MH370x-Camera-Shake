@@ -248,7 +248,12 @@ What this section shows: tests that could have broken the match. Each point name
   with nothing more fitted. 24.000 frames a second, 0.25 frame late, predicts them with 0.07 and 0.11 px; 23.976
   with 0.22 and 0.22 px: two to three times better (three times up-down, two times left-right). So the timeline most
   likely ran at 24, the rate of the file. The search found 23.976 because it held the sampling time at the frame
-  time. Found by the audit; the tool here repeats it.
+  time. Found by the audit; the tool here repeats it. **Why a quarter of a frame?** On the airliner of frames
+  590-920 a cause fits: motion blur. The airliner's picture is smeared along the wiggle's path, and the middle of
+  the smear is about a quarter of a frame after the frame time. A blurred shape is drawn at its average place
+  during the blur. The airliner's contrails follow the same wiggle at the frame time itself
+  ([`CONTRAILS.md`](CONTRAILS.md)). The wing's and the nose's own smear was not measured; the second AI audit
+  tested an average over an exposure on their positions, and it could not tell it from one late reading.
 - **Later frames** ([`tools/whole_clip.py`](../tools/whole_clip.py)). Result: with nothing fitted, start frame 36
   comes first in 9 of the 14 windows of frames 0-1679 up-down and in 7 of 14 left-right; 7 and 5 of them are later
   windows, after frame 239.
@@ -320,7 +325,8 @@ What this section shows: tests that could have broken the match. Each point name
   The tools of this repository still compute the settings as the search found them (23.976 at the frame time),
   so that the published numbers stay checkable; only `tools/whole_clip.py` uses 24. Their fits of frames 0-239
   differ little (0.99 and 0.94 against 0.997 and 0.951), but 24 predicts held-out frames two to three times better,
-  and only 24 keeps start frame 36 after about frame 720.
+  and only 24 keeps start frame 36 after about frame 720. On the airliner of frames 590-920 the quarter-frame shift fits motion blur
+  ([`CONTRAILS.md`](CONTRAILS.md)); for the wing and the nose that cause is inferred, not measured.
 - **The grain.** The audit measured that the grain it could identify stays nearly fixed on the screen while the
   scene shakes (gains -0.05 to +0.03, against about 1 for a planted shift). That favors grain put on after the
   shake, or on a layer that does not shake. It does not cover every noise in the picture.
